@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.redis_client import get_redis
 from app.models import (
@@ -16,14 +17,20 @@ from app.models import (
     PaymentStatus,
     ProductStatus,
     SubOrder,
+    SubOrderStatus,
 )
+from app.services.delhivery_client import apply_delhivery_status_update
 from app.services.email_service import send_order_confirmation_email
 from app.services.inventory_lock import publish_inventory_event, release_product_lock
 from app.services.invoice_service import generate_gst_invoice_pdf
 from app.services.razorpay_client import RazorpayService
 from app.services.wacrm_client import WacrmClient
 from app.services.weaver_ledger_service import record_credit_payable
-from app.workers.tasks import generate_invoice_and_notify
+from app.workers.tasks import (
+    create_delhivery_shipments_for_order,
+    dispatch_delhivery_shipments,
+    generate_invoice_and_notify,
+)
 
 router = APIRouter(tags=["webhooks"])
 
@@ -104,6 +111,12 @@ async def razorpay_webhook(
                             order_number=order.order_number,
                             grand_total=str(order.grand_total),
                         )
+
+                try:
+                    create_delhivery_shipments_for_order.delay(str(order.id))
+                except Exception:
+                    await dispatch_delhivery_shipments(db, order)
+
                 return {"status": "order_paid", "order_number": order.order_number}
 
     # 2. Bespoke Payment Link Paid (Advance or Balance)
@@ -179,3 +192,70 @@ async def wacrm_inbound_webhook(
             return {"status": "updated", "request_number": req.request_number}
 
     return {"status": "received"}
+
+
+@router.post("/webhooks/delhivery")
+async def delhivery_webhook(
+    request: Request,
+    x_delhivery_secret: str | None = Header(default=None),
+    db: AsyncSession = Depends(get_db),
+):
+    settings = get_settings()
+    if settings.DELHIVERY_WEBHOOK_SECRET and x_delhivery_secret != settings.DELHIVERY_WEBHOOK_SECRET:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid Delhivery secret")
+
+    payload = await request.json()
+    shipment = payload.get("Shipment") or payload
+    waybill = shipment.get("AWB") or shipment.get("Waybill") or payload.get("waybill")
+    if not waybill:
+        return {"status": "ignored", "reason": "missing_waybill"}
+
+    stmt = (
+        select(SubOrder)
+        .options(selectinload(SubOrder.items))
+        .where(SubOrder.awb_tracking_number == str(waybill))
+    )
+    so = (await db.execute(stmt)).scalar_one_or_none()
+    if not so:
+        return {"status": "ignored", "waybill": waybill, "reason": "sub_order_not_found"}
+
+    status_obj = shipment.get("Status") or {}
+    status_label = (
+        status_obj.get("Status")
+        or payload.get("status")
+        or "In Transit"
+    )
+    location = status_obj.get("StatusLocation") or payload.get("location") or ""
+    instructions = status_obj.get("Instructions") or payload.get("instructions") or ""
+    timestamp = status_obj.get("StatusDateTime") or payload.get("timestamp")
+    expected_delivery = shipment.get("ExpectedDeliveryDate") or payload.get("expected_delivery_date")
+
+    prev_status = so.status
+    mapped_status = apply_delhivery_status_update(
+        so,
+        status_label=status_label,
+        location=location,
+        instructions=instructions,
+        timestamp=timestamp,
+        expected_delivery_date=expected_delivery,
+    )
+    if mapped_status and so.status not in {SubOrderStatus.CANCELLED, SubOrderStatus.REFUNDED}:
+        so.status = mapped_status
+        if mapped_status == SubOrderStatus.DELIVERED and prev_status != SubOrderStatus.DELIVERED:
+            weaver_total = sum(it.weaver_cost_snapshot * it.quantity for it in so.items)
+            if weaver_total > 0:
+                await record_credit_payable(
+                    db=db,
+                    weaver_id=so.weaver_id,
+                    amount=weaver_total,
+                    sub_order_id=so.id,
+                    notes=f"Auto-credit on Delhivery delivery of {so.sub_order_number}",
+                )
+
+    await db.commit()
+    return {
+        "status": "updated",
+        "sub_order_number": so.sub_order_number,
+        "waybill": waybill,
+        "sub_order_status": so.status.value,
+    }

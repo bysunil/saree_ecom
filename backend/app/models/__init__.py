@@ -73,6 +73,7 @@ class SubOrderStatus(str, enum.Enum):
     PENDING_PROCUREMENT = "PENDING_PROCUREMENT"
     QC_AT_HUB = "QC_AT_HUB"
     PACKED = "PACKED"
+    READY_FOR_PICKUP = "READY_FOR_PICKUP"
     SHIPPED = "SHIPPED"
     DELIVERED = "DELIVERED"
     CANCELLED = "CANCELLED"
@@ -373,6 +374,13 @@ class SubOrder(Base):
     net_payable: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     courier_name: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
     awb_tracking_number: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    delhivery_pickup_id: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    pickup_scheduled_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    tracking_details: Mapped[Optional[dict[str, Any]]] = mapped_column(
+        JSONB_VARIANT, nullable=True
+    )
     applied_policy_snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB_VARIANT, nullable=False)
     cancellation_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     cancelled_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)

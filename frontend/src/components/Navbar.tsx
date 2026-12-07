@@ -82,7 +82,7 @@ export function Navbar() {
           </Link>
           {isAdmin && (
             <Link
-              href="/admin/orders"
+              href="/admin/dashboard"
               onClick={() => setDrawerOpen(false)}
               className="text-kanjeevaram-maroon font-semibold flex items-center gap-1 hover:underline"
             >

@@ -1,71 +1,34 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { apiFetch, formatINR, API_BASE } from "@/lib/api";
-import { FileText, AlertTriangle, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ChevronRight } from "lucide-react";
+import { apiFetch, formatINR } from "@/lib/api";
+import { OrderDetailView, ParentOrderDetail } from "@/components/OrderDetailView";
 
 const ORDERS_BATCH_SIZE = 5;
 const THUMB_CACHE_KEY = "kalyani_order_thumbs";
 
-interface SubOrderItem {
-  id: string;
-  title: string;
-  slug?: string;
-  image_url?: string | null;
-  unit_price: number;
-  quantity: number;
-}
-
-interface SubOrder {
-  id: string;
-  sub_order_number: string;
-  weaver_name: string;
-  status: string;
-  net_payable: number;
-  courier_name?: string;
-  awb_tracking_number?: string;
-  items: SubOrderItem[];
-}
-
-interface ParentOrder {
-  id: string;
-  order_number: string;
-  grand_total: number;
-  payment_status: string;
-  is_threshold_coupon: boolean;
-  created_at: string;
-  sub_orders: SubOrder[];
-}
-
-interface CancelPreview {
-  parent_order_id: string;
-  target_sub_order_id: string;
-  requires_clawback_choice: boolean;
-  options: {
-    option_code: string;
-    label: string;
-    description: string;
-    refund_amount: number;
-    clawback_amount: number;
-  }[];
+function getOrderSummaryStatus(order: ParentOrderDetail): string {
+  const statuses = order.sub_orders.map((s) => s.status);
+  if (statuses.length === 0) return order.payment_status;
+  if (statuses.every((s) => s === "CANCELLED" || s === "REFUNDED")) return "CANCELLED";
+  if (statuses.every((s) => s === "DELIVERED")) return "DELIVERED";
+  if (statuses.some((s) => s === "SHIPPED")) return "IN TRANSIT";
+  if (statuses.some((s) => s === "READY_FOR_PICKUP")) return "READY FOR PICKUP";
+  return statuses[0].replaceAll("_", " ");
 }
 
 export default function MyOrdersPage() {
-  const [orders, setOrders] = useState<ParentOrder[]>([]);
+  const router = useRouter();
+  const [orders, setOrders] = useState<ParentOrderDetail[]>([]);
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
-  const [confirmCancelTarget, setConfirmCancelTarget] = useState<{
-    orderId: string;
-    subId: string;
-    subOrderNumber: string;
-    thumbUrl: string;
-    title: string;
-  } | null>(null);
 
-  const cacheOrderThumbs = (batch: ParentOrder[]) => {
+  const cacheOrderThumbs = (batch: ParentOrderDetail[]) => {
     try {
       const existing = JSON.parse(localStorage.getItem(THUMB_CACHE_KEY) || "{}") as Record<
         string,
@@ -93,15 +56,19 @@ export default function MyOrdersPage() {
     if (append) setLoadingMore(true);
     else setLoading(true);
     try {
-      const batch = await apiFetch<ParentOrder[]>(
+      const batch = await apiFetch<ParentOrderDetail[]>(
         `/orders?limit=${ORDERS_BATCH_SIZE}&offset=${offset}`
       );
       cacheOrderThumbs(batch);
       setHasMore(batch.length === ORDERS_BATCH_SIZE);
       setOrders((prev) => {
-        if (!append) return batch;
-        const seen = new Set(prev.map((o) => o.id));
-        return [...prev, ...batch.filter((o) => !seen.has(o.id))];
+        const next = !append
+          ? batch
+          : [...prev, ...batch.filter((o) => !new Set(prev.map((p) => p.id)).has(o.id))];
+        if (!append && next.length > 0) {
+          setSelectedOrderId((curr) => curr ?? next[0].id);
+        }
+        return next;
       });
     } catch {
       if (!append) setOrders([]);
@@ -132,11 +99,27 @@ export default function MyOrdersPage() {
     return () => observer.disconnect();
   }, [hasMore, loading, loadingMore, orders.length, fetchBatch]);
 
+  const handleSelectOrder = (orderId: string) => {
+    if (typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches) {
+      setSelectedOrderId(orderId);
+    } else {
+      router.push(`/account/orders/${orderId}`);
+    }
+  };
+
+  const selectedOrder =
+    orders.find((o) => o.id === selectedOrderId) ?? orders[0] ?? null;
+
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-6">
-      <h1 className="font-serif text-4xl font-bold text-kanjeevaram-maroon">
-        My Orders &amp; Shipments
-      </h1>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+      <div>
+        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-kanjeevaram-maroon">
+          My Orders &amp; Shipments
+        </h1>
+        <p className="text-xs text-muted-bronze mt-1">
+          Select an order to view full details, invoice, and Delhivery shipment tracking.
+        </p>
+      </div>
 
       {loading ? (
         <p className="text-sm text-charcoal-ink/70">Loading your orders...</p>
@@ -145,173 +128,96 @@ export default function MyOrdersPage() {
           <p className="font-serif text-2xl text-kanjeevaram-maroon">No orders placed yet</p>
         </div>
       ) : (
-        orders.map((order) => (
-          <div
-            key={order.id}
-            className="bg-sandstone-card border border-antique-gold/50 rounded-sm p-6 space-y-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-antique-gold/30 pb-3">
-              <div>
-                <p className="font-serif text-xl font-bold text-kanjeevaram-maroon">
-                  {order.order_number}
-                </p>
-                <p className="text-xs text-charcoal-ink/70">
-                  Payment: {order.payment_status} • Total:{" "}
-                  <strong className="tabular-nums">{formatINR(order.grand_total)}</strong>
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={`${API_BASE}/orders/${order.id}/invoice`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-kanjeevaram-maroon text-kanjeevaram-maroon text-xs font-medium hover:bg-kanjeevaram-maroon/5"
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  {order.sub_orders.every(
-                    (so) => so.status === "CANCELLED" || so.status === "REFUNDED"
-                  )
-                    ? "View Credit Note"
-                    : "View GST Invoice"}
-                </a>
-                <a
-                  href={`${API_BASE}/orders/${order.id}/invoice?download=1`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-kanjeevaram-maroon text-ivory-silk text-xs font-medium hover:bg-deep-maroon"
-                >
-                  Download PDF
-                </a>
-              </div>
-            </div>
+        <div className="lg:grid lg:grid-cols-12 lg:gap-6 lg:items-stretch">
+          {/* Left Pane (Desktop) / Full List (Mobile): Minimal Order Cards */}
+          <div className="lg:col-span-5 space-y-3">
+            {orders.map((order) => {
+              const firstItem = order.sub_orders[0]?.items[0];
+              const thumbUrl =
+                firstItem?.image_url ||
+                "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=300&q=80";
+              const totalItems = order.sub_orders.reduce(
+                (acc, so) => acc + so.items.reduce((s, it) => s + it.quantity, 0),
+                0
+              );
+              const primaryTitle = firstItem?.title || "Handwoven Saree";
+              const extraCount = totalItems > 1 ? totalItems - 1 : 0;
+              const summaryStatus = getOrderSummaryStatus(order);
+              const isSelected = selectedOrder?.id === order.id;
 
-            <div className="space-y-3">
-              {order.sub_orders.map((so) => {
-                const firstItem = so.items[0];
-                const productHref = firstItem?.slug ? `/products/${firstItem.slug}` : "/collections";
-                const thumbUrl =
-                  firstItem?.image_url ||
-                  "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=300&q=80";
-                return (
-                  <div
-                    key={so.id}
-                    className="p-4 bg-ivory-silk rounded-sm border border-antique-gold/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                  >
-                    <div className="flex items-start gap-3.5">
-                      <Link
-                        href={productHref}
-                        title={firstItem?.title || "View Product"}
-                        className="shrink-0 w-16 h-20 rounded border border-antique-gold/40 overflow-hidden bg-sandstone-card hover:opacity-90 transition"
-                      >
-                        <img
-                          src={thumbUrl}
-                          alt={firstItem?.title || "Ordered saree"}
-                          className="w-full h-full object-cover"
-                        />
-                      </Link>
-                      <div>
-                        <p className="text-xs font-semibold text-kanjeevaram-maroon">
-                          {so.sub_order_number} • {so.weaver_name}
-                        </p>
-                        {so.items.map((it) => (
-                          <p key={it.id} className="font-serif text-lg font-semibold">
-                            {it.title} ({formatINR(it.unit_price)})
-                          </p>
-                        ))}
-                        <p className="text-xs text-charcoal-ink/70 mt-1">
-                          Status: <strong>{so.status}</strong>
-                          {so.awb_tracking_number && ` • AWB: ${so.awb_tracking_number}`}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <span className="font-semibold text-sm tabular-nums">
-                        {formatINR(so.net_payable)}
+              return (
+                <button
+                  key={order.id}
+                  type="button"
+                  onClick={() => handleSelectOrder(order.id)}
+                  className={`w-full text-left p-4 rounded-sm border transition flex items-center justify-between gap-3 ${
+                    isSelected
+                      ? "bg-sandstone-card border-kanjeevaram-maroon ring-1 ring-kanjeevaram-maroon/25"
+                      : "bg-sandstone-card/70 border-antique-gold/45 hover:border-kanjeevaram-maroon/60 hover:bg-sandstone-card"
+                  }`}
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <img
+                      src={thumbUrl}
+                      alt={primaryTitle}
+                      className="w-12 h-16 rounded object-cover border border-antique-gold/40 shrink-0 bg-ivory-silk"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-serif text-base font-bold text-kanjeevaram-maroon truncate">
+                        {primaryTitle}
+                        {extraCount > 0 ? ` + ${extraCount} more` : ""}
+                      </p>
+                      <p className="text-[11px] text-muted-bronze mt-0.5">
+                        {new Date(order.created_at).toLocaleDateString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}{" "}
+                        • {totalItems} {totalItems === 1 ? "item" : "items"}
+                      </p>
+                      <span className="inline-block mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-antique-gold/20 text-kanjeevaram-maroon border border-antique-gold/45">
+                        {summaryStatus}
                       </span>
-                      {["PENDING_PROCUREMENT", "QC_AT_HUB", "PACKED"].includes(so.status) && (
-                        <button
-                          onClick={() =>
-                            setConfirmCancelTarget({
-                              orderId: order.id,
-                              subId: so.id,
-                              subOrderNumber: so.sub_order_number,
-                              thumbUrl,
-                              title: firstItem?.title || "Ordered saree",
-                            })
-                          }
-                          className="px-3 py-1.5 text-xs border border-outline-subtle text-muted-bronze rounded hover:border-error hover:text-error hover:bg-error/5 transition"
-                        >
-                          Cancel Shipment
-                        </button>
-                      )}
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          </div>
-        ))
-      )}
 
-      {/* Lazy Load Sentinel & Fallback Button */}
-      {!loading && hasMore && (
-        <div ref={sentinelRef} className="py-4 text-center">
-          <button
-            type="button"
-            disabled={loadingMore}
-            onClick={() => fetchBatch(orders.length, true)}
-            className="px-5 py-2 rounded border border-antique-gold/60 bg-sandstone-card text-xs font-medium text-kanjeevaram-maroon hover:bg-parchment-hover disabled:opacity-50"
-          >
-            {loadingMore ? "Loading more orders..." : "Load More Orders"}
-          </button>
-        </div>
-      )}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="font-semibold text-sm text-charcoal-ink tabular-nums">
+                      {formatINR(order.grand_total)}
+                    </span>
+                    <ChevronRight className="w-4 h-4 text-muted-bronze" />
+                  </div>
+                </button>
+              );
+            })}
 
-      {/* Step 1: Initial Confirmation before Reason & Refund Breakup Page */}
-      {confirmCancelTarget && (
-        <div className="fixed inset-0 z-50 bg-charcoal-ink/50 flex items-center justify-center p-4">
-          <div className="bg-ivory-silk border border-antique-gold rounded-lg max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-antique-gold" />
-                Cancel Shipment?
-              </h2>
-              <button onClick={() => setConfirmCancelTarget(null)}>
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="flex items-center gap-3 p-2.5 bg-sandstone-card rounded border border-antique-gold/30">
-              <img
-                src={confirmCancelTarget.thumbUrl}
-                alt={confirmCancelTarget.title}
-                className="w-12 h-16 rounded object-cover border border-antique-gold/40 shrink-0"
-              />
-              <div className="text-xs">
-                <p className="font-semibold text-kanjeevaram-maroon">
-                  {confirmCancelTarget.subOrderNumber}
-                </p>
-                <p className="text-charcoal-ink/80">{confirmCancelTarget.title}</p>
+            {/* Lazy Load Sentinel & Fallback Button */}
+            {!loading && hasMore && (
+              <div ref={sentinelRef} className="py-3 text-center">
+                <button
+                  type="button"
+                  disabled={loadingMore}
+                  onClick={() => fetchBatch(orders.length, true)}
+                  className="px-5 py-2 rounded border border-antique-gold/60 bg-sandstone-card text-xs font-medium text-kanjeevaram-maroon hover:bg-parchment-hover disabled:opacity-50"
+                >
+                  {loadingMore ? "Loading more orders..." : "Load More Orders"}
+                </button>
               </div>
-            </div>
-            <p className="text-xs text-charcoal-ink/80 leading-relaxed">
-              Are you sure you want to cancel shipment{" "}
-              <strong>{confirmCancelTarget.subOrderNumber}</strong>? You will select your
-              cancellation reason and review the full refund breakup on the next step.
-            </p>
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setConfirmCancelTarget(null)}
-                className="px-4 py-2 border border-antique-gold rounded text-xs font-medium text-charcoal-ink"
-              >
-                Keep Order
-              </button>
-              <Link
-                href={`/account/orders/${confirmCancelTarget.orderId}/cancel?sub=${confirmCancelTarget.subId}`}
-                className="px-4 py-2 bg-kanjeevaram-maroon text-ivory-silk rounded text-xs font-semibold hover:bg-deep-maroon transition"
-              >
-                Yes, Continue
-              </Link>
-            </div>
+            )}
+          </div>
+
+          {/* Right Pane (Desktop only): Full Order Details */}
+          <div className="hidden lg:flex lg:flex-col lg:col-span-7">
+            {selectedOrder && (
+              <OrderDetailView
+                order={selectedOrder}
+                onOrderUpdated={(updated) =>
+                  setOrders((prev) =>
+                    prev.map((o) => (o.id === updated.id ? updated : o))
+                  )
+                }
+              />
+            )}
           </div>
         </div>
       )}

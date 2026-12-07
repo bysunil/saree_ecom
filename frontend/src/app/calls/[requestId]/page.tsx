@@ -13,8 +13,9 @@ import {
   Sparkles,
   FileText,
   X,
+  Upload,
 } from "lucide-react";
-import { apiFetch, getToken } from "@/lib/api";
+import { apiFetch, getToken, uploadMediaFile } from "@/lib/api";
 import { useStore } from "@/context/StoreContext";
 
 interface BespokeDetail {
@@ -47,6 +48,9 @@ interface ChatMessage {
   created_at: string;
 }
 
+const MAX_REFERENCE_MEDIA = 6;
+const VIDEO_EXT_RE = /\.(mp4|mov|webm)(\?.*)?$/i;
+
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
@@ -64,6 +68,8 @@ export default function AtelierCallChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [notesDraft, setNotesDraft] = useState("");
+  const [referenceImages, setReferenceImages] = useState<string[]>([]);
+  const [uploadingRefMedia, setUploadingRefMedia] = useState(false);
   const [notesSavedMsg, setNotesSavedMsg] = useState<string | null>(null);
   const [notesDrawerOpen, setNotesDrawerOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -201,6 +207,7 @@ export default function AtelierCallChatPage() {
       .then((d) => {
         setDetail(d);
         setNotesDraft(d.notes || "");
+        setReferenceImages(d.reference_images || []);
       })
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : "Could not load consultation");
@@ -231,6 +238,9 @@ export default function AtelierCallChatPage() {
           if (typeof data.peers === "number") setPeerCount(data.peers);
         } else if (data.type === "notes_updated") {
           setNotesDraft(data.notes || "");
+          if (Array.isArray(data.reference_images)) {
+            setReferenceImages(data.reference_images);
+          }
           setNotesSavedMsg(`Updated by ${data.updated_by}`);
         } else if (data.type === "video_offer" && data.sdp) {
           setIncomingCallFrom(data.sender_name || "Participant");
@@ -294,14 +304,66 @@ export default function AtelierCallChatPage() {
     }
   };
 
-  const handleSaveNotes = async () => {
+  const saveNotesAndMedia = async (nextNotes: string, nextMedia: string[]) => {
     if (!requestId) return;
     setNotesSavedMsg(null);
     await apiFetch(`/bespoke/requests/${requestId}/notes`, {
       method: "PATCH",
-      body: JSON.stringify({ notes: notesDraft }),
+      body: JSON.stringify({
+        notes: nextNotes,
+        reference_images: nextMedia,
+      }),
     });
     setNotesSavedMsg("Saved to commission brief");
+  };
+
+  const handleSaveNotes = async () => {
+    await saveNotesAndMedia(notesDraft, referenceImages);
+  };
+
+  const handleReferenceMediaUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (files.length === 0 || !requestId) return;
+
+    const remaining = MAX_REFERENCE_MEDIA - referenceImages.length;
+    if (remaining <= 0) {
+      setError(`Maximum ${MAX_REFERENCE_MEDIA} design photos or videos allowed.`);
+      return;
+    }
+
+    const batch = files.slice(0, remaining);
+    if (files.length > remaining) {
+      setError(
+        `Only ${remaining} more file(s) allowed (limit ${MAX_REFERENCE_MEDIA} total).`
+      );
+    } else {
+      setError(null);
+    }
+
+    setUploadingRefMedia(true);
+    try {
+      const uploaded: string[] = [];
+      for (const file of batch) {
+        const url = await uploadMediaFile(file, "bespoke");
+        uploaded.push(url);
+      }
+      const nextMedia = [...referenceImages, ...uploaded];
+      setReferenceImages(nextMedia);
+      await saveNotesAndMedia(notesDraft, nextMedia);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to upload media");
+    } finally {
+      setUploadingRefMedia(false);
+    }
+  };
+
+  const handleRemoveReferenceMedia = async (idx: number) => {
+    const nextMedia = referenceImages.filter((_, i) => i !== idx);
+    setReferenceImages(nextMedia);
+    await saveNotesAndMedia(notesDraft, nextMedia);
   };
 
   const renderBriefContent = () => (
@@ -350,6 +412,80 @@ export default function AtelierCallChatPage() {
           placeholder="Capture motif preferences, pallu length, fall/pico, or blouse specs..."
           className="w-full p-2.5 rounded border border-antique-gold/40 bg-ivory-silk text-xs"
         />
+
+        {/* Reference Design Photos / Videos Upload (Max 6) */}
+        <div className="space-y-2 pt-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-kanjeevaram-maroon">
+              Design References ({referenceImages.length}/{MAX_REFERENCE_MEDIA})
+            </span>
+            <label
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-[11px] font-medium transition ${
+                uploadingRefMedia || referenceImages.length >= MAX_REFERENCE_MEDIA
+                  ? "bg-antique-gold/30 text-muted-bronze cursor-not-allowed"
+                  : "bg-kanjeevaram-maroon text-ivory-silk cursor-pointer hover:bg-deep-maroon"
+              }`}
+            >
+              <Upload className="w-3 h-3 text-gold-shimmer" />
+              <span>
+                {uploadingRefMedia
+                  ? "Uploading..."
+                  : referenceImages.length >= MAX_REFERENCE_MEDIA
+                  ? "Limit Reached"
+                  : "Upload Pics / Videos"}
+              </span>
+              <input
+                type="file"
+                multiple
+                accept="image/*,video/*"
+                disabled={uploadingRefMedia || referenceImages.length >= MAX_REFERENCE_MEDIA}
+                onChange={handleReferenceMediaUpload}
+                className="hidden"
+              />
+            </label>
+          </div>
+          <p className="text-[10px] text-muted-bronze">
+            Upload up to {MAX_REFERENCE_MEDIA} inspiration photos or short videos for the atelier team.
+          </p>
+
+          {referenceImages.length > 0 && (
+            <div className="grid grid-cols-3 gap-2">
+              {referenceImages.map((url, idx) => {
+                const isVideo = VIDEO_EXT_RE.test(url);
+                return (
+                  <div
+                    key={`${url}-${idx}`}
+                    className="relative rounded border border-antique-gold/40 bg-ivory-silk p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveReferenceMedia(idx)}
+                      aria-label="Remove reference media"
+                      className="absolute -top-1.5 -right-1.5 z-10 w-5 h-5 rounded-full bg-error text-on-error flex items-center justify-center shadow"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                    <a href={url} target="_blank" rel="noreferrer" className="block">
+                      {isVideo ? (
+                        <video
+                          src={url}
+                          className="w-full h-16 object-cover rounded bg-charcoal-ink"
+                        />
+                      ) : (
+                        <img
+                          src={url}
+                          alt={`Design reference ${idx + 1}`}
+                          className="w-full h-16 object-cover rounded"
+                        />
+                      )}
+                    </a>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         <button
           type="button"
           onClick={handleSaveNotes}

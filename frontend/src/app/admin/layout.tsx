@@ -18,10 +18,12 @@ import {
   Settings2,
   Home,
   MessageCircle,
+  LayoutDashboard,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 
 const NAV_ITEMS = [
+  { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/orders", label: "Split Orders & AWB", icon: PackageCheck },
   { href: "/admin/bespoke", label: "Bespoke & wacrm", icon: Sparkles },
   { href: "/admin/banners", label: "Hero Banners", icon: ImageIcon },
@@ -38,6 +40,7 @@ const MOBILE_GROUPS = [
     label: "Orders",
     icon: PackageCheck,
     items: [
+      { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
       { href: "/admin/orders", label: "Split Orders & AWB", icon: PackageCheck },
       { href: "/admin/bespoke", label: "Bespoke & wacrm", icon: Sparkles },
     ],
@@ -171,14 +174,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Dedicated Ops Portal Topbar */}
       <header className="sticky top-0 z-40 bg-ivory-silk/95 backdrop-blur border-b border-antique-gold/40">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
+          <Link
+            href="/admin/dashboard"
+            className="flex items-center gap-2.5 hover:opacity-85 transition"
+            title="Go to Admin Dashboard"
+          >
             <span className="font-serif text-xl font-bold text-kanjeevaram-maroon">
               Kalyani Heritage
             </span>
             <span className="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded bg-sandstone-card border border-antique-gold/40 text-muted-bronze font-semibold">
               Ops Portal
             </span>
-          </div>
+          </Link>
 
           <div className="flex items-center gap-2.5">
             <Link

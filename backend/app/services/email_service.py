@@ -94,6 +94,34 @@ async def send_order_confirmation_email(
     )
 
 
+async def send_order_cancellation_email(
+    to_email: str,
+    customer_name: str,
+    order_number: str,
+    refund_amount: str,
+    refund_reference: Optional[str] = None,
+    reason: Optional[str] = None,
+) -> bool:
+    refund_line = (
+        f"<p>Refund Initiated: <strong>₹{refund_amount}</strong>"
+        + (f" (Ref: <code>{refund_reference}</code>)" if refund_reference else "")
+        + "</p>"
+        if float(refund_amount or 0) > 0
+        else "<p>No online refund was required for this cancellation.</p>"
+    )
+    reason_line = f"<p>Reason: {reason}</p>" if reason else ""
+    html = (
+        f"<h2>Namaste {customer_name},</h2>"
+        f"<p>Your cancellation for order <strong>{order_number}</strong> has been processed.</p>"
+        f"{refund_line}"
+        f"{reason_line}"
+        "<p>You can view the updated order status anytime under My Orders.</p>"
+    )
+    return await EmailService().send_email(
+        to_email, f"Order Cancelled: {order_number} | Kalyani Heritage", html
+    )
+
+
 async def send_bespoke_link_email(
     to_email: str,
     customer_name: str,

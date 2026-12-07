@@ -17,6 +17,7 @@ interface BespokeReq {
   call_slot_label?: string | null;
   call_status?: string;
   wacrm_deal_id?: string;
+  reference_images?: string[];
   customer?: { full_name: string; phone: string };
   quote?: {
     total_price: number;
@@ -172,6 +173,26 @@ export default function AdminBespokePage() {
                     <p className="text-muted-bronze">
                       {r.customer?.full_name} &bull; {r.budget_range || "Custom"}
                     </p>
+                    {r.reference_images && r.reference_images.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-0.5">
+                        {r.reference_images.map((url, idx) => (
+                          <a
+                            key={`${url}-${idx}`}
+                            href={url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="block w-10 h-10 rounded border border-antique-gold/50 overflow-hidden bg-sandstone-card"
+                            title="View customer design reference"
+                          >
+                            {/\.(mp4|mov|webm)(\?.*)?$/i.test(url) ? (
+                              <video src={url} className="w-full h-full object-cover" />
+                            ) : (
+                              <img src={url} alt="" className="w-full h-full object-cover" />
+                            )}
+                          </a>
+                        ))}
+                      </div>
+                    )}
                     <Link
                       href={`/calls/${r.id}`}
                       className="inline-block px-2.5 py-1 bg-kanjeevaram-maroon text-ivory-silk rounded-sm text-[11px] font-semibold hover:bg-deep-maroon transition"
@@ -254,7 +275,7 @@ export default function AdminBespokePage() {
       </div>
 
       {activeId && (
-        <div className="fixed inset-0 z-50 bg-charcoal-ink/50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[70] bg-charcoal-ink/70 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={submitQuote}
             className="bg-ivory-silk border border-antique-gold rounded-sm max-w-md w-full p-6 space-y-3"

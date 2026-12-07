@@ -61,6 +61,13 @@ class Settings(BaseSettings):
     RESEND_API_KEY: str = ""
     EMAIL_FROM: str = "concierge@kalyaniheritage.in"
 
+    # Delhivery Logistics
+    DELHIVERY_API_TOKEN: str = ""
+    DELHIVERY_BASE_URL: str = "https://track.delhivery.com"
+    DELHIVERY_PICKUP_LOCATION: str = "Kalyani Heritage Hub"
+    DELHIVERY_SELLER_PINCODE: str = "560038"
+    DELHIVERY_WEBHOOK_SECRET: str = ""
+
 
 @lru_cache
 def get_settings() -> Settings:

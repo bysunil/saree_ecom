@@ -397,12 +397,18 @@ def _serialize_bespoke(r: BespokeRequest, include_user: bool = False) -> dict:
 _call_rooms: dict[str, list[tuple[WebSocket, str, str, str]]] = {}
 
 
+MAX_BESPOKE_REFERENCE_MEDIA = 6
+
+
 class BespokeMessageIn(BaseModel):
     content: str = Field(min_length=1, max_length=2000)
 
 
 class BespokeNotesIn(BaseModel):
     notes: str = Field(max_length=5000)
+    reference_images: Optional[list[str]] = Field(
+        default=None, max_length=MAX_BESPOKE_REFERENCE_MEDIA
+    )
 
 
 def _serialize_message(m: BespokeMessage) -> dict:
@@ -470,12 +476,28 @@ async def update_bespoke_notes(
 ):
     req = await _load_authorized_bespoke(request_id, user, db)
     req.notes = payload.notes
+    if payload.reference_images is not None:
+        if len(payload.reference_images) > MAX_BESPOKE_REFERENCE_MEDIA:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Maximum {MAX_BESPOKE_REFERENCE_MEDIA} reference photos/videos allowed",
+            )
+        req.reference_images = payload.reference_images
     await db.commit()
     await _broadcast_room(
         str(request_id),
-        {"type": "notes_updated", "notes": req.notes, "updated_by": user.full_name},
+        {
+            "type": "notes_updated",
+            "notes": req.notes,
+            "reference_images": req.reference_images,
+            "updated_by": user.full_name,
+        },
     )
-    return {"id": str(req.id), "notes": req.notes}
+    return {
+        "id": str(req.id),
+        "notes": req.notes,
+        "reference_images": req.reference_images,
+    }
 
 
 @router.get("/bespoke/requests/{request_id}/messages")

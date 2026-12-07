@@ -1,5 +1,8 @@
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from typing import Optional
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -7,10 +10,13 @@ from sqlalchemy.orm import selectinload
 from app.api.deps import require_roles
 from app.core.database import get_db
 from app.models import (
+    BespokeRequest,
+    BespokeStatus,
     Category,
     Coupon,
     OrderItem,
     ParentOrder,
+    PaymentStatus,
     PolicyRule,
     PolicyScope,
     Product,
@@ -29,6 +35,12 @@ from app.schemas import (
     SubOrderAdminUpdate,
     WeaverCreate,
     WeaverSettleRequest,
+)
+from app.services.delhivery_client import (
+    DelhiveryService,
+    apply_delhivery_status_update,
+    ensure_delhivery_shipment_mapped,
+    schedule_delhivery_pickup_for_sub_order,
 )
 from app.services.weaver_ledger_service import (
     get_weaver_ledger_summary,
@@ -227,6 +239,94 @@ async def admin_create_product(
     return {"id": str(product.id), "slug": product.slug, "status": product.status.value}
 
 
+@router.get("/admin/catalog/products/{product_id}")
+async def admin_get_product(
+    product_id: UUID,
+    admin: User = Depends(require_roles(OPS_ROLES)),
+    db: AsyncSession = Depends(get_db),
+):
+    stmt = (
+        select(Product)
+        .options(selectinload(Product.media))
+        .where(Product.id == product_id)
+    )
+    p = (await db.execute(stmt)).scalar_one_or_none()
+    if not p:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")
+    return {
+        "id": str(p.id),
+        "sku": p.sku,
+        "weaver_id": str(p.weaver_id),
+        "category_id": str(p.category_id),
+        "title": p.title,
+        "slug": p.slug,
+        "weave_type": p.weave_type,
+        "fabric": p.fabric,
+        "zari_grade": p.zari_grade,
+        "loom_hours": p.loom_hours,
+        "weaver_story": p.weaver_story,
+        "description": p.description,
+        "color_primary": p.color_primary,
+        "border_type": p.border_type,
+        "pallu_details": p.pallu_details,
+        "length_meters": float(p.length_meters) if p.length_meters is not None else 6.2,
+        "width_inches": float(p.width_inches) if p.width_inches is not None else 46.0,
+        "blouse_included": p.blouse_included,
+        "blouse_details": p.blouse_details,
+        "care_instructions": p.care_instructions,
+        "silk_mark_certified": p.silk_mark_certified,
+        "base_price": float(p.base_price),
+        "weaver_cost_price": float(p.weaver_cost_price),
+        "stock_qty": p.stock_qty,
+        "status": p.status.value,
+        "media": [
+            {
+                "id": str(m.id),
+                "url": m.url,
+                "media_type": m.media_type,
+                "display_order": m.display_order,
+            }
+            for m in sorted(p.media, key=lambda x: x.display_order)
+        ],
+    }
+
+
+@router.patch("/admin/catalog/products/{product_id}")
+async def admin_update_product(
+    product_id: UUID,
+    payload: ProductCreate,
+    admin: User = Depends(require_roles(OPS_ROLES)),
+    db: AsyncSession = Depends(get_db),
+):
+    stmt = (
+        select(Product)
+        .options(selectinload(Product.media))
+        .where(Product.id == product_id)
+    )
+    product = (await db.execute(stmt)).scalar_one_or_none()
+    if not product:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")
+
+    data = payload.model_dump(exclude={"media_urls"})
+    for field, value in data.items():
+        setattr(product, field, value)
+
+    product.media.clear()
+    await db.flush()
+    for idx, m in enumerate(payload.media_urls):
+        product.media.append(
+            ProductMedia(
+                product_id=product.id,
+                url=m["url"],
+                media_type=m.get("media_type", "IMAGE"),
+                display_order=m.get("display_order", idx),
+            )
+        )
+
+    await db.commit()
+    return {"id": str(product.id), "slug": product.slug, "status": product.status.value}
+
+
 @router.patch("/admin/catalog/products/{product_id}/status")
 async def admin_update_product_status(
     product_id: UUID,
@@ -384,7 +484,9 @@ async def admin_list_orders(
             "order_number": o.order_number,
             "customer_name": o.user.full_name if o.user else "",
             "grand_total": float(o.grand_total),
+            "payment_mode": o.payment_mode,
             "payment_status": o.payment_status.value,
+            "shipping_address": o.shipping_address_snapshot,
             "created_at": o.created_at.isoformat(),
             "sub_orders": [
                 {
@@ -395,6 +497,9 @@ async def admin_list_orders(
                     "net_payable": float(so.net_payable),
                     "courier_name": so.courier_name,
                     "awb_tracking_number": so.awb_tracking_number,
+                    "delhivery_pickup_id": so.delhivery_pickup_id,
+                    "pickup_scheduled_at": so.pickup_scheduled_at.isoformat() if so.pickup_scheduled_at else None,
+                    "tracking_details": so.tracking_details,
                 }
                 for so in o.sub_orders
             ],
@@ -412,7 +517,10 @@ async def admin_update_sub_order(
 ):
     stmt = (
         select(SubOrder)
-        .options(selectinload(SubOrder.items))
+        .options(
+            selectinload(SubOrder.parent_order),
+            selectinload(SubOrder.items).selectinload(OrderItem.product),
+        )
         .where(SubOrder.id == sub_order_id)
     )
     so = (await db.execute(stmt)).scalar_one_or_none()
@@ -427,6 +535,25 @@ async def admin_update_sub_order(
     if payload.awb_tracking_number is not None:
         so.awb_tracking_number = payload.awb_tracking_number
 
+    if payload.status == SubOrderStatus.READY_FOR_PICKUP and (
+        prev_status != SubOrderStatus.READY_FOR_PICKUP or not so.delhivery_pickup_id
+    ):
+        await schedule_delhivery_pickup_for_sub_order(so, so.parent_order)
+    elif payload.status == SubOrderStatus.SHIPPED and prev_status != SubOrderStatus.SHIPPED:
+        await ensure_delhivery_shipment_mapped(so, so.parent_order)
+        apply_delhivery_status_update(
+            so,
+            status_label="In Transit",
+            instructions="Shipment handed over to Delhivery courier",
+        )
+    elif payload.status == SubOrderStatus.DELIVERED and prev_status != SubOrderStatus.DELIVERED:
+        if so.awb_tracking_number:
+            apply_delhivery_status_update(
+                so,
+                status_label="Delivered",
+                instructions="Delivered to customer",
+            )
+
     # Auto-credit weaver_ledger upon first transition to DELIVERED
     if payload.status == SubOrderStatus.DELIVERED and prev_status != SubOrderStatus.DELIVERED:
         weaver_total = sum(it.weaver_cost_snapshot * it.quantity for it in so.items)
@@ -440,4 +567,499 @@ async def admin_update_sub_order(
             )
 
     await db.commit()
-    return {"id": str(so.id), "status": so.status.value, "awb_tracking_number": so.awb_tracking_number}
+    return {
+        "id": str(so.id),
+        "status": so.status.value,
+        "courier_name": so.courier_name,
+        "awb_tracking_number": so.awb_tracking_number,
+        "delhivery_pickup_id": so.delhivery_pickup_id,
+        "pickup_scheduled_at": so.pickup_scheduled_at.isoformat() if so.pickup_scheduled_at else None,
+        "tracking_details": so.tracking_details,
+    }
+
+
+@router.get("/admin/dashboard/insights")
+async def admin_dashboard_insights(
+    date_from: Optional[str] = Query(default=None),
+    date_to: Optional[str] = Query(default=None),
+    payment_mode: Optional[str] = Query(default=None),
+    payment_status: Optional[str] = Query(default=None),
+    sub_status: Optional[str] = Query(default=None),
+    weaver_id: Optional[UUID] = Query(default=None),
+    admin: User = Depends(require_roles(OPS_ROLES)),
+    db: AsyncSession = Depends(get_db),
+):
+    stmt = (
+        select(ParentOrder)
+        .options(
+            selectinload(ParentOrder.sub_orders).selectinload(SubOrder.weaver),
+            selectinload(ParentOrder.sub_orders)
+            .selectinload(SubOrder.items)
+            .selectinload(OrderItem.product),
+        )
+        .order_by(ParentOrder.created_at.asc())
+    )
+
+    if date_from:
+        try:
+            dt_from = datetime.fromisoformat(date_from).replace(
+                hour=0, minute=0, second=0, microsecond=0, tzinfo=timezone.utc
+            )
+            stmt = stmt.where(ParentOrder.created_at >= dt_from)
+        except ValueError:
+            pass
+    if date_to:
+        try:
+            dt_to = datetime.fromisoformat(date_to).replace(
+                hour=23, minute=59, second=59, microsecond=999999, tzinfo=timezone.utc
+            )
+            stmt = stmt.where(ParentOrder.created_at <= dt_to)
+        except ValueError:
+            pass
+    if payment_mode and payment_mode != "ALL":
+        stmt = stmt.where(ParentOrder.payment_mode == payment_mode)
+    if payment_status and payment_status != "ALL":
+        try:
+            stmt = stmt.where(ParentOrder.payment_status == PaymentStatus(payment_status))
+        except ValueError:
+            pass
+
+    orders = (await db.execute(stmt)).scalars().all()
+
+    matched_orders: list[ParentOrder] = []
+    matched_subs: list[tuple[ParentOrder, SubOrder]] = []
+    for o in orders:
+        order_subs = []
+        for so in o.sub_orders:
+            if sub_status and sub_status != "ALL" and so.status.value != sub_status:
+                continue
+            if weaver_id and so.weaver_id != weaver_id:
+                continue
+            order_subs.append(so)
+        if order_subs:
+            matched_orders.append(o)
+            for so in order_subs:
+                matched_subs.append((o, so))
+
+    gross_revenue = Decimal("0.00")
+    net_revenue = Decimal("0.00")
+    tax_total = Decimal("0.00")
+    discount_total = Decimal("0.00")
+    units_sold = 0
+    cancelled_subs = 0
+
+    status_breakdown: dict[str, dict] = {
+        s.value: {"status": s.value, "count": 0, "amount": 0.0} for s in SubOrderStatus
+    }
+    payment_mode_breakdown: dict[str, dict] = {}
+    payment_status_breakdown: dict[str, dict] = {}
+    daily_trend_map: dict[str, dict] = {}
+    weaver_perf: dict[str, dict] = {}
+    product_perf: dict[str, dict] = {}
+
+    seen_orders_for_summary: set[UUID] = set()
+    for o, so in matched_subs:
+        sub_amt = Decimal(str(so.net_payable))
+        sub_tax = Decimal(str(so.cgst + so.sgst + so.igst))
+        sub_disc = Decimal(str(so.allocated_discount))
+        gross_revenue += sub_amt
+        discount_total += sub_disc
+        is_cancelled = so.status in {SubOrderStatus.CANCELLED, SubOrderStatus.REFUNDED}
+        if is_cancelled:
+            cancelled_subs += 1
+        else:
+            net_revenue += sub_amt
+            tax_total += sub_tax
+
+        st_entry = status_breakdown[so.status.value]
+        st_entry["count"] += 1
+        st_entry["amount"] += float(sub_amt)
+
+        day_key = o.created_at.strftime("%Y-%m-%d")
+        if day_key not in daily_trend_map:
+            daily_trend_map[day_key] = {
+                "date": day_key,
+                "gross_revenue": 0.0,
+                "net_revenue": 0.0,
+                "orders": 0,
+                "sub_orders": 0,
+            }
+        daily_trend_map[day_key]["gross_revenue"] += float(sub_amt)
+        if not is_cancelled:
+            daily_trend_map[day_key]["net_revenue"] += float(sub_amt)
+        daily_trend_map[day_key]["sub_orders"] += 1
+
+        w_key = str(so.weaver_id)
+        if w_key not in weaver_perf:
+            weaver_perf[w_key] = {
+                "weaver_id": w_key,
+                "weaver_name": so.weaver.name if so.weaver else "Unknown Guild",
+                "sub_orders": 0,
+                "delivered": 0,
+                "cancelled": 0,
+                "units": 0,
+                "net_sales": 0.0,
+            }
+        wp = weaver_perf[w_key]
+        wp["sub_orders"] += 1
+        if so.status == SubOrderStatus.DELIVERED:
+            wp["delivered"] += 1
+        if is_cancelled:
+            wp["cancelled"] += 1
+        else:
+            wp["net_sales"] += float(sub_amt)
+
+        for it in so.items:
+            qty = int(it.quantity or 0)
+            units_sold += qty
+            wp["units"] += qty
+            p_key = str(it.product_id)
+            if p_key not in product_perf:
+                product_perf[p_key] = {
+                    "product_id": p_key,
+                    "title": it.product.title if it.product else "Handwoven Saree",
+                    "weave_type": it.product.weave_type if it.product else "",
+                    "units": 0,
+                    "revenue": 0.0,
+                }
+            if not is_cancelled:
+                product_perf[p_key]["units"] += qty
+                product_perf[p_key]["revenue"] += float(Decimal(str(it.unit_price)) * qty)
+
+        if o.id not in seen_orders_for_summary:
+            seen_orders_for_summary.add(o.id)
+            daily_trend_map[day_key]["orders"] += 1
+
+            pm_key = o.payment_mode or "PREPAID"
+            pm_entry = payment_mode_breakdown.setdefault(
+                pm_key, {"mode": pm_key, "orders": 0, "amount": 0.0}
+            )
+            pm_entry["orders"] += 1
+            pm_entry["amount"] += float(o.grand_total)
+
+            ps_key = o.payment_status.value
+            ps_entry = payment_status_breakdown.setdefault(
+                ps_key, {"status": ps_key, "orders": 0, "amount": 0.0}
+            )
+            ps_entry["orders"] += 1
+            ps_entry["amount"] += float(o.grand_total)
+
+    total_orders = len(matched_orders)
+    total_sub_orders = len(matched_subs)
+    aov = float(net_revenue / total_orders) if total_orders > 0 else 0.0
+    cancellation_rate = (
+        round((cancelled_subs / total_sub_orders) * 100, 1) if total_sub_orders > 0 else 0.0
+    )
+
+    all_weavers = (
+        await db.execute(select(Weaver).order_by(Weaver.name.asc()))
+    ).scalars().all()
+    all_products = (await db.execute(select(Product))).scalars().all()
+    active_products = sum(
+        1 for p in all_products if p.status == ProductStatus.ACTIVE and p.stock_qty > 0
+    )
+    sold_out_products = sum(
+        1 for p in all_products if p.status == ProductStatus.SOLD_ARCHIVE or p.stock_qty <= 0
+    )
+    bespoke_rows = (await db.execute(select(BespokeRequest))).scalars().all()
+    active_bespoke = sum(
+        1
+        for b in bespoke_rows
+        if b.status not in {BespokeStatus.DELIVERED, BespokeStatus.CANCELLED}
+    )
+
+    return {
+        "kpis": {
+            "total_orders": total_orders,
+            "total_sub_orders": total_sub_orders,
+            "units_sold": units_sold,
+            "gross_revenue": float(gross_revenue),
+            "net_revenue": float(net_revenue),
+            "aov": round(aov, 2),
+            "tax_total": float(tax_total),
+            "discount_total": float(discount_total),
+            "cancelled_sub_orders": cancelled_subs,
+            "cancellation_rate": cancellation_rate,
+            "active_products": active_products,
+            "sold_out_products": sold_out_products,
+            "total_bespoke": len(bespoke_rows),
+            "active_bespoke": active_bespoke,
+        },
+        "status_breakdown": [v for v in status_breakdown.values() if v["count"] > 0],
+        "payment_mode_breakdown": list(payment_mode_breakdown.values()),
+        "payment_status_breakdown": list(payment_status_breakdown.values()),
+        "daily_trend": [daily_trend_map[k] for k in sorted(daily_trend_map.keys())],
+        "top_weavers": sorted(
+            weaver_perf.values(), key=lambda x: x["net_sales"], reverse=True
+        )[:8],
+        "top_products": sorted(
+            product_perf.values(), key=lambda x: x["revenue"], reverse=True
+        )[:8],
+        "weavers": [{"id": str(w.id), "name": w.name} for w in all_weavers],
+    }
+
+
+@router.post("/admin/orders/sub-orders/{sub_order_id}/sync-tracking")
+async def admin_sync_delhivery_tracking(
+    sub_order_id: UUID,
+    admin: User = Depends(require_roles(OPS_ROLES)),
+    db: AsyncSession = Depends(get_db),
+):
+    stmt = (
+        select(SubOrder)
+        .options(
+            selectinload(SubOrder.parent_order),
+            selectinload(SubOrder.items).selectinload(OrderItem.product),
+        )
+        .where(SubOrder.id == sub_order_id)
+    )
+    so = (await db.execute(stmt)).scalar_one_or_none()
+    if not so:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sub-order not found")
+
+    await ensure_delhivery_shipment_mapped(so, so.parent_order)
+    svc = DelhiveryService()
+    if so.awb_tracking_number and svc.is_live:
+        live = await svc.track_shipment(so.awb_tracking_number)
+        if live.get("success") and live.get("current_status"):
+            mapped = apply_delhivery_status_update(
+                so,
+                status_label=live["current_status"],
+                location=live.get("status_location") or "",
+                expected_delivery_date=live.get("expected_delivery_date"),
+                scans=live.get("scans") or None,
+            )
+            if mapped and so.status not in {SubOrderStatus.CANCELLED, SubOrderStatus.REFUNDED}:
+                so.status = mapped
+
+    await db.commit()
+    return {
+        "id": str(so.id),
+        "status": so.status.value,
+        "courier_name": so.courier_name,
+        "awb_tracking_number": so.awb_tracking_number,
+        "delhivery_pickup_id": so.delhivery_pickup_id,
+        "pickup_scheduled_at": so.pickup_scheduled_at.isoformat() if so.pickup_scheduled_at else None,
+        "tracking_details": so.tracking_details,
+    }
+
+
+@router.get("/admin/dashboard/insights")
+async def admin_dashboard_insights(
+    date_from: Optional[str] = Query(default=None),
+    date_to: Optional[str] = Query(default=None),
+    payment_mode: Optional[str] = Query(default=None),
+    payment_status: Optional[str] = Query(default=None),
+    sub_status: Optional[str] = Query(default=None),
+    weaver_id: Optional[UUID] = Query(default=None),
+    admin: User = Depends(require_roles(OPS_ROLES)),
+    db: AsyncSession = Depends(get_db),
+):
+    stmt = (
+        select(ParentOrder)
+        .options(
+            selectinload(ParentOrder.sub_orders).selectinload(SubOrder.weaver),
+            selectinload(ParentOrder.sub_orders)
+            .selectinload(SubOrder.items)
+            .selectinload(OrderItem.product),
+        )
+        .order_by(ParentOrder.created_at.asc())
+    )
+
+    if date_from:
+        try:
+            dt_from = datetime.fromisoformat(date_from).replace(
+                hour=0, minute=0, second=0, microsecond=0, tzinfo=timezone.utc
+            )
+            stmt = stmt.where(ParentOrder.created_at >= dt_from)
+        except ValueError:
+            pass
+    if date_to:
+        try:
+            dt_to = datetime.fromisoformat(date_to).replace(
+                hour=23, minute=59, second=59, microsecond=999999, tzinfo=timezone.utc
+            )
+            stmt = stmt.where(ParentOrder.created_at <= dt_to)
+        except ValueError:
+            pass
+    if payment_mode and payment_mode != "ALL":
+        stmt = stmt.where(ParentOrder.payment_mode == payment_mode)
+    if payment_status and payment_status != "ALL":
+        try:
+            stmt = stmt.where(ParentOrder.payment_status == PaymentStatus(payment_status))
+        except ValueError:
+            pass
+
+    orders = (await db.execute(stmt)).scalars().all()
+
+    matched_orders: list[ParentOrder] = []
+    matched_subs: list[tuple[ParentOrder, SubOrder]] = []
+    for o in orders:
+        order_subs = []
+        for so in o.sub_orders:
+            if sub_status and sub_status != "ALL" and so.status.value != sub_status:
+                continue
+            if weaver_id and so.weaver_id != weaver_id:
+                continue
+            order_subs.append(so)
+        if order_subs:
+            matched_orders.append(o)
+            for so in order_subs:
+                matched_subs.append((o, so))
+
+    gross_revenue = Decimal("0.00")
+    net_revenue = Decimal("0.00")
+    tax_total = Decimal("0.00")
+    discount_total = Decimal("0.00")
+    units_sold = 0
+    cancelled_subs = 0
+
+    status_breakdown: dict[str, dict] = {
+        s.value: {"status": s.value, "count": 0, "amount": 0.0} for s in SubOrderStatus
+    }
+    payment_mode_breakdown: dict[str, dict] = {}
+    payment_status_breakdown: dict[str, dict] = {}
+    daily_trend_map: dict[str, dict] = {}
+    weaver_perf: dict[str, dict] = {}
+    product_perf: dict[str, dict] = {}
+
+    seen_orders_for_summary: set[UUID] = set()
+    for o, so in matched_subs:
+        sub_amt = Decimal(str(so.net_payable))
+        sub_tax = Decimal(str(so.cgst + so.sgst + so.igst))
+        sub_disc = Decimal(str(so.allocated_discount))
+        gross_revenue += sub_amt
+        discount_total += sub_disc
+        is_cancelled = so.status in {SubOrderStatus.CANCELLED, SubOrderStatus.REFUNDED}
+        if is_cancelled:
+            cancelled_subs += 1
+        else:
+            net_revenue += sub_amt
+            tax_total += sub_tax
+
+        st_entry = status_breakdown[so.status.value]
+        st_entry["count"] += 1
+        st_entry["amount"] += float(sub_amt)
+
+        day_key = o.created_at.strftime("%Y-%m-%d")
+        if day_key not in daily_trend_map:
+            daily_trend_map[day_key] = {
+                "date": day_key,
+                "gross_revenue": 0.0,
+                "net_revenue": 0.0,
+                "orders": 0,
+                "sub_orders": 0,
+            }
+        daily_trend_map[day_key]["gross_revenue"] += float(sub_amt)
+        if not is_cancelled:
+            daily_trend_map[day_key]["net_revenue"] += float(sub_amt)
+        daily_trend_map[day_key]["sub_orders"] += 1
+
+        w_key = str(so.weaver_id)
+        if w_key not in weaver_perf:
+            weaver_perf[w_key] = {
+                "weaver_id": w_key,
+                "weaver_name": so.weaver.name if so.weaver else "Unknown Guild",
+                "sub_orders": 0,
+                "delivered": 0,
+                "cancelled": 0,
+                "units": 0,
+                "net_sales": 0.0,
+            }
+        wp = weaver_perf[w_key]
+        wp["sub_orders"] += 1
+        if so.status == SubOrderStatus.DELIVERED:
+            wp["delivered"] += 1
+        if is_cancelled:
+            wp["cancelled"] += 1
+        else:
+            wp["net_sales"] += float(sub_amt)
+
+        for it in so.items:
+            qty = int(it.quantity or 0)
+            units_sold += qty
+            wp["units"] += qty
+            p_key = str(it.product_id)
+            if p_key not in product_perf:
+                product_perf[p_key] = {
+                    "product_id": p_key,
+                    "title": it.product.title if it.product else "Handwoven Saree",
+                    "weave_type": it.product.weave_type if it.product else "",
+                    "units": 0,
+                    "revenue": 0.0,
+                }
+            if not is_cancelled:
+                product_perf[p_key]["units"] += qty
+                product_perf[p_key]["revenue"] += float(Decimal(str(it.unit_price)) * qty)
+
+        if o.id not in seen_orders_for_summary:
+            seen_orders_for_summary.add(o.id)
+            daily_trend_map[day_key]["orders"] += 1
+
+            pm_key = o.payment_mode or "PREPAID"
+            pm_entry = payment_mode_breakdown.setdefault(
+                pm_key, {"mode": pm_key, "orders": 0, "amount": 0.0}
+            )
+            pm_entry["orders"] += 1
+            pm_entry["amount"] += float(o.grand_total)
+
+            ps_key = o.payment_status.value
+            ps_entry = payment_status_breakdown.setdefault(
+                ps_key, {"status": ps_key, "orders": 0, "amount": 0.0}
+            )
+            ps_entry["orders"] += 1
+            ps_entry["amount"] += float(o.grand_total)
+
+    total_orders = len(matched_orders)
+    total_sub_orders = len(matched_subs)
+    aov = float(net_revenue / total_orders) if total_orders > 0 else 0.0
+    cancellation_rate = (
+        round((cancelled_subs / total_sub_orders) * 100, 1) if total_sub_orders > 0 else 0.0
+    )
+
+    all_weavers = (
+        await db.execute(select(Weaver).order_by(Weaver.name.asc()))
+    ).scalars().all()
+    all_products = (await db.execute(select(Product))).scalars().all()
+    active_products = sum(
+        1 for p in all_products if p.status == ProductStatus.ACTIVE and p.stock_qty > 0
+    )
+    sold_out_products = sum(
+        1 for p in all_products if p.status == ProductStatus.SOLD_ARCHIVE or p.stock_qty <= 0
+    )
+    bespoke_rows = (await db.execute(select(BespokeRequest))).scalars().all()
+    active_bespoke = sum(
+        1
+        for b in bespoke_rows
+        if b.status not in {BespokeStatus.DELIVERED, BespokeStatus.CANCELLED}
+    )
+
+    return {
+        "kpis": {
+            "total_orders": total_orders,
+            "total_sub_orders": total_sub_orders,
+            "units_sold": units_sold,
+            "gross_revenue": float(gross_revenue),
+            "net_revenue": float(net_revenue),
+            "aov": round(aov, 2),
+            "tax_total": float(tax_total),
+            "discount_total": float(discount_total),
+            "cancelled_sub_orders": cancelled_subs,
+            "cancellation_rate": cancellation_rate,
+            "active_products": active_products,
+            "sold_out_products": sold_out_products,
+            "total_bespoke": len(bespoke_rows),
+            "active_bespoke": active_bespoke,
+        },
+        "status_breakdown": [v for v in status_breakdown.values() if v["count"] > 0],
+        "payment_mode_breakdown": list(payment_mode_breakdown.values()),
+        "payment_status_breakdown": list(payment_status_breakdown.values()),
+        "daily_trend": [daily_trend_map[k] for k in sorted(daily_trend_map.keys())],
+        "top_weavers": sorted(
+            weaver_perf.values(), key=lambda x: x["net_sales"], reverse=True
+        )[:8],
+        "top_products": sorted(
+            product_perf.values(), key=lambda x: x["revenue"], reverse=True
+        )[:8],
+        "weavers": [{"id": str(w.id), "name": w.name} for w in all_weavers],
+    }

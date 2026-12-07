@@ -13,6 +13,7 @@ from sqlalchemy.orm import selectinload
 from app.api.deps import get_current_user
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.core.redis_client import get_redis
 from app.models import (
     Address,
     Coupon,
@@ -31,6 +32,8 @@ from app.schemas import (
     CheckoutCreateOrderRequest,
     CheckoutPreviewRequest,
 )
+from app.services.delhivery_client import DelhiveryService
+from app.services.inventory_lock import publish_inventory_event
 from app.services.invoice_service import generate_gst_invoice_pdf
 from app.services.order_engine import (
     CheckoutLineInput,
@@ -39,6 +42,12 @@ from app.services.order_engine import (
 )
 from app.services.policy_resolver import resolve_effective_policy
 from app.services.razorpay_client import RazorpayService
+from app.workers.tasks import (
+    create_delhivery_shipments_for_order,
+    dispatch_delhivery_shipments,
+    dispatch_order_cancellation_notifications,
+    notify_order_cancellation,
+)
 
 router = APIRouter(tags=["checkout"])
 settings = get_settings()
@@ -353,6 +362,25 @@ async def create_order(
 
     await db.commit()
 
+    # For zero-advance COD orders, no Razorpay capture webhook will fire; map Delhivery immediately.
+    if charge_amount == Decimal("0.00"):
+        try:
+            create_delhivery_shipments_for_order.delay(str(parent_order.id))
+        except Exception:
+            loaded = (
+                await db.execute(
+                    select(ParentOrder)
+                    .options(
+                        selectinload(ParentOrder.sub_orders)
+                        .selectinload(SubOrder.items)
+                        .selectinload(OrderItem.product)
+                    )
+                    .where(ParentOrder.id == parent_order.id)
+                )
+            ).scalar_one_or_none()
+            if loaded:
+                await dispatch_delhivery_shipments(db, loaded)
+
     return {
         "parent_order_id": str(parent_order.id),
         "order_number": parent_order.order_number,
@@ -361,6 +389,72 @@ async def create_order(
         "razorpay_order_id": parent_order.razorpay_order_id,
         "razorpay_key_id": settings.RAZORPAY_KEY_ID,
     }
+
+
+def _serialize_parent_order(o: ParentOrder) -> dict:
+    return {
+        "id": str(o.id),
+        "order_number": o.order_number,
+        "billing_invoice_number": o.billing_invoice_number,
+        "subtotal": float(o.subtotal),
+        "coupon_discount_amount": float(o.coupon_discount_amount),
+        "is_threshold_coupon": o.is_threshold_coupon,
+        "coupon_min_order_value": float(o.coupon_min_order_value),
+        "tax_total": float(o.tax_total),
+        "grand_total": float(o.grand_total),
+        "payment_mode": o.payment_mode,
+        "payment_status": o.payment_status.value,
+        "invoice_pdf_url": o.invoice_pdf_url,
+        "shipping_address": o.shipping_address_snapshot,
+        "created_at": o.created_at.isoformat(),
+        "sub_orders": [
+            {
+                "id": str(so.id),
+                "sub_order_number": so.sub_order_number,
+                "weaver_name": so.weaver.name if so.weaver else "",
+                "status": so.status.value,
+                "item_subtotal": float(so.item_subtotal),
+                "allocated_discount": float(so.allocated_discount),
+                "cgst": float(so.cgst),
+                "sgst": float(so.sgst),
+                "igst": float(so.igst),
+                "net_payable": float(so.net_payable),
+                "courier_name": so.courier_name,
+                "awb_tracking_number": so.awb_tracking_number,
+                "delhivery_pickup_id": so.delhivery_pickup_id,
+                "pickup_scheduled_at": so.pickup_scheduled_at.isoformat() if so.pickup_scheduled_at else None,
+                "tracking_details": so.tracking_details,
+                "applied_policy_snapshot": so.applied_policy_snapshot,
+                "items": [
+                    {
+                        "id": str(it.id),
+                        "product_id": str(it.product_id),
+                        "title": it.product.title if it.product else "Handwoven Saree",
+                        "slug": it.product.slug if it.product else "",
+                        "image_url": (
+                            it.product.media[0].url
+                            if it.product and it.product.media
+                            else None
+                        ),
+                        "quantity": it.quantity,
+                        "unit_price": float(it.unit_price),
+                    }
+                    for it in so.items
+                ],
+            }
+            for so in o.sub_orders
+        ],
+    }
+
+
+def _parent_order_options():
+    return (
+        selectinload(ParentOrder.sub_orders)
+        .selectinload(SubOrder.items)
+        .selectinload(OrderItem.product)
+        .selectinload(Product.media),
+        selectinload(ParentOrder.sub_orders).selectinload(SubOrder.weaver),
+    )
 
 
 @router.get("/orders")
@@ -372,71 +466,31 @@ async def list_my_orders(
 ):
     stmt = (
         select(ParentOrder)
-        .options(
-            selectinload(ParentOrder.sub_orders)
-            .selectinload(SubOrder.items)
-            .selectinload(OrderItem.product)
-            .selectinload(Product.media),
-            selectinload(ParentOrder.sub_orders).selectinload(SubOrder.weaver),
-        )
+        .options(*_parent_order_options())
         .where(ParentOrder.user_id == user.id)
         .order_by(ParentOrder.created_at.desc())
         .limit(limit)
         .offset(offset)
     )
     orders = (await db.execute(stmt)).scalars().all()
-    return [
-        {
-            "id": str(o.id),
-            "order_number": o.order_number,
-            "billing_invoice_number": o.billing_invoice_number,
-            "subtotal": float(o.subtotal),
-            "coupon_discount_amount": float(o.coupon_discount_amount),
-            "is_threshold_coupon": o.is_threshold_coupon,
-            "coupon_min_order_value": float(o.coupon_min_order_value),
-            "tax_total": float(o.tax_total),
-            "grand_total": float(o.grand_total),
-            "payment_mode": o.payment_mode,
-            "payment_status": o.payment_status.value,
-            "invoice_pdf_url": o.invoice_pdf_url,
-            "created_at": o.created_at.isoformat(),
-            "sub_orders": [
-                {
-                    "id": str(so.id),
-                    "sub_order_number": so.sub_order_number,
-                    "weaver_name": so.weaver.name if so.weaver else "",
-                    "status": so.status.value,
-                    "item_subtotal": float(so.item_subtotal),
-                    "allocated_discount": float(so.allocated_discount),
-                    "cgst": float(so.cgst),
-                    "sgst": float(so.sgst),
-                    "igst": float(so.igst),
-                    "net_payable": float(so.net_payable),
-                    "courier_name": so.courier_name,
-                    "awb_tracking_number": so.awb_tracking_number,
-                    "applied_policy_snapshot": so.applied_policy_snapshot,
-                    "items": [
-                        {
-                            "id": str(it.id),
-                            "product_id": str(it.product_id),
-                            "title": it.product.title if it.product else "Handwoven Saree",
-                            "slug": it.product.slug if it.product else "",
-                            "image_url": (
-                                it.product.media[0].url
-                                if it.product and it.product.media
-                                else None
-                            ),
-                            "quantity": it.quantity,
-                            "unit_price": float(it.unit_price),
-                        }
-                        for it in so.items
-                    ],
-                }
-                for so in o.sub_orders
-            ],
-        }
-        for o in orders
-    ]
+    return [_serialize_parent_order(o) for o in orders]
+
+
+@router.get("/orders/{parent_id}")
+async def get_my_order_detail(
+    parent_id: UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    stmt = (
+        select(ParentOrder)
+        .options(*_parent_order_options())
+        .where(ParentOrder.id == parent_id, ParentOrder.user_id == user.id)
+    )
+    order = (await db.execute(stmt)).scalar_one_or_none()
+    if not order:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
+    return _serialize_parent_order(order)
 
 
 @router.get("/orders/{parent_id}/invoice")
@@ -630,6 +684,7 @@ async def cancel_sub_order_execute(
 
     cancelled_ids = set(chosen.cancelled_sub_order_ids)
     now = datetime.now(timezone.utc)
+    restored_products: dict[str, int] = {}
     for so in parent_order.sub_orders:
         if so.id in cancelled_ids:
             so.status = SubOrderStatus.CANCELLED
@@ -640,6 +695,7 @@ async def cancel_sub_order_execute(
                     item.product.stock_qty += item.quantity
                     if item.product.status == ProductStatus.SOLD_ARCHIVE:
                         item.product.status = ProductStatus.ACTIVE
+                    restored_products[str(item.product.id)] = item.product.stock_qty
 
     # If partial clawback revoked the threshold coupon, clear flag on parent_order
     if payload.option_code == "PARTIAL_CLAWBACK":
@@ -663,10 +719,91 @@ async def cancel_sub_order_execute(
         )
 
     await db.commit()
+
+    if restored_products:
+        try:
+            redis = await get_redis()
+            for product_id, stock_qty in restored_products.items():
+                await publish_inventory_event(
+                    redis,
+                    "RELEASED",
+                    product_id,
+                    {"reason": "ORDER_CANCELLED", "stock_qty": stock_qty},
+                )
+        except Exception:
+            pass
+
+    refund_ref = refund_resp.get("id") if refund_resp else None
+    refund_str = f"{float(chosen.refund_amount):.2f}"
+    try:
+        notify_order_cancellation.delay(
+            str(parent_order.id),
+            refund_str,
+            refund_ref,
+            payload.reason,
+        )
+    except Exception:
+        await dispatch_order_cancellation_notifications(
+            user=user,
+            order_number=parent_order.order_number,
+            refund_amount=refund_str,
+            refund_reference=refund_ref,
+            reason=payload.reason,
+        )
+
     return {
         "status": "cancelled",
         "option_code": chosen.option_code,
         "refund_amount": float(chosen.refund_amount),
         "clawback_amount": float(chosen.clawback_amount),
-        "refund_reference": refund_resp.get("id") if refund_resp else None,
+        "refund_reference": refund_ref,
+    }
+
+
+@router.get("/orders/{parent_id}/sub-orders/{sub_id}/tracking")
+async def get_sub_order_tracking(
+    parent_id: UUID,
+    sub_id: UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    stmt = (
+        select(SubOrder)
+        .join(ParentOrder, SubOrder.parent_order_id == ParentOrder.id)
+        .options(selectinload(SubOrder.parent_order))
+        .where(
+            SubOrder.id == sub_id,
+            SubOrder.parent_order_id == parent_id,
+            ParentOrder.user_id == user.id,
+        )
+    )
+    so = (await db.execute(stmt)).scalar_one_or_none()
+    if not so:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sub-order not found")
+
+    if so.awb_tracking_number:
+        svc = DelhiveryService()
+        if svc.is_live:
+            live = await svc.track_shipment(so.awb_tracking_number)
+            if live.get("success") and live.get("current_status"):
+                from app.services.delhivery_client import apply_delhivery_status_update
+
+                apply_delhivery_status_update(
+                    so,
+                    status_label=live["current_status"],
+                    location=live.get("status_location") or "",
+                    expected_delivery_date=live.get("expected_delivery_date"),
+                    scans=live.get("scans") or None,
+                )
+                await db.commit()
+
+    return {
+        "sub_order_id": str(so.id),
+        "sub_order_number": so.sub_order_number,
+        "status": so.status.value,
+        "courier_name": so.courier_name,
+        "awb_tracking_number": so.awb_tracking_number,
+        "delhivery_pickup_id": so.delhivery_pickup_id,
+        "pickup_scheduled_at": so.pickup_scheduled_at.isoformat() if so.pickup_scheduled_at else None,
+        "tracking_details": so.tracking_details,
     }
