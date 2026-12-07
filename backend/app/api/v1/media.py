@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 from app.api.deps import get_current_user
 from app.models import User, UserRole
+from app.services.media_optimizer import optimize_image_lossless
 from app.services.storage_service import LOCAL_MEDIA_DIR, StorageService
 
 router = APIRouter(tags=["media"])
@@ -75,9 +76,16 @@ async def upload_media_local(
             detail="File exceeds 15 MB limit",
         )
 
+    optimized_data, optimized_filename = optimize_image_lossless(data, filename)
     storage = StorageService()
-    public_url = storage.save_local_file(filename, data, folder=clean_folder)
-    return {"public_url": public_url}
+    public_url = storage.save_local_file(
+        optimized_filename, optimized_data, folder=clean_folder
+    )
+    return {
+        "public_url": public_url,
+        "original_bytes": len(data),
+        "stored_bytes": len(optimized_data),
+    }
 
 
 @router.get("/media/files/{folder}/{filename}")

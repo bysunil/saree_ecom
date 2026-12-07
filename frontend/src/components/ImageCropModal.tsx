@@ -129,13 +129,13 @@ export function ImageCropModal({
       ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, outW, outH);
 
       const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob((b) => resolve(b), "image/jpeg", 0.92)
+        canvas.toBlob((b) => resolve(b), "image/png")
       );
       if (!blob) return;
 
       const baseName = file.name.replace(/\.[^.]+$/, "") || "image";
-      const croppedFile = new File([blob], `${baseName}.jpg`, {
-        type: "image/jpeg",
+      const croppedFile = new File([blob], `${baseName}.png`, {
+        type: "image/png",
       });
       onConfirm(croppedFile);
     } finally {
