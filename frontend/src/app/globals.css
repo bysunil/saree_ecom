@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-ivory: #FAF6F0;
+  --surface-sandstone: #F3ECE1;
+  --surface-parchment: #EAE0D0;
+  --brand-maroon: #5B1422;
+  --brand-maroon-deep: #3E0B15;
+  --accent-gold: #C59B27;
+  --accent-gold-shimmer: #DFBE6F;
+  --outline-subtle: #D9CCB8;
+  --text-ink: #1F1A18;
+  --text-bronze: #6B5E55;
+}
+
+body {
+  background-color: #FAF6F0;
+  color: #1F1A18;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes heritage-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-heritage-marquee {
+  display: flex;
+  width: max-content;
+  animation: heritage-marquee 26s linear infinite;
+}
+
+.animate-heritage-marquee:hover {
+  animation-play-state: paused;
+}

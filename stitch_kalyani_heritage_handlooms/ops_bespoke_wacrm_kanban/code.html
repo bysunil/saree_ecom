@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ops: Bespoke &amp; wacrm Kanban — Kalyani Atelier</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#5B1422',
+        'on-primary': '#FAF6F0',
+        'primary-hover': '#3E0B15',
+        'secondary': '#134E3A',
+        'on-secondary': '#FAF6F0',
+        'accent': '#C59B27',
+        'on-accent': '#1F1A18',
+        'gold-shimmer': '#DFBE6F',
+        'surface': '#FAF6F0',
+        'on-surface': '#1F1A18',
+        'surface-container': '#F3ECE1',
+        'surface-hover': '#EAE0D0',
+        'on-surface-variant': '#6B5E55',
+        'outline': '#C59B27',
+        'outline-subtle': '#D9CCB8',
+        'ivory-silk': '#FAF6F0',
+        'sandstone-card': '#F3ECE1',
+        'parchment-hover': '#EAE0D0',
+        'kanjeevaram-maroon': '#5B1422',
+        'deep-maroon': '#3E0B15',
+        'temple-emerald': '#134E3A',
+        'antique-zari-gold': '#C59B27',
+        'charcoal-ink': '#1F1A18',
+        'muted-bronze': '#6B5E55',
+        'archived-charcoal': '#3A322D',
+        'error': '#93000A',
+        'on-error': '#FAF6F0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '3px',
+        'DEFAULT': '4px',
+        'md': '4px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.8px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row overflow-x-clip" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Sidebar -->
+    <aside class="w-full lg:w-64 bg-primary text-on-primary border-r border-outline flex flex-col justify-between p-gutter-lg shrink-0">
+      <div>
+        <div class="pb-gutter-lg border-b border-outline/40 mb-gutter-lg">
+          <p class="font-headline text-headline-sm text-gold-shimmer">Kalyani Atelier</p>
+          <p class="font-label text-label-sm text-on-primary/80 uppercase tracking-widest mt-0.5">Operations Portal</p>
+        </div>
+        <nav class="flex flex-col gap-gutter-xs">
+          <a href="#admin-orders" class="px-3 py-2.5 text-on-primary/85 hover:bg-primary-hover rounded-xs font-label text-label-md">Split Orders &amp; AWB</a>
+          <a href="#admin-bespoke" class="px-3 py-2.5 bg-primary-hover text-gold-shimmer border-l-2 border-gold-shimmer rounded-xs font-label text-label-md">Bespoke &amp; wacrm</a>
+          <a href="#admin-catalog" class="px-3 py-2.5 text-on-primary/85 hover:bg-primary-hover rounded-xs font-label text-label-md">Catalog &amp; Coupons</a>
+          <a href="#admin-policies" class="px-3 py-2.5 text-on-primary/85 hover:bg-primary-hover rounded-xs font-label text-label-md">Policy Rule Matrix</a>
+          <a href="#admin-weavers" class="px-3 py-2.5 text-on-primary/85 hover:bg-primary-hover rounded-xs font-label text-label-md">Weaver Ledger</a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-xl">
+      <header class="pb-gutter-md border-b border-outline-subtle">
+        <p class="font-label text-label-sm text-on-surface-variant uppercase tracking-widest">WhatsApp CRM Pipeline</p>
+        <h1 class="font-headline text-headline-lg text-on-surface">Bespoke &amp; wacrm Kanban Pipeline</h1>
+      </header>
+
+      <!-- 4-Column Horizontal Kanban Board -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-start">
+        <!-- Col 1: NEW INQUIRY -->
+        <section class="bg-surface-container border border-outline-subtle rounded-sm p-gutter-md flex flex-col gap-gutter-md">
+          <h2 class="font-label text-label-md text-on-surface uppercase tracking-wider pb-2 border-b border-outline-subtle">NEW INQUIRY (1)</h2>
+          <article class="bg-surface border border-outline-subtle rounded-sm p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-primary tabular-nums">BSP-2026-014</span>
+              <span class="px-2 py-0.5 bg-secondary text-on-secondary rounded-xs font-label text-label-sm">wacrm Deal</span>
+            </div>
+            <h3 class="font-headline text-headline-sm text-on-surface">Bridal Muhurtham Kanjeevaram</h3>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums">Budget: ₹75,000 – ₹1,25,000</p>
+            <button type="button" class="w-full py-2 bg-primary text-on-primary rounded-sm font-label text-label-sm">Send Custom Advance Quote</button>
+          </article>
+        </section>
+
+        <!-- Col 2: QUOTE / WHATSAPP -->
+        <section class="bg-surface-container border border-outline-subtle rounded-sm p-gutter-md flex flex-col gap-gutter-md">
+          <h2 class="font-label text-label-md text-on-surface uppercase tracking-wider pb-2 border-b border-outline-subtle">QUOTE / WHATSAPP (1)</h2>
+          <article class="bg-surface border border-outline rounded-sm p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-primary tabular-nums">BSP-2026-011</span>
+              <span class="px-2 py-0.5 bg-secondary text-on-secondary rounded-xs font-label text-label-sm">wacrm Deal</span>
+            </div>
+            <h3 class="font-headline text-headline-sm text-on-surface">Temple Emerald Paithani</h3>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums">Quote: ₹68,000 (Adv ₹25,000)</p>
+            <button type="button" class="w-full py-2 bg-secondary text-on-secondary rounded-sm font-label text-label-sm">Trigger Balance Payment Link</button>
+          </article>
+        </section>
+
+        <!-- Col 3: IN WEAVING & QC -->
+        <section class="bg-surface-container border border-outline-subtle rounded-sm p-gutter-md flex flex-col gap-gutter-md">
+          <h2 class="font-label text-label-md text-on-surface uppercase tracking-wider pb-2 border-b border-outline-subtle">IN WEAVING &amp; QC (1)</h2>
+          <article class="bg-surface border border-outline-subtle rounded-sm p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-primary tabular-nums">BSP-2026-008</span>
+              <span class="px-2 py-0.5 bg-secondary text-on-secondary rounded-xs font-label text-label-sm">wacrm Deal</span>
+            </div>
+            <h3 class="font-headline text-headline-sm text-on-surface">Ivory Kadwa Banarasi</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Loom Day 19 of 24 • Varanasi</p>
+            <button type="button" class="w-full py-2 bg-surface-container border border-outline rounded-sm font-label text-label-sm text-on-surface">Trigger Balance Payment Link</button>
+          </article>
+        </section>
+
+        <!-- Col 4: DISPATCHED / DONE -->
+        <section class="bg-surface-container border border-outline-subtle rounded-sm p-gutter-md flex flex-col gap-gutter-md">
+          <h2 class="font-label text-label-md text-on-surface uppercase tracking-wider pb-2 border-b border-outline-subtle">DISPATCHED / DONE (1)</h2>
+          <article class="bg-surface border border-outline-subtle rounded-sm p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">BSP-2026-003</span>
+              <span class="px-2 py-0.5 bg-archived-charcoal text-on-primary rounded-xs font-label text-label-sm">Settled</span>
+            </div>
+            <h3 class="font-headline text-headline-sm text-on-surface">Navratna Patan Patola</h3>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums">Delivered • ₹1,18,000</p>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,93 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: saree_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-saree_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-saree_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-saree_ecom}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-saree_user} -d ${POSTGRES_DB:-saree_ecom}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: saree_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: saree_backend
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-saree_user}:${POSTGRES_PASSWORD:-saree_pass}@postgres:5432/${POSTGRES_DB:-saree_ecom}
+      REDIS_URL: redis://redis:6379/0
+      WACRM_BASE_URL: http://wacrm:3000
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - generated_invoices:/app/generated_invoices
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: saree_worker
+    command: celery -A app.workers.celery_app worker --loglevel=info
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-saree_user}:${POSTGRES_PASSWORD:-saree_pass}@postgres:5432/${POSTGRES_DB:-saree_ecom}
+      REDIS_URL: redis://redis:6379/0
+      WACRM_BASE_URL: http://wacrm:3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - generated_invoices:/app/generated_invoices
+
+  wacrm:
+    build:
+      context: ./wacrm
+      dockerfile: Dockerfile
+    container_name: saree_wacrm
+    ports:
+      - "3001:3000"
+    environment:
+      PORT: 3000
+      WACRM_API_KEY: ${WACRM_API_KEY:-dev-wacrm-secret}
+      WACRM_DB_PATH: /data/wacrm.db
+    volumes:
+      - wacrm_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:
+  generated_invoices:
+  wacrm_data:

@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders &amp; Split Tracking — Kalyani Heritage Handlooms</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#5B1422',
+        'on-primary': '#FAF6F0',
+        'primary-hover': '#3E0B15',
+        'secondary': '#134E3A',
+        'on-secondary': '#FAF6F0',
+        'accent': '#C59B27',
+        'on-accent': '#1F1A18',
+        'gold-shimmer': '#DFBE6F',
+        'surface': '#FAF6F0',
+        'on-surface': '#1F1A18',
+        'surface-container': '#F3ECE1',
+        'surface-hover': '#EAE0D0',
+        'on-surface-variant': '#6B5E55',
+        'outline': '#C59B27',
+        'outline-subtle': '#D9CCB8',
+        'ivory-silk': '#FAF6F0',
+        'sandstone-card': '#F3ECE1',
+        'parchment-hover': '#EAE0D0',
+        'kanjeevaram-maroon': '#5B1422',
+        'deep-maroon': '#3E0B15',
+        'temple-emerald': '#134E3A',
+        'antique-zari-gold': '#C59B27',
+        'charcoal-ink': '#1F1A18',
+        'muted-bronze': '#6B5E55',
+        'archived-charcoal': '#3A322D',
+        'error': '#93000A',
+        'on-error': '#FAF6F0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '3px',
+        'DEFAULT': '4px',
+        'md': '4px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.8px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col overflow-x-clip" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="bg-primary text-gold-shimmer py-2 px-gutter-md text-center border-b border-outline/40">
+      <p class="font-label text-label-sm uppercase tracking-widest">100% PURE HANDLOOM • DIRECT FROM MASTER WEAVERS • INSURED PAN-INDIA DELIVERY</p>
+    </div>
+
+    <header class="bg-surface border-b border-outline">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-gutter-md flex items-center justify-between">
+        <a href="#top" class="font-headline text-headline-md text-on-surface">Kalyani Heritage</a>
+        <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-gutter-xl">
+          <a href="#collections" class="font-label text-label-md text-on-surface hover:text-primary">Collections</a>
+          <a href="#sold-archive" class="font-label text-label-md text-on-surface hover:text-primary">Sold Archive</a>
+          <a href="#bespoke" class="font-label text-label-md text-on-surface hover:text-primary">Bespoke Commission</a>
+          <a href="#orders" class="font-label text-label-md text-primary underline underline-offset-8">My Orders</a>
+          <a href="#ops-portal" class="font-label text-label-md text-on-surface-variant hover:text-primary">Ops Portal</a>
+        </nav>
+        <button type="button" class="inline-flex items-center gap-gutter-sm px-4 py-2 bg-surface-container border border-outline rounded-sm">
+          <span class="material-symbols-outlined text-title-md">shopping_bag</span>
+          <span class="font-label text-label-md">Bag (0)</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-gutter-md lg:px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+      <div>
+        <p class="font-label text-label-sm text-on-surface-variant uppercase tracking-widest mb-1">Collector Registry</p>
+        <h1 class="font-headline text-headline-lg text-on-surface">My Orders &amp; Split Shipments</h1>
+      </div>
+
+      <!-- Parent Order Card -->
+      <section class="bg-surface-container border border-outline rounded-sm p-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline-subtle">
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface tabular-nums">Order #ORD-2026-8412</h2>
+            <p class="font-body text-body-sm text-on-surface-variant mt-0.5 tabular-nums">Placed 04 Dec 2026 • Paid ₹90,500 (Coupon FESTIVE2000 Applied)</p>
+          </div>
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-4 py-2 bg-surface border border-outline rounded-sm font-label text-label-md text-on-surface hover:bg-surface-hover">
+            <span class="material-symbols-outlined text-title-md text-outline">receipt_long</span>
+            <span>Download GST Tax Invoice</span>
+          </button>
+        </div>
+
+        <!-- Nested Split Sub-Orders -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <article class="bg-surface border border-outline-subtle rounded-sm p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase">Sub-Order #SUB-01 • Kanchipuram</span>
+              <span class="px-2 py-0.5 bg-secondary text-on-secondary rounded-xs font-label text-label-sm uppercase">SHIPPED</span>
+            </div>
+            <h3 class="font-headline text-headline-sm text-on-surface">Rudraksha Korvai Kanjeevaram</h3>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums">AWB Tracking #: BLR88421094IN</p>
+            <p class="font-title text-title-md text-on-surface tabular-nums">₹38,500</p>
+          </article>
+
+          <article class="bg-surface border border-outline-subtle rounded-sm p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase">Sub-Order #SUB-02 • Yeola</span>
+              <span class="px-2 py-0.5 bg-surface-container border border-outline rounded-xs font-label text-label-sm text-on-surface uppercase">PENDING_PROCUREMENT</span>
+            </div>
+            <h3 class="font-headline text-headline-sm text-on-surface">Mayura Pallu Paithani Silk</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Awaiting Hub Quality Check</p>
+            <div class="flex items-center justify-between pt-gutter-xs">
+              <span class="font-title text-title-md text-on-surface tabular-nums">₹54,000</span>
+              <button type="button" class="font-label text-label-sm text-error underline underline-offset-4">Cancel Sub-Order</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Smart Threshold-Coupon Cancellation Comparison Card -->
+      <section aria-labelledby="cancel-modal-title" class="bg-surface-container border-2 border-outline rounded-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div>
+            <p class="font-label text-label-sm text-primary uppercase tracking-wider">Smart Threshold-Coupon Cancellation</p>
+            <h2 id="cancel-modal-title" class="font-headline text-headline-md text-on-surface mt-1">Cancelling Sub-Order #SUB-02 (Mayura Pallu Paithani)</h2>
+            <p class="font-body text-body-sm text-on-surface-variant mt-1">
+              Because <strong class="text-on-surface">FESTIVE2000</strong> requires a ₹75,000 minimum order value, choose how to settle your refund:
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <!-- Option A -->
+          <div class="bg-surface border border-outline rounded-sm p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div>
+              <span class="font-label text-label-sm text-secondary uppercase">Option A • Full Order</span>
+              <h3 class="font-headline text-headline-sm text-on-surface mt-1">Cancel Entire Order</h3>
+              <p class="font-body text-body-sm text-on-surface-variant mt-1">Cancels both sub-orders and restores full ₹90,500 paid.</p>
+            </div>
+            <div class="pt-gutter-sm border-t border-outline-subtle flex items-center justify-between">
+              <span class="font-title text-title-md text-secondary tabular-nums">Refund: ₹90,500 (100%)</span>
+              <button type="button" class="px-3 py-1.5 bg-surface-container border border-outline rounded-sm font-label text-label-sm text-on-surface hover:bg-surface-hover">Select Option A</button>
+            </div>
+          </div>
+
+          <!-- Option B -->
+          <div class="bg-surface border-2 border-primary rounded-sm p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div>
+              <span class="font-label text-label-sm text-primary uppercase">Option B • Coupon Clawback</span>
+              <h3 class="font-headline text-headline-sm text-on-surface mt-1">Partial Cancel with Clawback</h3>
+              <p class="font-body text-body-sm text-on-surface-variant mt-1 tabular-nums">Total Paid (₹90,500) − Retained Saree Full Price (₹38,500) = Net Refund</p>
+            </div>
+            <div class="pt-gutter-sm border-t border-outline-subtle flex items-center justify-between">
+              <span class="font-title text-title-md text-primary tabular-nums">Net Refund: ₹52,000</span>
+              <button type="button" class="px-3 py-1.5 bg-primary text-on-primary rounded-sm font-label text-label-sm hover:bg-primary-hover">Confirm Partial Cancel</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

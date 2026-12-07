@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ops: 1-of-1 Catalog &amp; Coupons — Kalyani Atelier</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#5B1422',
+        'on-primary': '#FAF6F0',
+        'primary-hover': '#3E0B15',
+        'secondary': '#134E3A',
+        'on-secondary': '#FAF6F0',
+        'accent': '#C59B27',
+        'on-accent': '#1F1A18',
+        'gold-shimmer': '#DFBE6F',
+        'surface': '#FAF6F0',
+        'on-surface': '#1F1A18',
+        'surface-container': '#F3ECE1',
+        'surface-hover': '#EAE0D0',
+        'on-surface-variant': '#6B5E55',
+        'outline': '#C59B27',
+        'outline-subtle': '#D9CCB8',
+        'ivory-silk': '#FAF6F0',
+        'sandstone-card': '#F3ECE1',
+        'parchment-hover': '#EAE0D0',
+        'kanjeevaram-maroon': '#5B1422',
+        'deep-maroon': '#3E0B15',
+        'temple-emerald': '#134E3A',
+        'antique-zari-gold': '#C59B27',
+        'charcoal-ink': '#1F1A18',
+        'muted-bronze': '#6B5E55',
+        'archived-charcoal': '#3A322D',
+        'error': '#93000A',
+        'on-error': '#FAF6F0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '3px',
+        'DEFAULT': '4px',
+        'md': '4px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.8px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row overflow-x-clip" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-full lg:w-64 bg-primary text-on-primary border-r border-outline flex flex-col p-gutter-lg shrink-0">
+      <div class="pb-gutter-lg border-b border-outline/40 mb-gutter-lg">
+        <p class="font-headline text-headline-sm text-gold-shimmer">Kalyani Atelier</p>
+        <p class="font-label text-label-sm text-on-primary/80 uppercase tracking-widest mt-0.5">Operations Portal</p>
+      </div>
+      <nav class="flex flex-col gap-gutter-xs">
+        <a href="#admin-orders" class="px-3 py-2.5 text-on-primary/85 hover:bg-primary-hover rounded-xs font-label text-label-md">Split Orders &amp; AWB</a>
+        <a href="#admin-bespoke" class="px-3 py-2.5 text-on-primary/85 hover:bg-primary-hover rounded-xs font-label text-label-md">Bespoke &amp; wacrm</a>
+        <a href="#admin-catalog" class="px-3 py-2.5 bg-primary-hover text-gold-shimmer border-l-2 border-gold-shimmer rounded-xs font-label text-label-md">Catalog &amp; Coupons</a>
+        <a href="#admin-policies" class="px-3 py-2.5 text-on-primary/85 hover:bg-primary-hover rounded-xs font-label text-label-md">Policy Rule Matrix</a>
+        <a href="#admin-weavers" class="px-3 py-2.5 text-on-primary/85 hover:bg-primary-hover rounded-xs font-label text-label-md">Weaver Ledger</a>
+      </nav>
+    </aside>
+
+    <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-xl">
+      <header class="pb-gutter-md border-b border-outline-subtle">
+        <p class="font-label text-label-sm text-on-surface-variant uppercase tracking-widest">Inventory &amp; Promotions</p>
+        <h1 class="font-headline text-headline-lg text-on-surface">1-of-1 Catalog &amp; Coupon Manager</h1>
+      </header>
+
+      <!-- Top Form: Add New 1-of-1 Saree -->
+      <section class="bg-surface-container border border-outline rounded-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-on-surface">Register New 1-of-1 Saree</h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-md">
+          <input type="text" placeholder="SKU (e.g. KNC-092)" class="bg-surface border border-outline-subtle rounded-sm px-3 py-2 font-body text-body-sm">
+          <input type="text" placeholder="Saree Title" class="md:col-span-2 bg-surface border border-outline-subtle rounded-sm px-3 py-2 font-body text-body-sm">
+          <input type="number" placeholder="Loom Hours" class="bg-surface border border-outline-subtle rounded-sm px-3 py-2 font-body text-body-sm tabular-nums">
+          <select class="bg-surface border border-outline-subtle rounded-sm px-3 py-2 font-body text-body-sm"><option>Kanjeevaram Korvai</option><option>Banarasi Kadwa</option></select>
+          <select class="bg-surface border border-outline-subtle rounded-sm px-3 py-2 font-body text-body-sm"><option>Pure Mulberry Silk</option><option>Katan Silk</option></select>
+          <input type="text" placeholder="Base Price (₹)" class="bg-surface border border-outline-subtle rounded-sm px-3 py-2 font-body text-body-sm tabular-nums">
+          <input type="text" placeholder="Weaver Cost (₹)" class="bg-surface border border-outline-subtle rounded-sm px-3 py-2 font-body text-body-sm tabular-nums">
+        </div>
+        <div class="border border-dashed border-outline bg-surface rounded-sm p-gutter-md text-center">
+          <p class="font-body text-body-sm text-on-surface-variant">Drag &amp; drop R2 high-res 3:4 saree portraits &amp; drape video here</p>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" class="px-6 py-2.5 bg-primary text-on-primary rounded-sm font-label text-label-md hover:bg-primary-hover">Publish 1-of-1 Weave</button>
+        </div>
+      </section>
+
+      <!-- Bottom Split: Catalog Table + Coupon Builder -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg">
+        <section class="xl:col-span-8 bg-surface-container border border-outline-subtle rounded-sm p-gutter-lg">
+          <h2 class="font-headline text-headline-md text-on-surface mb-gutter-md">Active &amp; Archived Sarees</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline font-label text-label-sm text-on-surface-variant uppercase">
+                  <th class="py-2 pr-4">SKU</th>
+                  <th class="py-2 pr-4">Title</th>
+                  <th class="py-2 pr-4">Price</th>
+                  <th class="py-2">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-subtle font-body text-body-sm">
+                <tr>
+                  <td class="py-3 pr-4 tabular-nums">KNC-089</td>
+                  <td class="py-3 pr-4 font-headline text-headline-sm">Rudraksha Korvai Kanjeevaram</td>
+                  <td class="py-3 pr-4 tabular-nums">₹38,500</td>
+                  <td class="py-3"><span class="px-2 py-0.5 bg-primary text-gold-shimmer rounded-xs font-label text-label-sm">ACTIVE</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 tabular-nums">VNS-041</td>
+                  <td class="py-3 pr-4 font-headline text-headline-sm">Kadwa Jangla Banarasi Silk</td>
+                  <td class="py-3 pr-4 tabular-nums">₹62,000</td>
+                  <td class="py-3"><span class="px-2 py-0.5 bg-archived-charcoal text-on-primary rounded-xs font-label text-label-sm">SOLD_ARCHIVE</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="xl:col-span-4 bg-surface-container border border-outline rounded-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-on-surface">Coupon Builder</h2>
+          <input type="text" value="FESTIVE2000" aria-label="Coupon Code" class="bg-surface border border-outline-subtle rounded-sm px-3 py-2 font-label text-label-md uppercase">
+          <select aria-label="Discount Type" class="bg-surface border border-outline-subtle rounded-sm px-3 py-2 font-body text-body-sm">
+            <option>Flat ₹2,000 Off</option>
+            <option>Percentage (%)</option>
+          </select>
+          <label class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface">Is Threshold Coupon</span>
+            <input type="checkbox" checked class="w-4 h-4 rounded-xs border-outline text-primary">
+          </label>
+          <input type="text" value="75000" aria-label="Min Order Value" placeholder="Min Order Value (₹)" class="bg-surface border border-outline-subtle rounded-sm px-3 py-2 font-body text-body-sm tabular-nums">
+          <button type="button" class="w-full py-2.5 bg-primary text-on-primary rounded-sm font-label text-label-md">Save Coupon Rule</button>
+        </section>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

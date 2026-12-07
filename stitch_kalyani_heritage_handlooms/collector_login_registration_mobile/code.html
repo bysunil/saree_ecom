@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collector Login (Mobile) — Kalyani Heritage</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#5B1422',
+        'on-primary': '#FAF6F0',
+        'primary-hover': '#3E0B15',
+        'secondary': '#134E3A',
+        'on-secondary': '#FAF6F0',
+        'accent': '#C59B27',
+        'on-accent': '#1F1A18',
+        'gold-shimmer': '#DFBE6F',
+        'surface': '#FAF6F0',
+        'on-surface': '#1F1A18',
+        'surface-container': '#F3ECE1',
+        'surface-hover': '#EAE0D0',
+        'on-surface-variant': '#6B5E55',
+        'outline': '#C59B27',
+        'outline-subtle': '#D9CCB8',
+        'ivory-silk': '#FAF6F0',
+        'sandstone-card': '#F3ECE1',
+        'parchment-hover': '#EAE0D0',
+        'kanjeevaram-maroon': '#5B1422',
+        'deep-maroon': '#3E0B15',
+        'temple-emerald': '#134E3A',
+        'antique-zari-gold': '#C59B27',
+        'charcoal-ink': '#1F1A18',
+        'muted-bronze': '#6B5E55',
+        'archived-charcoal': '#3A322D',
+        'error': '#93000A',
+        'on-error': '#FAF6F0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '3px',
+        'DEFAULT': '4px',
+        'md': '4px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.8px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col items-center justify-center p-gutter-md overflow-x-clip" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="relative w-full bg-surface-container border border-outline rounded-sm p-gutter-lg">
+      <div class="text-center mb-gutter-md">
+        <svg aria-hidden="true" class="w-8 h-8 text-outline mx-auto mb-1" viewBox="0 0 36 36" fill="none">
+          <path d="M18 5C15.5 10.5 14.5 15 18 22C21.5 15 20.5 10.5 18 5Z" stroke="currentColor" stroke-width="1.2"></path>
+          <path d="M18 22C13 18 9 14.5 7 9.5C11 10.5 14.5 14 18 22Z" stroke="currentColor" stroke-width="1.2"></path>
+          <path d="M18 22C23 18 27 14.5 29 9.5C25 10.5 21.5 14 18 22Z" stroke="currentColor" stroke-width="1.2"></path>
+          <path d="M8 26H28" stroke="currentColor" stroke-width="1.2"></path>
+        </svg>
+        <h1 class="font-headline text-headline-lg-mobile text-on-surface">Kalyani Heritage</h1>
+      </div>
+
+      <div class="grid grid-cols-2 bg-surface border border-outline-subtle rounded-sm p-1 mb-gutter-md">
+        <button type="button" class="py-1.5 font-label text-label-sm text-on-surface-variant rounded-xs">Sign In</button>
+        <button type="button" class="py-1.5 bg-primary text-on-primary font-label text-label-sm rounded-xs">Create Account</button>
+      </div>
+
+      <form class="flex flex-col gap-gutter-sm">
+        <input type="text" placeholder="Full Name" aria-label="Full Name" class="bg-surface border border-outline-subtle rounded-sm px-3 py-2 font-body text-body-sm">
+        <input type="tel" placeholder="+91 Phone" aria-label="Phone" class="bg-surface border border-outline-subtle rounded-sm px-3 py-2 font-body text-body-sm tabular-nums">
+        <input type="email" placeholder="Email" aria-label="Email" class="bg-surface border border-outline-subtle rounded-sm px-3 py-2 font-body text-body-sm">
+        <input type="text" placeholder="Optional GSTIN" aria-label="Optional GSTIN" class="bg-surface border border-outline-subtle rounded-sm px-3 py-2 font-body text-body-sm uppercase">
+        <input type="password" placeholder="Password" aria-label="Password" class="bg-surface border border-outline-subtle rounded-sm px-3 py-2 font-body text-body-sm">
+        <button type="button" class="w-full mt-2 py-3 bg-primary text-on-primary rounded-sm font-label text-label-md">Enter Collector Registry</button>
+      </form>
+    </main>
+  </div>
+
+
+</body></html>
