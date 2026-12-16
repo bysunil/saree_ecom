@@ -1,0 +1,6 @@
+.venv
+**/__pycache__
+*.pyc
+.pytest_cache
+uploaded_media
+generated_invoices

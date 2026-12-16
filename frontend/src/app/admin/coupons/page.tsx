@@ -249,9 +249,14 @@ export default function AdminCouponsPage() {
             className="bg-sandstone-card border border-antique-gold/60 rounded-xl max-w-lg w-full p-6 space-y-3.5 text-xs max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between border-b border-antique-gold/30 pb-2.5">
-              <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
-                {editingId ? "Edit Coupon" : "Create Customizable Coupon"}
-              </h2>
+              <div>
+                <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
+                  {editingId ? "Edit Coupon" : "Create Customizable Coupon"}
+                </h2>
+                <p className="text-[11px] text-muted-bronze">
+                  Fields marked <span className="text-error font-semibold">*</span> are mandatory.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
@@ -264,7 +269,9 @@ export default function AdminCouponsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block font-medium mb-1">Coupon Code</label>
+                <label className="block font-medium mb-1">
+                  Coupon Code <span className="text-error">*</span>
+                </label>
                 <input
                   required
                   placeholder="FESTIVE2000"
@@ -286,7 +293,8 @@ export default function AdminCouponsPage() {
               </div>
               <div>
                 <label className="block font-medium mb-1">
-                  {cType === "PERCENT" ? "Discount (%)" : "Discount (₹)"}
+                  {cType === "PERCENT" ? "Discount (%)" : "Discount (₹)"}{" "}
+                  <span className="text-error">*</span>
                 </label>
                 <input
                   required
@@ -311,7 +319,9 @@ export default function AdminCouponsPage() {
                 </div>
               ) : (
                 <div>
-                  <label className="block font-medium mb-1">Minimum Order Value (₹)</label>
+                  <label className="block font-medium mb-1">
+                    Minimum Order Value (₹) <span className="text-error">*</span>
+                  </label>
                   <input
                     required
                     type="number"
@@ -324,7 +334,9 @@ export default function AdminCouponsPage() {
               )}
               {cType === "PERCENT" && (
                 <div>
-                  <label className="block font-medium mb-1">Minimum Order Value (₹)</label>
+                  <label className="block font-medium mb-1">
+                    Minimum Order Value (₹) <span className="text-error">*</span>
+                  </label>
                   <input
                     required
                     type="number"
@@ -347,7 +359,9 @@ export default function AdminCouponsPage() {
                 />
               </div>
               <div>
-                <label className="block font-medium mb-1">Valid From</label>
+                <label className="block font-medium mb-1">
+                  Valid From <span className="text-error">*</span>
+                </label>
                 <HeritageDatePicker
                   required
                   value={cValidFrom}
@@ -355,7 +369,9 @@ export default function AdminCouponsPage() {
                 />
               </div>
               <div>
-                <label className="block font-medium mb-1">Valid Until</label>
+                <label className="block font-medium mb-1">
+                  Valid Until <span className="text-error">*</span>
+                </label>
                 <HeritageDatePicker
                   required
                   value={cValidUntil}

@@ -70,7 +70,23 @@ export default function LoginPage() {
       });
       setToken(res.access_token);
       await refreshUser();
-      router.push("/collections");
+      const me = await apiFetch<{ role: string }>("/auth/me").catch(() => null);
+      const rawNext =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("next")
+          : null;
+      const safeNext =
+        rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.startsWith("/login")
+          ? rawNext
+          : null;
+
+      if (me?.role === "OPS_ADMIN" || me?.role === "SUPER_ADMIN") {
+        router.push(safeNext?.startsWith("/admin") || safeNext?.startsWith("/calls") ? safeNext : "/admin/dashboard");
+      } else if (me?.role === "DESIGNER") {
+        router.push(safeNext?.startsWith("/admin/bespoke") || safeNext?.startsWith("/calls") ? safeNext : "/admin/bespoke");
+      } else {
+        router.push(safeNext || "/");
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Authentication failed");
     } finally {
@@ -124,9 +140,14 @@ export default function LoginPage() {
         )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <p className="text-[11px] text-muted-bronze">
+            Fields marked <span className="text-error font-semibold">*</span> are mandatory.
+          </p>
           {mode === "register" && (
             <div>
-              <label className="block text-xs font-medium mb-1">Full Name</label>
+              <label className="block text-xs font-medium mb-1">
+                Full Name <span className="text-error">*</span>
+              </label>
               <input
                 required
                 value={fullName}
@@ -139,7 +160,9 @@ export default function LoginPage() {
           {(mode === "register" || loginMethod === "otp") && (
             <>
               <div>
-                <label className="block text-xs font-medium mb-1">WhatsApp / Mobile (+91)</label>
+                <label className="block text-xs font-medium mb-1">
+                  WhatsApp / Mobile (+91) <span className="text-error">*</span>
+                </label>
                 <div className="flex gap-2">
                   <input
                     required
@@ -162,7 +185,9 @@ export default function LoginPage() {
                 )}
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">WhatsApp OTP</label>
+                <label className="block text-xs font-medium mb-1">
+                  WhatsApp OTP <span className="text-error">*</span>
+                </label>
                 <input
                   required
                   value={otp}
@@ -178,7 +203,9 @@ export default function LoginPage() {
           {(mode === "register" || loginMethod === "password") && (
             <>
               <div>
-                <label className="block text-xs font-medium mb-1">Email</label>
+                <label className="block text-xs font-medium mb-1">
+                  Email <span className="text-error">*</span>
+                </label>
                 <input
                   type="email"
                   required
@@ -188,7 +215,9 @@ export default function LoginPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Password</label>
+                <label className="block text-xs font-medium mb-1">
+                  Password <span className="text-error">*</span>
+                </label>
                 <input
                   type="password"
                   required

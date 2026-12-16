@@ -12,7 +12,7 @@ export default function AccountProfilePage() {
 
   useEffect(() => {
     if (!loadingUser && !user) {
-      router.push("/login");
+      router.push("/login?next=/account");
     }
   }, [loadingUser, user, router]);
 

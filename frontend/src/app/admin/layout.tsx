@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -19,8 +19,10 @@ import {
   Home,
   MessageCircle,
   LayoutDashboard,
+  ChevronDown,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
+import { HeritageStatusScene } from "@/components/HeritageStatusScene";
 
 const NAV_ITEMS = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -75,12 +77,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const { user, loadingUser, logout } = useStore();
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const [openDesktopGroup, setOpenDesktopGroup] = useState<string | null>(null);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const desktopNavRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (desktopNavRef.current && !desktopNavRef.current.contains(e.target as Node)) {
+        setOpenDesktopGroup(null);
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, []);
 
   const isAuthorizedAdmin = Boolean(user && ADMIN_ROLES.has(user.role));
   const isOpsAdmin = Boolean(user && OPS_ONLY_ROLES.has(user.role));
 
   // Filter nav items by role (DESIGNER only sees Bespoke & wacrm)
+  const visibleNavItems = NAV_ITEMS.filter((item) =>
+    item.href === "/admin/bespoke" ? isAuthorizedAdmin : isOpsAdmin
+  );
   const visibleGroups = MOBILE_GROUPS.map((g) => ({
     ...g,
     items: g.items.filter((item) =>
@@ -109,45 +126,32 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (!isAuthorizedAdmin) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-ivory-silk px-4">
-        <div className="max-w-md w-full bg-sandstone-card border border-antique-gold rounded-xl p-8 text-center space-y-4">
-          <p className="text-xs uppercase tracking-widest text-error font-semibold">
-            403 &bull; Restricted Access
-          </p>
-          <h1 className="font-serif text-3xl font-bold text-kanjeevaram-maroon">
-            Atelier Operations Only
-          </h1>
-          <p className="text-sm text-muted-bronze">
-            {user
-              ? `Your account (${user.email}) has role ${user.role} and does not have permission to access the Ops Portal.`
-              : "Please sign in with an authorized Ops Admin or Designer account to access this portal."}
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 pt-2">
-            <Link
-              href="/"
-              className="flex-1 py-2.5 border border-antique-gold text-kanjeevaram-maroon rounded text-xs font-semibold hover:bg-parchment-hover"
+      <HeritageStatusScene
+        status={403}
+        description={
+          user
+            ? `Your account (${user.email}) has role ${user.role} and does not have permission to access the Ops Portal.`
+            : "Please sign in with an authorized Ops Admin or Designer account to access this portal."
+        }
+        secondaryAction={
+          user ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full sm:w-auto px-6 py-2.5 border border-antique-gold bg-ivory-silk text-kanjeevaram-maroon rounded text-xs font-semibold hover:bg-parchment-hover transition"
             >
-              Return to Storefront
+              Switch Account
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              className="w-full sm:w-auto px-6 py-2.5 border border-antique-gold bg-ivory-silk text-kanjeevaram-maroon rounded text-xs font-semibold hover:bg-parchment-hover transition"
+            >
+              Admin Sign In
             </Link>
-            {user ? (
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex-1 py-2.5 bg-kanjeevaram-maroon text-ivory-silk rounded text-xs font-semibold hover:bg-deep-maroon"
-              >
-                Switch Account
-              </button>
-            ) : (
-              <Link
-                href="/login"
-                className="flex-1 py-2.5 bg-kanjeevaram-maroon text-ivory-silk rounded text-xs font-semibold hover:bg-deep-maroon"
-              >
-                Admin Sign In
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
+          )
+        }
+      />
     );
   }
 
@@ -176,7 +180,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between">
           <Link
             href="/admin/dashboard"
-            className="flex items-center gap-2.5 hover:opacity-85 transition"
+            className="flex items-center gap-2.5 hover:opacity-85 transition shrink-0"
             title="Go to Admin Dashboard"
           >
             <span className="font-serif text-xl font-bold text-kanjeevaram-maroon">
@@ -186,6 +190,91 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               Ops Portal
             </span>
           </Link>
+
+          {/* Desktop Parent Group Dropdowns in Static Top Navbar */}
+          <nav
+            ref={desktopNavRef}
+            aria-label="Ops Portal Navigation"
+            className="hidden lg:flex items-center gap-2"
+          >
+            {visibleGroups.map((group) => {
+              const GroupIcon = group.icon;
+              const isGroupActive = group.items.some(
+                (i) =>
+                  pathname === i.href ||
+                  (i.href !== "/admin/dashboard" && pathname.startsWith(`${i.href}/`))
+              );
+              const isOpen = openDesktopGroup === group.key;
+
+              return (
+                <div
+                  key={group.key}
+                  className="relative"
+                  onMouseEnter={() => setOpenDesktopGroup(group.key)}
+                  onMouseLeave={() =>
+                    setOpenDesktopGroup((curr) => (curr === group.key ? null : curr))
+                  }
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenDesktopGroup((curr) => (curr === group.key ? null : group.key))
+                    }
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
+                      isGroupActive || isOpen
+                        ? "bg-kanjeevaram-maroon text-ivory-silk border-kanjeevaram-maroon shadow-sm"
+                        : "bg-sandstone-card text-charcoal-ink border-antique-gold/50 hover:border-kanjeevaram-maroon/60 hover:text-kanjeevaram-maroon"
+                    }`}
+                  >
+                    <GroupIcon
+                      className={`w-3.5 h-3.5 ${
+                        isGroupActive || isOpen ? "text-gold-shimmer" : "text-kanjeevaram-maroon/80"
+                      }`}
+                    />
+                    <span>{group.label}</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform ${
+                        isOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {isOpen && (
+                    <div className="absolute left-0 top-full pt-1.5 z-50">
+                      <div className="w-56 bg-ivory-silk border border-antique-gold rounded-xl shadow-xl p-1.5 space-y-1">
+                        {group.items.map((item) => {
+                          const active =
+                            pathname === item.href ||
+                            (item.href !== "/admin/dashboard" &&
+                              pathname.startsWith(`${item.href}/`));
+                          const ItemIcon = item.icon;
+                          return (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              onClick={() => setOpenDesktopGroup(null)}
+                              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition ${
+                                active
+                                  ? "bg-kanjeevaram-maroon text-ivory-silk"
+                                  : "text-charcoal-ink hover:bg-sandstone-card hover:text-kanjeevaram-maroon"
+                              }`}
+                            >
+                              <ItemIcon
+                                className={`w-3.5 h-3.5 shrink-0 ${
+                                  active ? "text-gold-shimmer" : "text-kanjeevaram-maroon/80"
+                                }`}
+                              />
+                              <span>{item.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
 
           <div className="flex items-center gap-2.5">
             <Link
@@ -243,67 +332,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
       </header>
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-6 pb-24 lg:py-8 grid lg:grid-cols-[260px_1fr] gap-6 lg:gap-8 items-start">
-        {/* Persistent Desktop Kanjeevaram Maroon Atelier Sidebar */}
-        <aside className="hidden lg:block bg-kanjeevaram-maroon text-ivory-silk border border-antique-gold/60 rounded-lg p-5 space-y-6 sticky top-24">
-          <div className="border-b border-antique-gold/35 pb-4">
-            <p className="text-[10px] uppercase tracking-[0.22em] text-gold-shimmer font-semibold">
-              Internal Command
-            </p>
-            <h1 className="font-serif text-2xl font-bold text-ivory-silk mt-1">
-              Atelier Ops Portal
-            </h1>
-            {user && (
-              <span className="inline-block mt-2 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-deep-maroon text-gold-shimmer border border-antique-gold/40">
-                {user.role.replace("_", " ")}
-              </span>
-            )}
-          </div>
-
-          <nav className="flex flex-col gap-5">
-            {visibleGroups.map((group) => (
-              <div key={group.key} className="space-y-1.5">
-                <p className="px-3 text-[10px] uppercase tracking-[0.2em] text-gold-shimmer/75 font-semibold">
-                  {group.label}
-                </p>
-                {group.items.map((item) => {
-                  const active = pathname === item.href;
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`flex items-center gap-2.5 px-3 py-2 rounded text-xs font-medium transition ${
-                        active
-                          ? "bg-deep-maroon text-gold-shimmer border-l-2 border-antique-gold"
-                          : "text-ivory-silk/85 hover:bg-deep-maroon/60 hover:text-ivory-silk"
-                      }`}
-                    >
-                      <Icon
-                        className={`w-4 h-4 shrink-0 ${
-                          active ? "text-antique-gold" : "text-gold-shimmer/70"
-                        }`}
-                      />
-                      <span>{item.label}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            ))}
-          </nav>
-
-          <div className="pt-4 border-t border-antique-gold/30">
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="flex items-center gap-2 text-xs text-gold-shimmer/90 hover:text-ivory-silk transition"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              Sign Out
-            </button>
-          </div>
-        </aside>
-
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-6 pb-24 lg:py-8">
         {/* Main Workspace */}
         <div className="min-w-0 space-y-5">
           <div className="bg-sandstone-card border border-antique-gold/40 rounded-lg px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-2">

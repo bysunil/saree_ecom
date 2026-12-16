@@ -148,10 +148,15 @@ function BespokeWizardInner() {
         onSubmit={handleSubmit}
         className="bg-sandstone-card border border-antique-gold/50 rounded-sm p-6 sm:p-8 space-y-5"
       >
+        <p className="text-[11px] text-muted-bronze">
+          Fields marked <span className="text-error font-semibold">*</span> are mandatory.
+        </p>
         {step === 1 && (
           <>
             <div>
-              <label className="block text-xs font-medium mb-1">Occasion</label>
+              <label className="block text-xs font-medium mb-1">
+                Occasion <span className="text-error">*</span>
+              </label>
               <input
                 required
                 value={occasion}
@@ -235,12 +240,14 @@ function BespokeWizardInner() {
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] text-muted-bronze mb-1">Call Date</label>
+                  <label className="block text-[11px] text-muted-bronze mb-1">
+                    Call Date <span className="text-error">*</span>
+                  </label>
                   <HeritageDatePicker
                     required
                     value={callDate}
                     onChange={setCallDate}
-                    placeholder="Select call date"
+                    placeholder="Select call date *"
                   />
                 </div>
                 <div>

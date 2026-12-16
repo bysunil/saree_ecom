@@ -115,7 +115,7 @@ export function CartDrawer() {
                         className="text-xs text-muted-bronze hover:text-error flex items-center gap-1 transition"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                        Release
+                        Remove
                       </button>
                     </div>
                   </div>

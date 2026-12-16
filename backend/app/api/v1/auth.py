@@ -2,7 +2,7 @@ import hashlib
 import secrets
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -214,13 +214,44 @@ async def login_with_otp(
 @router.post("/auth/login", response_model=TokenResponse)
 async def login(
     payload: LoginRequest,
+    request: Request,
     response: Response,
     db: AsyncSession = Depends(get_db),
 ):
+    email_norm = payload.email.strip().lower()
+    client_ip = request.client.host if request.client else "unknown"
+    fail_email_key = f"login:fail:email:{email_norm}"
+    fail_ip_key = f"login:fail:ip:{client_ip}"
+
+    redis = None
+    try:
+        redis = await get_redis()
+        email_fails = int(await redis.get(fail_email_key) or 0)
+        ip_fails = int(await redis.get(fail_ip_key) or 0)
+        if email_fails >= 10 or ip_fails >= 25:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many failed login attempts. Please wait 5 minutes and try again.",
+            )
+    except HTTPException:
+        raise
+    except Exception:
+        redis = None
+
     user = (
         await db.execute(select(User).where(User.email == payload.email))
     ).scalar_one_or_none()
     if not user or not verify_password(payload.password, user.password_hash):
+        if redis:
+            try:
+                e_cnt = await redis.incr(fail_email_key)
+                if e_cnt == 1:
+                    await redis.expire(fail_email_key, 300)
+                i_cnt = await redis.incr(fail_ip_key)
+                if i_cnt == 1:
+                    await redis.expire(fail_ip_key, 300)
+            except Exception:
+                pass
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
@@ -228,37 +259,11 @@ async def login(
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is disabled")
 
-    token = create_access_token(str(user.id), user.role.value)
-    response.set_cookie(
-        key=settings.COOKIE_NAME,
-        value=token,
-        httponly=True,
-        samesite="lax",
-        secure=settings.COOKIE_SECURE,
-        max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-    )
-    return TokenResponse(access_token=token, user=UserOut.model_validate(user))
-
-
-@router.post("/auth/login-otp", response_model=TokenResponse)
-async def login_with_otp(
-    payload: OtpLoginRequest,
-    response: Response,
-    db: AsyncSession = Depends(get_db),
-):
-    phone = payload.phone.strip()
-    user = (
-        await db.execute(select(User).where(User.phone == phone))
-    ).scalar_one_or_none()
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="No account found with this phone number",
-        )
-    if not user.is_active:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is disabled")
-
-    await _verify_and_consume_otp(phone, "login", payload.otp)
+    if redis:
+        try:
+            await redis.delete(fail_email_key)
+        except Exception:
+            pass
 
     token = create_access_token(str(user.id), user.role.value)
     response.set_cookie(

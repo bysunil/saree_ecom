@@ -1,4 +1,5 @@
 import json
+import secrets
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from sqlalchemy import select
@@ -201,7 +202,14 @@ async def delhivery_webhook(
     db: AsyncSession = Depends(get_db),
 ):
     settings = get_settings()
-    if settings.DELHIVERY_WEBHOOK_SECRET and x_delhivery_secret != settings.DELHIVERY_WEBHOOK_SECRET:
+    if settings.ENVIRONMENT != "development" and not settings.DELHIVERY_WEBHOOK_SECRET:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Delhivery webhook secret is not configured",
+        )
+    if settings.DELHIVERY_WEBHOOK_SECRET and not secrets.compare_digest(
+        x_delhivery_secret or "", settings.DELHIVERY_WEBHOOK_SECRET
+    ):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid Delhivery secret")
 
     payload = await request.json()

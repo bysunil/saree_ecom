@@ -182,9 +182,15 @@ export default function SavedAddressesPage() {
             </button>
           </div>
 
+          <p className="text-[11px] text-muted-bronze">
+            Fields marked <span className="text-error font-semibold">*</span> are mandatory.
+          </p>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-medium mb-1">Full Name</label>
+              <label className="block font-medium mb-1">
+                Full Name <span className="text-error">*</span>
+              </label>
               <input
                 required
                 value={fullName}
@@ -193,7 +199,9 @@ export default function SavedAddressesPage() {
               />
             </div>
             <div>
-              <label className="block font-medium mb-1">Phone</label>
+              <label className="block font-medium mb-1">
+                Phone <span className="text-error">*</span>
+              </label>
               <input
                 required
                 value={phone}
@@ -202,7 +210,9 @@ export default function SavedAddressesPage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block font-medium mb-1">Address Line 1</label>
+              <label className="block font-medium mb-1">
+                Address Line 1 <span className="text-error">*</span>
+              </label>
               <input
                 required
                 value={line1}
@@ -220,7 +230,9 @@ export default function SavedAddressesPage() {
               />
             </div>
             <div>
-              <label className="block font-medium mb-1">City</label>
+              <label className="block font-medium mb-1">
+                City <span className="text-error">*</span>
+              </label>
               <input
                 required
                 value={city}
@@ -230,7 +242,9 @@ export default function SavedAddressesPage() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block font-medium mb-1">State Code</label>
+                <label className="block font-medium mb-1">
+                  State Code <span className="text-error">*</span>
+                </label>
                 <input
                   required
                   maxLength={5}
@@ -241,7 +255,9 @@ export default function SavedAddressesPage() {
                 />
               </div>
               <div>
-                <label className="block font-medium mb-1">Pincode</label>
+                <label className="block font-medium mb-1">
+                  Pincode <span className="text-error">*</span>
+                </label>
                 <input
                   required
                   value={pincode}

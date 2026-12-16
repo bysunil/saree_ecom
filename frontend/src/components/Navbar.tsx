@@ -141,7 +141,11 @@ export function Navbar() {
             </Link>
           ) : (
             <Link
-              href="/login"
+              href={
+                pathname && pathname !== "/login"
+                  ? `/login?next=${encodeURIComponent(pathname)}`
+                  : "/login"
+              }
               onClick={() => setDrawerOpen(false)}
               className={`flex items-center gap-1.5 text-sm font-medium hover:underline ${
                 pathname === "/login" ? "text-kanjeevaram-maroon font-semibold" : "text-kanjeevaram-maroon"

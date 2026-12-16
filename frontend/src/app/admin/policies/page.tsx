@@ -70,12 +70,14 @@ export default function AdminPoliciesPage() {
           4-Tier Policy Rule Matrix Editor
         </h2>
         <p className="text-xs text-charcoal-ink/75">
-          Precedence: <strong>Product &triangleright; Category &triangleright; Weaver &triangleright; Global</strong>
+          Precedence: <strong>Product &triangleright; Category &triangleright; Weaver &triangleright; Global</strong>. Fields marked <span className="text-error font-semibold">*</span> are mandatory.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div>
-            <label className="block mb-1 font-medium">Scope Tier</label>
+            <label className="block mb-1 font-medium">
+              Scope Tier <span className="text-error">*</span>
+            </label>
             <HeritageSelect
               value={scopeType}
               onChange={(val) => setScopeType(val as PolicyRow["scope_type"])}
@@ -89,7 +91,9 @@ export default function AdminPoliciesPage() {
           </div>
           {scopeType !== "GLOBAL" && (
             <div>
-              <label className="block mb-1 font-medium">Target UUID</label>
+              <label className="block mb-1 font-medium">
+                Target UUID <span className="text-error">*</span>
+              </label>
               <input
                 required
                 value={scopeId}

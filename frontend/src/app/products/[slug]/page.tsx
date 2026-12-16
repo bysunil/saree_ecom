@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { apiFetch, formatINR, API_BASE } from "@/lib/api";
 import { useStore } from "@/context/StoreContext";
+import { HeritageImage } from "@/components/HeritageImage";
 import {
   ShieldCheck,
   MessageCircle,
@@ -245,11 +246,12 @@ export default function ProductDetailPage() {
       : [
           {
             id: "default",
-            url: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=80",
+            url: "",
             media_type: "IMAGE",
           },
         ];
   const activeMedia = mediaList[selectedMediaIdx] || mediaList[0];
+  const hasRealMedia = Boolean(activeMedia?.url);
 
   const handleShare = async () => {
     const shareUrl = typeof window !== "undefined" ? window.location.href : "";
@@ -380,7 +382,7 @@ export default function ProductDetailPage() {
               swipeTouchRef.current = null;
               return;
             }
-            if (activeMedia.media_type === "DRAPE_VIDEO") return;
+            if (!hasRealMedia || activeMedia.media_type === "DRAPE_VIDEO") return;
             if (typeof window !== "undefined" && window.innerWidth < 640) {
               openLightbox();
             } else {
@@ -388,29 +390,41 @@ export default function ProductDetailPage() {
             }
           }}
           className={`flex-1 w-full relative aspect-[4/5] rounded-xl overflow-hidden border border-antique-gold/50 bg-sandstone-card ${
-            activeMedia.media_type === "DRAPE_VIDEO"
+            !hasRealMedia || activeMedia.media_type === "DRAPE_VIDEO"
               ? ""
               : zoomed
                 ? "cursor-zoom-out"
                 : "cursor-zoom-in"
           }`}
         >
-          {activeMedia.media_type === "DRAPE_VIDEO" ? (
+          {activeMedia.media_type === "DRAPE_VIDEO" && hasRealMedia ? (
             <video src={activeMedia.url} controls autoPlay muted loop className="w-full h-full object-cover" />
-          ) : (
-            <img
-              src={activeMedia.url}
+          ) : !hasRealMedia ? (
+            <HeritageImage
+              src={null}
               alt={product.title}
+              label={product.weave_type}
+              className="w-full h-full"
+            />
+          ) : (
+            <div
               style={{ transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%` }}
-              className={`w-full h-full object-cover transition-transform duration-200 ${
+              className={`w-full h-full transition-transform duration-200 ${
                 zoomed ? "scale-[2.2]" : "scale-100"
               }`}
-            />
+            >
+              <HeritageImage
+                src={activeMedia.url}
+                alt={product.title}
+                label={product.weave_type}
+                className="w-full h-full object-cover"
+              />
+            </div>
           )}
 
           {/* Top-right overlay on image: Magnifier, Wishlist, Share */}
           <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
-            {activeMedia.media_type !== "DRAPE_VIDEO" && (
+            {hasRealMedia && activeMedia.media_type !== "DRAPE_VIDEO" && (
               <button
                 type="button"
                 aria-label="Open fullscreen zoom"
@@ -784,7 +798,9 @@ export default function ProductDetailPage() {
               />
             </div>
             <div>
-              <label className="block font-medium mb-1">Your Review</label>
+              <label className="block font-medium mb-1">
+                Your Review <span className="text-error">*</span>
+              </label>
               <textarea
                 required
                 rows={3}

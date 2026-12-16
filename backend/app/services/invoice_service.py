@@ -4,7 +4,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from jinja2 import Template
+from jinja2 import Environment, select_autoescape
 
 from app.core.config import get_settings
 from app.models import ParentOrder, SubOrderStatus
@@ -194,7 +194,8 @@ def generate_gst_invoice_pdf(parent_order: ParentOrder) -> str:
     any_cancelled = cancelled_count > 0
     overall_gst_pct = (active_tax_total / active_taxable * 100.0) if active_taxable > 0 else 5.0
 
-    html = Template(INVOICE_HTML_TEMPLATE).render(
+    jinja_env = Environment(autoescape=select_autoescape(default=True, default_for_string=True))
+    html = jinja_env.from_string(INVOICE_HTML_TEMPLATE).render(
         seller_name=settings.SELLER_LEGAL_NAME,
         seller_gstin=settings.SELLER_GSTIN,
         seller_state=settings.SELLER_STATE_CODE,

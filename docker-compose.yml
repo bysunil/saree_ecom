@@ -33,6 +33,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+    image: saree_ecom-backend:latest
     container_name: saree_backend
     env_file:
       - .env
@@ -52,9 +53,7 @@ services:
       - generated_invoices:/app/generated_invoices
 
   worker:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    image: saree_ecom-backend:latest
     container_name: saree_worker
     command: celery -A app.workers.celery_app worker --loglevel=info
     env_file:

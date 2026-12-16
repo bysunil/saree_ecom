@@ -511,10 +511,12 @@ async def download_invoice(
     if order.user_id != user.id and user.role == UserRole.CUSTOMER:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
 
-    invoice_num = order.billing_invoice_number or f"INV-{order.order_number}"
-    out_dir = Path(settings.INVOICE_STORAGE_DIR)
-    pdf_path = out_dir / f"{invoice_num}.pdf"
-    html_path = out_dir / f"{invoice_num}.html"
+    invoice_num = Path(order.billing_invoice_number or f"INV-{order.order_number}").name
+    out_dir = Path(settings.INVOICE_STORAGE_DIR).resolve()
+    pdf_path = (out_dir / f"{invoice_num}.pdf").resolve()
+    html_path = (out_dir / f"{invoice_num}.html").resolve()
+    if not pdf_path.is_relative_to(out_dir) or not html_path.is_relative_to(out_dir):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid invoice path")
 
     generate_gst_invoice_pdf(order)
 

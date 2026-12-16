@@ -174,12 +174,14 @@ export default function AccountCallsPage() {
                   className="p-3 bg-ivory-silk border border-kanjeevaram-maroon/40 rounded-lg grid grid-cols-1 sm:grid-cols-3 gap-2 items-end"
                 >
                   <div>
-                    <label className="block text-[11px] text-muted-bronze mb-1">New Date</label>
+                    <label className="block text-[11px] text-muted-bronze mb-1">
+                      New Date <span className="text-error">*</span>
+                    </label>
                     <HeritageDatePicker
                       required
                       value={newDate}
                       onChange={setNewDate}
-                      placeholder="Select date"
+                      placeholder="Select date *"
                     />
                   </div>
                   <div>

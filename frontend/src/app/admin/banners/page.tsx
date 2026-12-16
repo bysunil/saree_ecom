@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, X, Upload } from "lucide-react";
+import { Plus, X, Upload, Trash2 } from "lucide-react";
 import { apiFetch, uploadMediaFile } from "@/lib/api";
 import { ImageCropModal } from "@/components/ImageCropModal";
 import { HeritageSelect } from "@/components/ui/HeritageSelect";
@@ -48,7 +48,8 @@ export default function AdminBannersPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showFormModal, setShowFormModal] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
-  const [showAddons, setShowAddons] = useState(false);
+  const [showSecondaryBtn, setShowSecondaryBtn] = useState(false);
+  const [showCallout, setShowCallout] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [cropFile, setCropFile] = useState<File | null>(null);
   const [marqueeItems, setMarqueeItems] = useState<string[]>([
@@ -58,6 +59,7 @@ export default function AdminBannersPage() {
   ]);
   const [savingMarquee, setSavingMarquee] = useState(false);
   const [showMarqueeModal, setShowMarqueeModal] = useState(false);
+  const [defaultBannerEnabled, setDefaultBannerEnabled] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
 
   const load = () => {
@@ -69,6 +71,19 @@ export default function AdminBannersPage() {
         if (res.items?.length) setMarqueeItems(res.items);
       })
       .catch(() => {});
+    apiFetch<{ enabled: boolean }>("/banners/default-status")
+      .then((res) => setDefaultBannerEnabled(Boolean(res.enabled)))
+      .catch(() => setDefaultBannerEnabled(true));
+  };
+
+  const toggleDefaultBanner = async () => {
+    const next = !defaultBannerEnabled;
+    const res = await apiFetch<{ enabled: boolean }>("/admin/banners/default-status", {
+      method: "PUT",
+      body: JSON.stringify({ enabled: next }),
+    });
+    setDefaultBannerEnabled(res.enabled);
+    setMsg(`Default hero banner turned ${res.enabled ? "ON" : "OFF"}.`);
   };
 
   const saveMarquee = async (e: React.FormEvent) => {
@@ -128,7 +143,8 @@ export default function AdminBannersPage() {
   const openNewBanner = () => {
     setEditingId(null);
     setForm(EMPTY_FORM);
-    setShowAddons(false);
+    setShowSecondaryBtn(false);
+    setShowCallout(false);
     setShowFormModal(true);
   };
 
@@ -151,6 +167,8 @@ export default function AdminBannersPage() {
       display_order: b.display_order,
       is_active: b.is_active,
     });
+    setShowSecondaryBtn(Boolean(b.secondary_cta_label || b.secondary_cta_href));
+    setShowCallout(Boolean(b.callout_title || b.callout_subtitle));
     setShowFormModal(true);
   };
 
@@ -175,6 +193,40 @@ export default function AdminBannersPage() {
           {msg}
         </div>
       )}
+
+      {/* Default Hero Banner Toggle Card */}
+      <div className="bg-sandstone-card border border-antique-gold/50 rounded-lg p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-2">
+            <h2 className="font-serif text-lg font-bold text-kanjeevaram-maroon">
+              Default Heritage Hero Banner
+            </h2>
+            <span
+              className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
+                defaultBannerEnabled
+                  ? "bg-emerald-900/10 text-emerald-800 border border-emerald-800/30"
+                  : "bg-charcoal-ink/10 text-muted-bronze border border-antique-gold/40"
+              }`}
+            >
+              {defaultBannerEnabled ? "Active" : "Off"}
+            </span>
+          </div>
+          <p className="text-[11px] text-muted-bronze">
+            &ldquo;Woven Once. Cherished Forever.&rdquo; — built-in default slide shown on the homepage.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={toggleDefaultBanner}
+          className={`px-3.5 py-1.5 rounded-sm font-medium border transition ${
+            defaultBannerEnabled
+              ? "border-antique-gold bg-ivory-silk text-kanjeevaram-maroon hover:bg-parchment-hover"
+              : "bg-kanjeevaram-maroon text-ivory-silk border-kanjeevaram-maroon hover:bg-deep-maroon"
+          }`}
+        >
+          {defaultBannerEnabled ? "Turn Off" : "Turn On"}
+        </button>
+      </div>
 
       {/* Compact Scrolling Hero Strip Preview Card at Top */}
       <div className="bg-sandstone-card border border-antique-gold/50 rounded-lg p-4 space-y-3 text-xs">
@@ -376,9 +428,14 @@ export default function AdminBannersPage() {
             className="bg-sandstone-card border border-antique-gold/60 rounded-xl max-w-2xl w-full p-5 sm:p-6 space-y-3 text-xs max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between border-b border-antique-gold/30 pb-2.5">
-              <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
-                {editingId ? "Edit Hero Banner" : "Add Customizable Hero Banner"}
-              </h2>
+              <div>
+                <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
+                  {editingId ? "Edit Hero Banner" : "Add Customizable Hero Banner"}
+                </h2>
+                <p className="text-[11px] text-muted-bronze">
+                  Fields marked <span className="text-error font-semibold">*</span> are mandatory.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => {
@@ -393,149 +450,35 @@ export default function AdminBannersPage() {
               </button>
             </div>
 
-          {/* Default Template: Heading & Info (Left) + Image/Video (Right) + Filter Button */}
-          <div className="space-y-2.5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input
-                required
-                placeholder="Banner Heading (e.g. Festive Kanjeevaram Sale)"
-                value={form.headline}
-                onChange={(e) => setForm({ ...form, headline: e.target.value })}
-                className="px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
-              />
-              <input
-                required
-                placeholder="Button Text (e.g. Shop Sale)"
-                value={form.cta_label}
-                onChange={(e) => setForm({ ...form, cta_label: e.target.value })}
-                className="px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
-              />
-            </div>
-
-            <textarea
-              required
-              rows={2}
-              placeholder="Short info / subheadline displayed on the left..."
-              value={form.subheadline}
-              onChange={(e) => setForm({ ...form, subheadline: e.target.value })}
-              className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
-            />
-
-            <input
-              required
-              placeholder="Banner Image / Video URL (or upload below)"
-              value={form.media_url}
-              onChange={(e) => setForm({ ...form, media_url: e.target.value })}
-              className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
-              <HeritageSelect
-                value={form.media_type}
-                onChange={(val) => setForm({ ...form, media_type: val })}
-                options={[
-                  { value: "IMAGE", label: "Image" },
-                  { value: "VIDEO", label: "Drape Video" },
-                ]}
-              />
-              <input
-                type="number"
-                placeholder="Slide Order (0, 1...)"
-                value={form.display_order}
-                onChange={(e) => setForm({ ...form, display_order: Number(e.target.value) })}
-                className="px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
-              />
-              <label className="flex items-center gap-2 px-2">
+          {/* All Banner Fields Directly Editable */}
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold">
+                    Badge Text (Optional)
+                  </label>
+                  {form.badge_text && (
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, badge_text: "" })}
+                      className="text-[10px] text-error hover:underline"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
                 <input
-                  type="checkbox"
-                  checked={form.is_active}
-                  onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
-                  className="accent-kanjeevaram-maroon"
-                />
-                Active
-              </label>
-            </div>
-            <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded border border-kanjeevaram-maroon/60 bg-ivory-silk text-kanjeevaram-maroon font-medium cursor-pointer hover:bg-parchment-hover transition">
-              <Upload className="w-3.5 h-3.5" />
-              <span>{uploading ? "Uploading..." : "Upload & Crop Banner Media"}</span>
-              <input
-                type="file"
-                accept="image/*,video/*"
-                disabled={uploading}
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  if (!file) return;
-                  if (file.type.startsWith("video/")) {
-                    setUploading(true);
-                    try {
-                      const url = await uploadMediaFile(file, "banners");
-                      setForm((f) => ({
-                        ...f,
-                        media_url: url,
-                        media_type: "VIDEO",
-                      }));
-                    } finally {
-                      setUploading(false);
-                    }
-                  } else {
-                    setCropFile(file);
-                  }
-                }}
-                className="hidden"
-              />
-            </label>
-            {uploading && <span className="text-kanjeevaram-maroon">Uploading banner media...</span>}
-
-            <div className="p-2.5 bg-ivory-silk border border-antique-gold/40 rounded-sm space-y-1">
-              <label className="block text-[11px] font-semibold text-kanjeevaram-maroon">
-                Collection Filter Query (Button Target)
-              </label>
-              <input
-                placeholder="e.g. category=kanchipuram-silk&color=Crimson&max_price=30000&sort=price-asc"
-                value={
-                  form.cta_href.startsWith("/collections?")
-                    ? form.cta_href.slice("/collections?".length)
-                    : ""
-                }
-                onChange={(e) => {
-                  const q = e.target.value.replace(/^\?/, "").trim();
-                  setForm({
-                    ...form,
-                    cta_href: q ? `/collections?${q}` : "/collections",
-                    secondary_cta_label: "",
-                    secondary_cta_href: "",
-                  });
-                }}
-                className="w-full px-2.5 py-1.5 rounded-sm border border-antique-gold/40 bg-sandstone-card text-xs"
-              />
-              <p className="text-[10px] text-muted-bronze">
-                Supported keys: <code>q</code>, <code>category</code>, <code>weave</code>,{" "}
-                <code>fabric</code>, <code>color</code>, <code>zari</code>, <code>border</code>,{" "}
-                <code>min_price</code>, <code>max_price</code>, <code>availability</code>,{" "}
-                <code>silk_mark=true</code>, <code>sort</code>
-              </p>
-            </div>
-          </div>
-
-          {/* Optional Add-ons Toggle */}
-          <button
-            type="button"
-            onClick={() => setShowAddons((s) => !s)}
-            className="w-full py-2 px-3 border border-antique-gold/60 bg-ivory-silk text-kanjeevaram-maroon rounded-sm font-medium text-left flex items-center justify-between hover:bg-parchment-hover transition"
-          >
-            <span>+ Optional Add-ons (Badge, Highlight, Theme &amp; Callout)</span>
-            <span>{showAddons ? "Hide" : "Add"}</span>
-          </button>
-
-          {showAddons && (
-            <div className="p-3 bg-ivory-silk/70 border border-antique-gold/40 rounded-sm space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <input
-                  placeholder="Badge Text (e.g. Bridal Edition)"
+                  placeholder="e.g. Bridal Muhurtham Atelier"
                   value={form.badge_text}
                   onChange={(e) => setForm({ ...form, badge_text: e.target.value })}
-                  className="px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                  className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
                 />
+              </div>
+              <div>
+                <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold mb-1">
+                  Background Theme
+                </label>
                 <HeritageSelect
                   value={form.bg_variant}
                   onChange={(val) => setForm({ ...form, bg_variant: val })}
@@ -545,27 +488,253 @@ export default function AdminBannersPage() {
                     { value: "IVORY", label: "Theme: Ivory Silk" },
                   ]}
                 />
+              </div>
+              <div>
+                <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold mb-1">
+                  Main Heading <span className="text-error">*</span>
+                </label>
                 <input
-                  placeholder="Gold Highlight Line (Optional)"
+                  required
+                  placeholder="Banner Heading (e.g. Bespoke Trousseau,)"
+                  value={form.headline}
+                  onChange={(e) => setForm({ ...form, headline: e.target.value })}
+                  className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                />
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold">
+                    Gold Highlight Line (Optional)
+                  </label>
+                  {form.highlight_text && (
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, highlight_text: "" })}
+                      className="text-[10px] text-error hover:underline"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+                <input
+                  placeholder="e.g. Woven to Your Story."
                   value={form.highlight_text}
                   onChange={(e) => setForm({ ...form, highlight_text: e.target.value })}
-                  className="sm:col-span-2 px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
-                />
-                <input
-                  placeholder="Callout Card Title (Optional)"
-                  value={form.callout_title}
-                  onChange={(e) => setForm({ ...form, callout_title: e.target.value })}
-                  className="px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
-                />
-                <input
-                  placeholder="Callout Subtitle (Optional)"
-                  value={form.callout_subtitle}
-                  onChange={(e) => setForm({ ...form, callout_subtitle: e.target.value })}
-                  className="px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                  className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
                 />
               </div>
             </div>
-          )}
+
+            <div>
+              <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold mb-1">
+                Subheadline Description <span className="text-error">*</span>
+              </label>
+              <textarea
+                required
+                rows={2}
+                placeholder="Short info / subheadline displayed on the left..."
+                value={form.subheadline}
+                onChange={(e) => setForm({ ...form, subheadline: e.target.value })}
+                className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+              />
+            </div>
+
+            {/* Primary & Secondary Buttons */}
+            <div className="p-3 bg-ivory-silk/70 border border-antique-gold/40 rounded-sm space-y-2.5">
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] uppercase tracking-wider text-kanjeevaram-maroon font-semibold">
+                  Action Buttons
+                </p>
+                {!showSecondaryBtn && (
+                  <button
+                    type="button"
+                    onClick={() => setShowSecondaryBtn(true)}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-kanjeevaram-maroon hover:underline"
+                  >
+                    <Plus className="w-3 h-3" />
+                    Add Secondary Button
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[10px] text-muted-bronze mb-1">
+                    Primary Button Text <span className="text-error">*</span>
+                  </label>
+                  <input
+                    required
+                    placeholder="e.g. Start Bespoke Wizard"
+                    value={form.cta_label}
+                    onChange={(e) => setForm({ ...form, cta_label: e.target.value })}
+                    className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] text-muted-bronze mb-1">
+                    Primary Button Link <span className="text-error">*</span>
+                  </label>
+                  <input
+                    required
+                    placeholder="e.g. /bespoke or /collections?weave=Korvai"
+                    value={form.cta_href}
+                    onChange={(e) => setForm({ ...form, cta_href: e.target.value })}
+                    className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                  />
+                </div>
+              </div>
+
+              {showSecondaryBtn && (
+                <div className="pt-2 border-t border-antique-gold/25 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold">
+                      Secondary Button (Optional)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setForm({ ...form, secondary_cta_label: "", secondary_cta_href: "" });
+                        setShowSecondaryBtn(false);
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] text-error hover:underline"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      Delete Button
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input
+                      placeholder="Secondary Button Text (e.g. View Sold Archive)"
+                      value={form.secondary_cta_label}
+                      onChange={(e) => setForm({ ...form, secondary_cta_label: e.target.value })}
+                      className="px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                    />
+                    <input
+                      placeholder="Secondary Button Link (e.g. /collections?availability=sold)"
+                      value={form.secondary_cta_href}
+                      onChange={(e) => setForm({ ...form, secondary_cta_href: e.target.value })}
+                      className="px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Callout Card (Add / Delete Section) */}
+            {showCallout ? (
+              <div className="p-3 bg-ivory-silk/70 border border-antique-gold/40 rounded-sm space-y-2">
+                <div className="flex items-center justify-between">
+                  <p className="text-[10px] uppercase tracking-wider text-kanjeevaram-maroon font-semibold">
+                    Floating Callout Card (Optional)
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForm({ ...form, callout_title: "", callout_subtitle: "" });
+                      setShowCallout(false);
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] text-error hover:underline"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    Delete Callout
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    placeholder="Callout Title (e.g. Custom Advance Milestones)"
+                    value={form.callout_title}
+                    onChange={(e) => setForm({ ...form, callout_title: e.target.value })}
+                    className="px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                  />
+                  <input
+                    placeholder="Callout Subtitle"
+                    value={form.callout_subtitle}
+                    onChange={(e) => setForm({ ...form, callout_subtitle: e.target.value })}
+                    className="px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                  />
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowCallout(true)}
+                className="w-full py-2 px-3 border border-dashed border-antique-gold/70 bg-ivory-silk/60 text-kanjeevaram-maroon rounded-sm font-medium inline-flex items-center justify-center gap-1.5 hover:bg-parchment-hover transition"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add Floating Callout Card (Optional)
+              </button>
+            )}
+
+            {/* Media & Display Order */}
+            <div className="space-y-2">
+              <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold">
+                Banner Image / Video URL <span className="text-error">*</span>
+              </label>
+              <input
+                required
+                placeholder="Banner Image / Video URL (or upload below)"
+                value={form.media_url}
+                onChange={(e) => setForm({ ...form, media_url: e.target.value })}
+                className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                <HeritageSelect
+                  value={form.media_type}
+                  onChange={(val) => setForm({ ...form, media_type: val })}
+                  options={[
+                    { value: "IMAGE", label: "Image" },
+                    { value: "VIDEO", label: "Drape Video" },
+                  ]}
+                />
+                <input
+                  type="number"
+                  placeholder="Slide Order (0, 1...)"
+                  value={form.display_order}
+                  onChange={(e) => setForm({ ...form, display_order: Number(e.target.value) })}
+                  className="px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                />
+                <label className="flex items-center gap-2 px-2">
+                  <input
+                    type="checkbox"
+                    checked={form.is_active}
+                    onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
+                    className="accent-kanjeevaram-maroon"
+                  />
+                  Active
+                </label>
+              </div>
+              <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded border border-kanjeevaram-maroon/60 bg-ivory-silk text-kanjeevaram-maroon font-medium cursor-pointer hover:bg-parchment-hover transition">
+                <Upload className="w-3.5 h-3.5" />
+                <span>{uploading ? "Uploading..." : "Upload & Crop Banner Media"}</span>
+                <input
+                  type="file"
+                  accept="image/*,video/*"
+                  disabled={uploading}
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!file) return;
+                    if (file.type.startsWith("video/")) {
+                      setUploading(true);
+                      try {
+                        const url = await uploadMediaFile(file, "banners");
+                        setForm((f) => ({
+                          ...f,
+                          media_url: url,
+                          media_type: "VIDEO",
+                        }));
+                      } finally {
+                        setUploading(false);
+                      }
+                    } else {
+                      setCropFile(file);
+                    }
+                  }}
+                  className="hidden"
+                />
+              </label>
+              {uploading && <span className="text-kanjeevaram-maroon ml-2">Uploading banner media...</span>}
+            </div>
+          </div>
 
           <button
             type="submit"

@@ -54,6 +54,22 @@ export function formatINR(amount: number): string {
   }).format(amount);
 }
 
+/** Reject dangerous URI schemes like javascript: or data: in user/admin links. */
+export function safeHref(url?: string | null, fallback = "#"): string {
+  if (!url) return fallback;
+  const trimmed = url.trim();
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.toString();
+    }
+  } catch {
+    // invalid URL
+  }
+  return fallback;
+}
+
 export async function uploadMediaFile(file: File, folder = "sarees"): Promise<string> {
   const presign = await apiFetch<{
     mode: "r2" | "local";

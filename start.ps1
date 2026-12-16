@@ -1,3 +1,8 @@
+param(
+    [switch]$Build,
+    [switch]$Clean
+)
+
 $ErrorActionPreference = "Stop"
 $RootDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $RootDir
@@ -28,9 +33,16 @@ if (-not $dockerOk) {
 }
 Write-Host "Docker engine is running." -ForegroundColor Green
 
-# Step 3: Build & start Postgres, Redis, FastAPI Backend, and Celery Worker
+# Step 3: Start Postgres, Redis, FastAPI Backend, and Celery Worker
+# Only pass --build when -Build is specified or local images don't exist yet.
 Write-Host "`n[3/6] Starting Docker Compose services (Postgres, Redis, Backend, Worker)..." -ForegroundColor Yellow
-docker compose up --build -d
+$backendImg = docker images -q saree_ecom-backend
+$wacrmImg = docker images -q saree_ecom-wacrm
+if ($Build -or -not $backendImg -or -not $wacrmImg) {
+    docker compose up --build -d
+} else {
+    docker compose up -d
+}
 if ($LASTEXITCODE -ne 0) {
     Write-Host "docker compose up failed." -ForegroundColor Red
     exit 1
@@ -73,13 +85,13 @@ if (-not (Test-Path (Join-Path $FrontendDir "node_modules"))) {
 
 Write-Host "`n=== All Services Ready ===" -ForegroundColor Green
 Write-Host "Storefront:    http://localhost:3000"
-Write-Host "Ops Portal:    http://localhost:3000/admin/orders"
+Write-Host "Ops Portal:    http://localhost:3000/admin/dashboard"
 Write-Host "Backend API:   http://localhost:8000/docs"
 Write-Host "Demo Customer: ananya@example.com / Saree@123"
 Write-Host "Demo Admin:    admin@kalyaniheritage.in / Admin@123"
 Write-Host "Coupon Code:   FESTIVE2000`n"
 
-if (Test-Path (Join-Path $FrontendDir ".next")) {
+if ($Clean -and (Test-Path (Join-Path $FrontendDir ".next"))) {
     Remove-Item -Recurse -Force (Join-Path $FrontendDir ".next")
 }
 

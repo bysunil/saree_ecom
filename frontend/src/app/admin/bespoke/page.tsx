@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { apiFetch, formatINR } from "@/lib/api";
+import { apiFetch, formatINR, safeHref } from "@/lib/api";
 import { HeritageSelect } from "@/components/ui/HeritageSelect";
 
 interface BespokeReq {
@@ -178,7 +178,7 @@ export default function AdminBespokePage() {
                         {r.reference_images.map((url, idx) => (
                           <a
                             key={`${url}-${idx}`}
-                            href={url}
+                            href={safeHref(url)}
                             target="_blank"
                             rel="noreferrer"
                             className="block w-10 h-10 rounded border border-antique-gold/50 overflow-hidden bg-sandstone-card"
@@ -283,6 +283,9 @@ export default function AdminBespokePage() {
             <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
               Bespoke Quote &amp; Custom Advance
             </h2>
+            <p className="text-[11px] text-muted-bronze">
+              Fields marked <span className="text-error font-semibold">*</span> are mandatory.
+            </p>
             <HeritageSelect
               value={weaverId}
               onChange={setWeaverId}
@@ -294,7 +297,7 @@ export default function AdminBespokePage() {
             />
             <textarea
               required
-              placeholder="Final specs, motifs, fall/pico/kuchu details..."
+              placeholder="Final specs, motifs, fall/pico/kuchu details... *"
               value={specs}
               onChange={(e) => setSpecs(e.target.value)}
               className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-sandstone-card text-xs"

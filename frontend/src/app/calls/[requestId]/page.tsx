@@ -15,7 +15,7 @@ import {
   X,
   Upload,
 } from "lucide-react";
-import { apiFetch, getToken, uploadMediaFile } from "@/lib/api";
+import { apiFetch, getToken, uploadMediaFile, safeHref } from "@/lib/api";
 import { useStore } from "@/context/StoreContext";
 
 interface BespokeDetail {
@@ -465,7 +465,7 @@ export default function AtelierCallChatPage() {
                     >
                       <X className="w-3 h-3" />
                     </button>
-                    <a href={url} target="_blank" rel="noreferrer" className="block">
+                    <a href={safeHref(url)} target="_blank" rel="noreferrer" className="block">
                       {isVideo ? (
                         <video
                           src={url}

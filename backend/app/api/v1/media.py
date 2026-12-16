@@ -92,11 +92,14 @@ async def upload_media_local(
 async def serve_local_media(folder: str, filename: str):
     if folder not in ALLOWED_FOLDERS:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Media not found")
-    file_path = (LOCAL_MEDIA_DIR / folder / filename).resolve()
+    file_path = (LOCAL_MEDIA_DIR / folder / Path(filename).name).resolve()
     base_dir = LOCAL_MEDIA_DIR.resolve()
-    if not str(file_path).startswith(str(base_dir)) or not file_path.exists():
+    if not file_path.is_relative_to(base_dir) or not file_path.exists():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Media not found")
     return FileResponse(
         str(file_path),
-        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+        headers={
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "X-Content-Type-Options": "nosniff",
+        },
     )

@@ -23,6 +23,10 @@ class MarqueeUpdateIn(BaseModel):
     items: list[str]
 
 
+class DefaultBannerToggleIn(BaseModel):
+    enabled: bool
+
+
 class HeroBannerIn(BaseModel):
     badge_text: Optional[str] = None
     headline: str = ""
@@ -151,9 +155,50 @@ async def get_hero_marquee(db: AsyncSession = Depends(get_db)):
     row = (
         await db.execute(select(SiteSetting).where(SiteSetting.key == "hero_marquee"))
     ).scalar_one_or_none()
-    items = (row.value or {}).get("items") if row else None
+    if row and isinstance(row.value, dict):
+        items = row.value.get("items")
+    elif row and isinstance(row.value, list):
+        items = row.value
+    else:
+        items = None
     clean = [str(x).strip() for x in (items or DEFAULT_MARQUEE_ITEMS) if str(x).strip()]
     return {"items": clean or DEFAULT_MARQUEE_ITEMS}
+
+
+@router.get("/banners/default-status")
+async def get_default_banner_status(db: AsyncSession = Depends(get_db)):
+    row = (
+        await db.execute(
+            select(SiteSetting).where(SiteSetting.key == "default_hero_banner_enabled")
+        )
+    ).scalar_one_or_none()
+    enabled = True
+    if row and isinstance(row.value, dict) and "enabled" in row.value:
+        enabled = bool(row.value["enabled"])
+    return {"enabled": enabled}
+
+
+@router.put("/admin/banners/default-status")
+async def update_default_banner_status(
+    payload: DefaultBannerToggleIn,
+    admin: User = Depends(require_roles(OPS_ROLES)),
+    db: AsyncSession = Depends(get_db),
+):
+    row = (
+        await db.execute(
+            select(SiteSetting).where(SiteSetting.key == "default_hero_banner_enabled")
+        )
+    ).scalar_one_or_none()
+    if row is None:
+        row = SiteSetting(
+            key="default_hero_banner_enabled",
+            value={"enabled": payload.enabled},
+        )
+        db.add(row)
+    else:
+        row.value = {"enabled": payload.enabled}
+    await db.commit()
+    return {"enabled": payload.enabled}
 
 
 @router.put("/admin/banners/marquee")

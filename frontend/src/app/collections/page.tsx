@@ -6,6 +6,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { apiFetch, formatINR } from "@/lib/api";
 import { useStore } from "@/context/StoreContext";
 import { HeritageSelect } from "@/components/ui/HeritageSelect";
+import { HeritageImage } from "@/components/HeritageImage";
 import { SlidersHorizontal, Sparkles, X, ArrowUpDown, Search, Copy, Check, Heart } from "lucide-react";
 
 interface ProductCard {
@@ -764,9 +765,10 @@ function CollectionsInner() {
                       className="group bg-sandstone-card border border-antique-gold/40 rounded-lg overflow-hidden hover:border-kanjeevaram-maroon transition flex flex-col"
                     >
                       <div className="relative aspect-[4/5] overflow-hidden bg-ivory-silk">
-                        <img
-                          src={img}
+                        <HeritageImage
+                          src={p.media?.[0]?.url || null}
                           alt={p.title}
+                          label={p.weave_type}
                           className={`w-full h-full object-cover group-hover:scale-105 transition duration-500 ${
                             isArchived ? "opacity-80 grayscale-[20%]" : ""
                           }`}

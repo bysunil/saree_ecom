@@ -301,7 +301,8 @@ export function AdminProductForm({ productId }: { productId?: string }) {
             <p className="text-muted-bronze mt-0.5">
               {isEdit
                 ? "Update pricing, stock, weave specifications, storytelling, and gallery photos."
-                : "Publish a new 1-of-1 handloom saree to the storefront catalog."}
+                : "Publish a new 1-of-1 handloom saree to the storefront catalog."}{" "}
+              Fields marked <span className="text-error font-semibold">*</span> are mandatory.
             </p>
           </div>
 
@@ -309,7 +310,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold mb-1">
-                SKU
+                SKU <span className="text-error">*</span>
               </label>
               <input
                 required
@@ -321,7 +322,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
             </div>
             <div>
               <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold mb-1">
-                Saree Title
+                Saree Title <span className="text-error">*</span>
               </label>
               <input
                 required
@@ -333,7 +334,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
             </div>
             <div>
               <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold mb-1">
-                Master Weaver Guild
+                Master Weaver Guild <span className="text-error">*</span>
               </label>
               <HeritageSelect
                 value={weaverId}
@@ -344,7 +345,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
             </div>
             <div>
               <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold mb-1">
-                Category
+                Category <span className="text-error">*</span>
               </label>
               <HeritageSelect
                 value={categoryId}
@@ -355,7 +356,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
             </div>
             <div>
               <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold mb-1">
-                Retail Price (₹)
+                Retail Price (₹) <span className="text-error">*</span>
               </label>
               <input
                 required
@@ -368,7 +369,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
             </div>
             <div>
               <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold mb-1">
-                Weaver Cost (₹)
+                Weaver Cost (₹) <span className="text-error">*</span>
               </label>
               <input
                 required
@@ -381,7 +382,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
             </div>
             <div>
               <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold mb-1">
-                Stock Quantity
+                Stock Quantity <span className="text-error">*</span>
               </label>
               <input
                 required
@@ -435,14 +436,14 @@ export function AdminProductForm({ productId }: { productId?: string }) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <input
                 required
-                placeholder="Weave Technique (e.g. Korvai)"
+                placeholder="Weave Technique * (e.g. Korvai)"
                 value={weaveType}
                 onChange={(e) => setWeaveType(e.target.value)}
                 className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
               />
               <input
                 required
-                placeholder="Fabric (e.g. Pure Mulberry Silk)"
+                placeholder="Fabric * (e.g. Pure Mulberry Silk)"
                 value={fabric}
                 onChange={(e) => setFabric(e.target.value)}
                 className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"

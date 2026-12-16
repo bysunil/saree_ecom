@@ -195,7 +195,9 @@ export default function AdminWacrmPage() {
           </div>
 
           <div>
-            <label className="block font-medium mb-1">Self-Hosted wacrm URL</label>
+            <label className="block font-medium mb-1">
+              Self-Hosted wacrm URL <span className="text-error">*</span>
+            </label>
             <input
               required
               value={baseUrl}
@@ -273,11 +275,14 @@ export default function AdminWacrmPage() {
           </div>
           <p className="text-muted-bronze leading-relaxed">
             Authenticate directly with your running <code>wacrm</code> server to automatically fetch
-            and store its bearer token for outbound WhatsApp templates and deal syncing.
+            and store its bearer token for outbound WhatsApp templates and deal syncing. Fields marked{" "}
+            <span className="text-error font-semibold">*</span> are mandatory.
           </p>
 
           <div>
-            <label className="block font-medium mb-1">wacrm Admin Email</label>
+            <label className="block font-medium mb-1">
+              wacrm Admin Email <span className="text-error">*</span>
+            </label>
             <input
               type="email"
               required
@@ -289,7 +294,9 @@ export default function AdminWacrmPage() {
           </div>
 
           <div>
-            <label className="block font-medium mb-1">wacrm Password</label>
+            <label className="block font-medium mb-1">
+              wacrm Password <span className="text-error">*</span>
+            </label>
             <input
               type="password"
               required

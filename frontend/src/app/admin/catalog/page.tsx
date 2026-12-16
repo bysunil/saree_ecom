@@ -330,9 +330,10 @@ export default function AdminProductsPage() {
         href="/admin/catalog/new"
         aria-label="Add Product"
         title="Add 1-of-1 Saree"
-        className="fixed bottom-20 lg:bottom-8 right-6 z-30 w-14 h-14 rounded-full bg-kanjeevaram-maroon text-gold-shimmer border border-antique-gold shadow-lg flex items-center justify-center hover:bg-deep-maroon transition"
+        className="fixed bottom-20 lg:bottom-6 right-5 z-40 inline-flex items-center gap-2 p-3.5 sm:px-4 sm:py-3 rounded-full bg-kanjeevaram-maroon text-ivory-silk border border-antique-gold/60 shadow-lg hover:bg-deep-maroon transition"
       >
-        <Plus className="w-6 h-6" />
+        <Plus className="w-5 h-5 text-gold-shimmer" />
+        <span className="hidden sm:inline text-xs font-semibold">Add Saree</span>
       </Link>
 
       {/* Frosted-Glass Filters Modal */}

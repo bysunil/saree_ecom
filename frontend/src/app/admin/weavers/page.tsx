@@ -84,34 +84,39 @@ export default function AdminWeaversPage() {
           onSubmit={createWeaver}
           className="bg-sandstone-card border border-antique-gold/50 rounded-sm p-5 space-y-3"
         >
-          <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
-            Add Invite-Only Weaver (No Login)
-          </h2>
+          <div>
+            <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
+              Add Invite-Only Weaver (No Login)
+            </h2>
+            <p className="text-[11px] text-muted-bronze mt-0.5">
+              Fields marked <span className="text-error font-semibold">*</span> are mandatory.
+            </p>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
             <input
               required
-              placeholder="Code (WVR-PATAN-03)"
+              placeholder="Code * (WVR-PATAN-03)"
               value={code}
               onChange={(e) => setCode(e.target.value)}
               className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
             />
             <input
               required
-              placeholder="Guild / Weaver Name"
+              placeholder="Guild / Weaver Name *"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
             />
             <input
               required
-              placeholder="Cluster Region"
+              placeholder="Cluster Region *"
               value={region}
               onChange={(e) => setRegion(e.target.value)}
               className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
             />
             <input
               required
-              placeholder="Contact Phone"
+              placeholder="Contact Phone *"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"

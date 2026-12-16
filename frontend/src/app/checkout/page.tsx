@@ -326,30 +326,33 @@ export default function CheckoutPage() {
           ))}
 
           <form onSubmit={handleAddAddress} className="grid grid-cols-2 sm:grid-cols-6 gap-2 pt-2">
+            <p className="col-span-2 sm:col-span-6 text-[11px] text-muted-bronze">
+              Fields marked <span className="text-error font-semibold">*</span> are mandatory.
+            </p>
             <input
               required
-              placeholder="Address line 1"
+              placeholder="Address line 1 *"
               value={newLine1}
               onChange={(e) => setNewLine1(e.target.value)}
               className="col-span-2 sm:col-span-3 min-w-0 px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk text-xs"
             />
             <input
               required
-              placeholder="City"
+              placeholder="City *"
               value={newCity}
               onChange={(e) => setNewCity(e.target.value)}
               className="col-span-2 sm:col-span-1 min-w-0 px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk text-xs"
             />
             <input
               required
-              placeholder="State (KA)"
+              placeholder="State (KA) *"
               value={newState}
               onChange={(e) => setNewState(e.target.value)}
               className="col-span-1 min-w-0 px-2.5 py-2 rounded border border-antique-gold/40 bg-ivory-silk text-xs uppercase"
             />
             <input
               required
-              placeholder="PIN"
+              placeholder="PIN *"
               value={newPin}
               onChange={(e) => setNewPin(e.target.value)}
               className="col-span-1 min-w-0 px-2.5 py-2 rounded border border-antique-gold/40 bg-ivory-silk text-xs"
