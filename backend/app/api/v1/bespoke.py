@@ -1,12 +1,14 @@
+import asyncio
 import json
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect, status
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, WebSocket, WebSocketDisconnect, status
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -395,6 +397,11 @@ def _serialize_bespoke(r: BespokeRequest, include_user: bool = False) -> dict:
 
 # --- In-App Atelier Chat & WebRTC Video Call Room ---
 _call_rooms: dict[str, list[tuple[WebSocket, str, str, str]]] = {}
+_sse_rooms: dict[str, list[tuple[asyncio.Queue[str], str, str, str]]] = {}
+
+
+def _room_peer_count(room_id: str) -> int:
+    return len(_call_rooms.get(room_id, [])) + len(_sse_rooms.get(room_id, []))
 
 
 MAX_BESPOKE_REFERENCE_MEDIA = 6
@@ -440,8 +447,27 @@ async def _load_authorized_bespoke(
     return req
 
 
+class BespokeSignalIn(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    type: str = Field(min_length=1, max_length=64)
+    client_id: Optional[str] = Field(default=None, max_length=128)
+
+
+_SIGNAL_TYPES = {
+    "video_join",
+    "video_leave",
+    "video_offer",
+    "video_answer",
+    "ice_candidate",
+}
+
+
 async def _broadcast_room(
-    room_id: str, payload: dict, exclude: Optional[WebSocket] = None
+    room_id: str,
+    payload: dict,
+    exclude: Optional[WebSocket] = None,
+    exclude_queue: Optional[asyncio.Queue[str]] = None,
 ) -> None:
     peers = list(_call_rooms.get(room_id, []))
     dead: list[WebSocket] = []
@@ -455,6 +481,18 @@ async def _broadcast_room(
             dead.append(ws)
     if dead and room_id in _call_rooms:
         _call_rooms[room_id] = [item for item in _call_rooms[room_id] if item[0] not in dead]
+
+    sse_peers = list(_sse_rooms.get(room_id, []))
+    dead_queues: list[asyncio.Queue[str]] = []
+    for queue, _, _, _ in sse_peers:
+        if exclude_queue is not None and queue is exclude_queue:
+            continue
+        try:
+            queue.put_nowait(text)
+        except Exception:
+            dead_queues.append(queue)
+    if dead_queues and room_id in _sse_rooms:
+        _sse_rooms[room_id] = [item for item in _sse_rooms[room_id] if item[0] not in dead_queues]
 
 
 @router.get("/bespoke/requests/{request_id}")
@@ -540,6 +578,107 @@ async def post_bespoke_message(
     return serialized
 
 
+@router.post("/bespoke/requests/{request_id}/signal")
+async def post_bespoke_signal(
+    request_id: UUID,
+    payload: BespokeSignalIn,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if payload.type not in _SIGNAL_TYPES:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Unsupported signal type")
+    await _load_authorized_bespoke(request_id, user, db)
+    data: dict[str, Any] = payload.model_dump(exclude_none=True)
+    data["sender_id"] = str(user.id)
+    data["sender_name"] = user.full_name
+    data["sender_role"] = user.role.value
+    await _broadcast_room(str(request_id), data)
+    return {"ok": True}
+
+
+@router.get("/bespoke/requests/{request_id}/events")
+async def bespoke_call_events_sse(
+    request_id: UUID,
+    request: Request,
+    token: Optional[str] = Query(default=None),
+):
+    cfg = get_settings()
+    raw_token = token or request.cookies.get(cfg.COOKIE_NAME)
+    payload = decode_access_token(raw_token) if raw_token else None
+    if not payload or "sub" not in payload:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
+
+    try:
+        user_id = UUID(str(payload["sub"]))
+    except ValueError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+
+    async with AsyncSessionLocal() as db:
+        user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
+        if not user or not user.is_active:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Inactive user")
+        req = (
+            await db.execute(select(BespokeRequest).where(BespokeRequest.id == request_id))
+        ).scalar_one_or_none()
+        if not req or (req.user_id != user.id and user.role not in ADMIN_ROLES):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
+
+    room_id = str(request_id)
+    queue: asyncio.Queue[str] = asyncio.Queue(maxsize=256)
+    sse_room = _sse_rooms.setdefault(room_id, [])
+    sse_room.append((queue, str(user.id), user.full_name, user.role.value))
+
+    await _broadcast_room(
+        room_id,
+        {
+            "type": "presence",
+            "event": "joined",
+            "user_id": str(user.id),
+            "user_name": user.full_name,
+            "user_role": user.role.value,
+            "peers": _room_peer_count(room_id),
+        },
+    )
+
+    async def event_stream():
+        try:
+            yield f"data: {json.dumps({'type': 'presence', 'event': 'connected', 'peers': _room_peer_count(room_id)})}\n\n"
+            while True:
+                if await request.is_disconnected():
+                    break
+                try:
+                    msg_text = await asyncio.wait_for(queue.get(), timeout=15.0)
+                    yield f"data: {msg_text}\n\n"
+                except asyncio.TimeoutError:
+                    yield ": ping\n\n"
+        finally:
+            if room_id in _sse_rooms:
+                _sse_rooms[room_id] = [item for item in _sse_rooms[room_id] if item[0] is not queue]
+                if len(_sse_rooms[room_id]) == 0:
+                    _sse_rooms.pop(room_id, None)
+            if _room_peer_count(room_id) > 0:
+                await _broadcast_room(
+                    room_id,
+                    {
+                        "type": "presence",
+                        "event": "left",
+                        "user_id": str(user.id),
+                        "user_name": user.full_name,
+                        "peers": _room_peer_count(room_id),
+                    },
+                )
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
 @router.websocket("/ws/calls/{request_id}")
 async def bespoke_call_websocket(websocket: WebSocket, request_id: UUID):
     cfg = get_settings()
@@ -580,7 +719,7 @@ async def bespoke_call_websocket(websocket: WebSocket, request_id: UUID):
             "user_id": str(user.id),
             "user_name": user.full_name,
             "user_role": user.role.value,
-            "peers": len(room),
+            "peers": _room_peer_count(room_id),
         },
     )
 
@@ -626,7 +765,7 @@ async def bespoke_call_websocket(websocket: WebSocket, request_id: UUID):
             remaining = len(_call_rooms[room_id])
             if remaining == 0:
                 _call_rooms.pop(room_id, None)
-            else:
+            if _room_peer_count(room_id) > 0:
                 await _broadcast_room(
                     room_id,
                     {
@@ -634,6 +773,6 @@ async def bespoke_call_websocket(websocket: WebSocket, request_id: UUID):
                         "event": "left",
                         "user_id": str(user.id),
                         "user_name": user.full_name,
-                        "peers": remaining,
+                        "peers": _room_peer_count(room_id),
                     },
                 )
