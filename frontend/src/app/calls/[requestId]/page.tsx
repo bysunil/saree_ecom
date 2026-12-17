@@ -14,6 +14,8 @@ import {
   FileText,
   X,
   Upload,
+  Minimize2,
+  Maximize2,
 } from "lucide-react";
 import { apiFetch, getToken, uploadMediaFile, safeHref } from "@/lib/api";
 import { useStore } from "@/context/StoreContext";
@@ -54,9 +56,33 @@ const VIDEO_EXT_RE = /\.(mp4|mov|webm)(\?.*)?$/i;
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
-const ICE_CONFIG: RTCConfiguration = {
-  iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-};
+function buildIceConfig(): RTCConfiguration {
+  const iceServers: RTCIceServer[] = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" },
+  ];
+  const turnUrl = process.env.NEXT_PUBLIC_TURN_URL;
+  if (turnUrl) {
+    iceServers.push({
+      urls: turnUrl,
+      username: process.env.NEXT_PUBLIC_TURN_USERNAME || undefined,
+      credential: process.env.NEXT_PUBLIC_TURN_CREDENTIAL || undefined,
+    });
+  }
+  return { iceServers, iceCandidatePoolSize: 10 };
+}
+
+function buildWsUrl(requestId: string, token: string | null): string {
+  const encodedToken = encodeURIComponent(token || "");
+  if (/^https?:\/\//i.test(API_BASE)) {
+    const wsBase = API_BASE.replace(/^http/i, "ws").replace(/\/+$/, "");
+    return `${wsBase}/ws/calls/${requestId}?token=${encodedToken}`;
+  }
+  const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+  const basePath = API_BASE.startsWith("/") ? API_BASE : `/${API_BASE}`;
+  return `${proto}//${window.location.host}${basePath.replace(/\/+$/, "")}/ws/calls/${requestId}?token=${encodedToken}`;
+}
 
 export default function AtelierCallChatPage() {
   const params = useParams<{ requestId: string }>();
@@ -78,14 +104,30 @@ export default function AtelierCallChatPage() {
 
   // WebRTC state
   const [inVideoCall, setInVideoCall] = useState(false);
+  const [videoMinimized, setVideoMinimized] = useState(false);
+  const [remoteCallWaiting, setRemoteCallWaiting] = useState<string | null>(null);
   const [remoteVideoActive, setRemoteVideoActive] = useState(false);
   const [micMuted, setMicMuted] = useState(false);
   const [camOff, setCamOff] = useState(false);
   const [incomingCallFrom, setIncomingCallFrom] = useState<string | null>(null);
+  const [callStateText, setCallStateText] = useState<string | null>(null);
+
+  const inVideoCallRef = useRef(false);
+  useEffect(() => {
+    inVideoCallRef.current = inVideoCall;
+  }, [inVideoCall]);
 
   const wsRef = useRef<WebSocket | null>(null);
+  const sseRef = useRef<EventSource | null>(null);
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
+  const remoteStreamRef = useRef<MediaStream | null>(null);
+  const pendingCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
+  const clientIdRef = useRef<string>(
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  );
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
@@ -93,6 +135,49 @@ export default function AtelierCallChatPage() {
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  useEffect(() => {
+    if (inVideoCall && localVideoRef.current && localStreamRef.current) {
+      localVideoRef.current.srcObject = localStreamRef.current;
+    }
+    if (inVideoCall && remoteVideoRef.current && remoteStreamRef.current) {
+      remoteVideoRef.current.srcObject = remoteStreamRef.current;
+    }
+  }, [inVideoCall, videoMinimized]);
+
+  const sendSignal = useCallback(
+    async (payload: Record<string, unknown>) => {
+      if (!requestId) return;
+      const body = { ...payload, client_id: clientIdRef.current };
+      if (wsRef.current?.readyState === WebSocket.OPEN) {
+        wsRef.current.send(JSON.stringify(body));
+        return;
+      }
+      try {
+        await apiFetch(`/bespoke/requests/${requestId}/signal`, {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+      } catch (err) {
+        setError(
+          err instanceof Error ? `Signaling error: ${err.message}` : "Failed to send call signal"
+        );
+      }
+    },
+    [requestId]
+  );
+
+  const flushPendingCandidates = useCallback(async (pc: RTCPeerConnection) => {
+    if (!pc.remoteDescription) return;
+    const queued = pendingCandidatesRef.current.splice(0);
+    for (const candidate of queued) {
+      try {
+        await pc.addIceCandidate(new RTCIceCandidate(candidate));
+      } catch {
+        // ignore stale ICE candidate
+      }
+    }
+  }, []);
 
   const cleanupMedia = useCallback(() => {
     if (pcRef.current) {
@@ -103,68 +188,128 @@ export default function AtelierCallChatPage() {
       localStreamRef.current.getTracks().forEach((t) => t.stop());
       localStreamRef.current = null;
     }
+    remoteStreamRef.current = null;
+    pendingCandidatesRef.current = [];
     if (localVideoRef.current) localVideoRef.current.srcObject = null;
     if (remoteVideoRef.current) remoteVideoRef.current.srcObject = null;
     setInVideoCall(false);
+    setVideoMinimized(false);
     setRemoteVideoActive(false);
     setMicMuted(false);
     setCamOff(false);
     setIncomingCallFrom(null);
+    setCallStateText(null);
   }, []);
 
   const ensurePeerConnection = useCallback(async () => {
     if (pcRef.current) return pcRef.current;
 
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: true,
-      audio: true,
-    });
+    let stream: MediaStream | null = null;
+    if (typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      } catch {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+          setCallStateText("Camera unavailable — joined with audio only.");
+        } catch {
+          setCallStateText("Camera & mic unavailable — joined in listen-only mode.");
+        }
+      }
+    } else {
+      setCallStateText("Browser media requires HTTPS — joined in listen-only mode.");
+    }
+
     localStreamRef.current = stream;
-    if (localVideoRef.current) {
+    if (localVideoRef.current && stream) {
       localVideoRef.current.srcObject = stream;
     }
 
-    const pc = new RTCPeerConnection(ICE_CONFIG);
+    const pc = new RTCPeerConnection(buildIceConfig());
     pcRef.current = pc;
 
-    stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+    if (stream) {
+      stream.getTracks().forEach((track) => pc.addTrack(track, stream!));
+    } else {
+      pc.addTransceiver("video", { direction: "recvonly" });
+      pc.addTransceiver("audio", { direction: "recvonly" });
+    }
 
     pc.ontrack = (event) => {
-      const [remoteStream] = event.streams;
-      if (remoteVideoRef.current && remoteStream) {
-        remoteVideoRef.current.srcObject = remoteStream;
-        setRemoteVideoActive(true);
+      let remoteStream = event.streams?.[0];
+      if (!remoteStream) {
+        remoteStream = remoteStreamRef.current || new MediaStream();
+        remoteStream.addTrack(event.track);
       }
+      remoteStreamRef.current = remoteStream;
+      if (remoteVideoRef.current) {
+        remoteVideoRef.current.srcObject = remoteStream;
+      }
+      setRemoteVideoActive(true);
     };
 
     pc.onicecandidate = (event) => {
-      if (event.candidate && wsRef.current?.readyState === WebSocket.OPEN) {
-        wsRef.current.send(
-          JSON.stringify({
-            type: "ice_candidate",
-            candidate: event.candidate,
-          })
+      if (event.candidate) {
+        void sendSignal({
+          type: "ice_candidate",
+          candidate: event.candidate.toJSON ? event.candidate.toJSON() : event.candidate,
+        });
+      }
+    };
+
+    pc.oniceconnectionstatechange = () => {
+      const state = pc.iceConnectionState;
+      if (state === "connected" || state === "completed") {
+        setCallStateText(null);
+      } else if (state === "checking") {
+        setCallStateText("Establishing peer connection...");
+      } else if (state === "failed") {
+        setCallStateText(
+          "Direct peer connection failed (firewall/NAT). A TURN relay may be needed across networks."
         );
+      } else if (state === "disconnected") {
+        setCallStateText("Connection interrupted — attempting to reconnect...");
       }
     };
 
     return pc;
-  }, []);
+  }, [sendSignal]);
 
   const startVideoCall = async () => {
     setError(null);
+    setRemoteCallWaiting(null);
     setInVideoCall(true);
+    setVideoMinimized(false);
     setIncomingCallFrom(null);
+    setCallStateText("Call started — waiting for participant to join...");
+    try {
+      await ensurePeerConnection();
+      await sendSignal({ type: "video_join" });
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error
+          ? `Camera/Mic error: ${err.message}`
+          : "Could not access camera or microphone"
+      );
+      cleanupMedia();
+    }
+  };
+
+  const joinVideoCall = async () => {
+    setError(null);
+    setIncomingCallFrom(remoteCallWaiting || "Participant");
+    setRemoteCallWaiting(null);
+    setInVideoCall(true);
+    setVideoMinimized(false);
+    setCallStateText("Joining video call...");
     try {
       const pc = await ensurePeerConnection();
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
-      wsRef.current?.send(
-        JSON.stringify({
-          type: "video_offer",
-          sdp: offer,
-        })
-      );
+      await sendSignal({
+        type: "video_offer",
+        sdp: pc.localDescription || offer,
+      });
     } catch (err: unknown) {
       setError(
         err instanceof Error
@@ -176,7 +321,7 @@ export default function AtelierCallChatPage() {
   };
 
   const endVideoCall = () => {
-    wsRef.current?.send(JSON.stringify({ type: "video_leave" }));
+    void sendSignal({ type: "video_leave" });
     cleanupMedia();
   };
 
@@ -218,69 +363,156 @@ export default function AtelierCallChatPage() {
       .catch(() => {});
 
     const token = getToken();
-    const wsBase = API_BASE.replace(/^http/, "ws");
-    const ws = new WebSocket(
-      `${wsBase}/ws/calls/${requestId}?token=${encodeURIComponent(token || "")}`
-    );
-    wsRef.current = ws;
+    let disposed = false;
 
-    ws.onopen = () => setWsConnected(true);
-    ws.onclose = () => setWsConnected(false);
+    const handleIncomingEvent = async (data: Record<string, any>) => {
+      if (data.type === "chat" && data.message) {
+        setMessages((prev) =>
+          prev.some((m) => m.id === data.message.id) ? prev : [...prev, data.message]
+        );
+        return;
+      }
+      if (data.type === "presence") {
+        if (typeof data.peers === "number") setPeerCount(data.peers);
+        if (data.event === "joined" && data.user_id !== user.id && inVideoCallRef.current) {
+          void sendSignal({ type: "video_join" });
+        }
+        return;
+      }
+      if (data.type === "notes_updated") {
+        setNotesDraft(data.notes || "");
+        if (Array.isArray(data.reference_images)) {
+          setReferenceImages(data.reference_images);
+        }
+        setNotesSavedMsg(`Updated by ${data.updated_by}`);
+        return;
+      }
 
-    ws.onmessage = async (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        if (data.type === "chat" && data.message) {
-          setMessages((prev) =>
-            prev.some((m) => m.id === data.message.id) ? prev : [...prev, data.message]
+      const isSelfSignal =
+        (data.client_id && data.client_id === clientIdRef.current) ||
+        (!data.client_id && data.sender_id && data.sender_id === user.id);
+      if (isSelfSignal) return;
+
+      if (data.type === "video_join") {
+        if (!inVideoCallRef.current) {
+          setRemoteCallWaiting(data.sender_name || "Participant");
+        }
+      } else if (data.type === "video_offer" && data.sdp) {
+        if (!inVideoCallRef.current) {
+          setRemoteCallWaiting(data.sender_name || "Participant");
+          return;
+        }
+        setIncomingCallFrom(data.sender_name || "Participant");
+        setCallStateText("Connecting video...");
+        try {
+          const pc = await ensurePeerConnection();
+          await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+          await flushPendingCandidates(pc);
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await sendSignal({
+            type: "video_answer",
+            sdp: pc.localDescription || answer,
+          });
+        } catch (err: unknown) {
+          setError(
+            err instanceof Error ? `Video error: ${err.message}` : "Could not answer video call"
           );
-        } else if (data.type === "presence") {
-          if (typeof data.peers === "number") setPeerCount(data.peers);
-        } else if (data.type === "notes_updated") {
-          setNotesDraft(data.notes || "");
-          if (Array.isArray(data.reference_images)) {
-            setReferenceImages(data.reference_images);
-          }
-          setNotesSavedMsg(`Updated by ${data.updated_by}`);
-        } else if (data.type === "video_offer" && data.sdp) {
-          setIncomingCallFrom(data.sender_name || "Participant");
-          setInVideoCall(true);
-          try {
-            const pc = await ensurePeerConnection();
-            await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
-            const answer = await pc.createAnswer();
-            await pc.setLocalDescription(answer);
-            ws.send(JSON.stringify({ type: "video_answer", sdp: answer }));
-          } catch (err: unknown) {
-            setError(
-              err instanceof Error
-                ? `Video error: ${err.message}`
-                : "Could not answer video call"
-            );
-          }
-        } else if (data.type === "video_answer" && data.sdp && pcRef.current) {
-          await pcRef.current.setRemoteDescription(
-            new RTCSessionDescription(data.sdp)
-          );
-        } else if (
-          data.type === "ice_candidate" &&
-          data.candidate &&
-          pcRef.current
-        ) {
+        }
+      } else if (data.type === "video_answer" && data.sdp && pcRef.current) {
+        await pcRef.current.setRemoteDescription(new RTCSessionDescription(data.sdp));
+        await flushPendingCandidates(pcRef.current);
+      } else if (data.type === "ice_candidate" && data.candidate) {
+        if (pcRef.current && pcRef.current.remoteDescription) {
           await pcRef.current.addIceCandidate(new RTCIceCandidate(data.candidate));
-        } else if (data.type === "video_leave") {
+        } else {
+          pendingCandidatesRef.current.push(data.candidate);
+        }
+      } else if (data.type === "video_leave") {
+        setRemoteCallWaiting(null);
+        if (inVideoCallRef.current) {
           cleanupMedia();
         }
-      } catch {
-        // ignore malformed frames
       }
     };
 
+    const startSseFallback = () => {
+      if (disposed || sseRef.current) return;
+      const base = API_BASE.replace(/\/+$/, "");
+      const sseUrl = `${base}/bespoke/requests/${requestId}/events?token=${encodeURIComponent(token || "")}`;
+      const es = new EventSource(sseUrl, { withCredentials: true });
+      sseRef.current = es;
+
+      es.onopen = () => {
+        if (!disposed) setWsConnected(true);
+      };
+      es.onerror = () => {
+        if (!disposed && es.readyState === EventSource.CLOSED) {
+          setWsConnected(false);
+        }
+      };
+      es.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          void handleIncomingEvent(data);
+        } catch {
+          // ignore malformed frames
+        }
+      };
+    };
+
+    let wsOpened = false;
+    try {
+      const ws = new WebSocket(buildWsUrl(requestId, token));
+      wsRef.current = ws;
+
+      ws.onopen = () => {
+        wsOpened = true;
+        if (!disposed) setWsConnected(true);
+      };
+      ws.onclose = () => {
+        if (disposed) return;
+        setWsConnected(false);
+        if (!wsOpened) {
+          wsRef.current = null;
+          startSseFallback();
+        }
+      };
+      ws.onerror = () => {
+        if (!wsOpened && !disposed) {
+          ws.close();
+        }
+      };
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          void handleIncomingEvent(data);
+        } catch {
+          // ignore malformed frames
+        }
+      };
+    } catch {
+      startSseFallback();
+    }
+
     return () => {
-      ws.close();
+      disposed = true;
+      wsRef.current?.close();
+      wsRef.current = null;
+      sseRef.current?.close();
+      sseRef.current = null;
       cleanupMedia();
     };
-  }, [user, loadingUser, requestId, router, ensurePeerConnection, cleanupMedia]);
+  }, [
+    user,
+    loadingUser,
+    requestId,
+    router,
+    ensurePeerConnection,
+    cleanupMedia,
+    flushPendingCandidates,
+    sendSignal,
+  ]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -509,7 +741,7 @@ export default function AtelierCallChatPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto lg:px-6 lg:py-5 h-[calc(100dvh-58px)] lg:h-auto flex flex-col">
+    <div className="max-w-7xl mx-auto lg:px-6 lg:py-5 h-[calc(100dvh-68px)] lg:h-auto flex flex-col">
       {/* Additional Chat Top Navbar (Title + Schedule Details + Video & Notes Icons) */}
       <div className="bg-sandstone-card border-b lg:border border-antique-gold/50 lg:rounded-t-xl px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0">
         <div className="min-w-0">
@@ -551,19 +783,32 @@ export default function AtelierCallChatPage() {
           </div>
         </div>
 
-        {/* Top Navbar Icons: Video Call + Notes */}
+        {/* Top Navbar Icons: Video Call / Join Call + Notes */}
         <div className="flex items-center gap-2 shrink-0">
           {!inVideoCall ? (
-            <button
-              type="button"
-              onClick={startVideoCall}
-              title="Start Video Call"
-              aria-label="Start Video Call"
-              className="inline-flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-2 rounded-full sm:rounded-lg bg-kanjeevaram-maroon text-ivory-silk text-xs font-semibold hover:bg-deep-maroon transition"
-            >
-              <Video className="w-4 h-4" />
-              <span className="hidden sm:inline">Video Call</span>
-            </button>
+            remoteCallWaiting ? (
+              <button
+                type="button"
+                onClick={joinVideoCall}
+                title="Join Video Call"
+                aria-label="Join Video Call"
+                className="inline-flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-2 rounded-full sm:rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 transition animate-pulse"
+              >
+                <Video className="w-4 h-4" />
+                <span className="hidden sm:inline">Join Call</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={startVideoCall}
+                title="Start Video Call"
+                aria-label="Start Video Call"
+                className="inline-flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-2 rounded-full sm:rounded-lg bg-kanjeevaram-maroon text-ivory-silk text-xs font-semibold hover:bg-deep-maroon transition"
+              >
+                <Video className="w-4 h-4" />
+                <span className="hidden sm:inline">Video Call</span>
+              </button>
+            )
           ) : (
             <button
               type="button"
@@ -589,6 +834,25 @@ export default function AtelierCallChatPage() {
         </div>
       </div>
 
+      {!inVideoCall && remoteCallWaiting && (
+        <div className="px-3.5 sm:px-5 py-2.5 bg-emerald-50 border-b lg:border lg:rounded-xl lg:mt-3 border-emerald-300 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2 min-w-0 text-xs text-emerald-900">
+            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0" />
+            <span className="truncate font-medium">
+              <strong>{remoteCallWaiting}</strong> started a video call and is waiting
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={joinVideoCall}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 shrink-0 transition"
+          >
+            <Video className="w-3.5 h-3.5" />
+            Join Call
+          </button>
+        </div>
+      )}
+
       {error && (
         <div className="px-4 py-2 bg-red-50 border-b border-red-200 text-xs text-red-700 shrink-0">
           {error}
@@ -598,80 +862,8 @@ export default function AtelierCallChatPage() {
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-3 lg:gap-5 lg:mt-4">
         {/* Main Chat + Video Column */}
         <div className="lg:col-span-2 bg-sandstone-card lg:border border-antique-gold/50 lg:rounded-xl overflow-hidden flex flex-col min-h-0 lg:h-[72vh]">
-          {/* Integrated Video Call Stage inside Chat App */}
-          {inVideoCall && (
-            <div className="bg-charcoal-ink text-ivory-silk p-2.5 sm:p-3 border-b border-antique-gold/40 shrink-0">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-center">
-                <div className="sm:col-span-2 relative rounded-lg overflow-hidden bg-black aspect-video max-h-48 sm:max-h-none flex items-center justify-center">
-                  <video
-                    ref={remoteVideoRef}
-                    autoPlay
-                    playsInline
-                    className="w-full h-full object-cover"
-                  />
-                  {!remoteVideoActive && (
-                    <p className="absolute text-xs text-ivory-silk/70 px-4 text-center">
-                      {incomingCallFrom
-                        ? `Connected with ${incomingCallFrom}...`
-                        : "Waiting for the other participant to join video..."}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex sm:flex-col items-center justify-between gap-2">
-                  <div className="relative rounded-lg overflow-hidden bg-black w-28 sm:w-full aspect-video">
-                    <video
-                      ref={localVideoRef}
-                      autoPlay
-                      muted
-                      playsInline
-                      className="w-full h-full object-cover"
-                    />
-                    <span className="absolute bottom-1 left-1.5 text-[10px] bg-black/60 px-1.5 py-0.5 rounded">
-                      You
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-center gap-2">
-                    <button
-                      type="button"
-                      onClick={toggleMic}
-                      className={`p-2 rounded-full border ${
-                        micMuted
-                          ? "bg-red-700 border-red-600 text-white"
-                          : "bg-ivory-silk/10 border-ivory-silk/30 text-ivory-silk"
-                      }`}
-                      title={micMuted ? "Unmute Mic" : "Mute Mic"}
-                    >
-                      {micMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={toggleCam}
-                      className={`p-2 rounded-full border ${
-                        camOff
-                          ? "bg-red-700 border-red-600 text-white"
-                          : "bg-ivory-silk/10 border-ivory-silk/30 text-ivory-silk"
-                      }`}
-                      title={camOff ? "Turn Camera On" : "Turn Camera Off"}
-                    >
-                      {camOff ? <VideoOff className="w-4 h-4" /> : <Video className="w-4 h-4" />}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={endVideoCall}
-                      className="p-2 rounded-full bg-red-700 text-white hover:bg-red-800"
-                      title="Leave Video Call"
-                    >
-                      <PhoneOff className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* Chat Message Thread */}
-          <div className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-4 space-y-3 bg-ivory-silk/70">
+          <div className="flex-1 min-h-0 overflow-y-auto p-3.5 pb-20 sm:p-4 sm:pb-20 lg:pb-4 space-y-3 bg-ivory-silk/70">
             {messages.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center text-muted-bronze text-xs px-6">
                 <p className="font-serif text-lg text-kanjeevaram-maroon mb-1">
@@ -684,7 +876,10 @@ export default function AtelierCallChatPage() {
               </div>
             ) : (
               messages.map((m) => {
-                const isMe = m.sender_id === user?.id;
+                const viewerIsTeam = user?.role !== "CUSTOMER";
+                const isMe = viewerIsTeam
+                  ? m.sender_id === user?.id || m.sender_role !== "CUSTOMER"
+                  : m.sender_id === user?.id || m.sender_role === "CUSTOMER";
                 const isTeam = m.sender_role !== "CUSTOMER";
                 return (
                   <div
@@ -724,7 +919,7 @@ export default function AtelierCallChatPage() {
           {/* Sticky Bottom Chat Input & Send */}
           <form
             onSubmit={handleSendMessage}
-            className="sticky bottom-0 p-2.5 sm:p-3 bg-sandstone-card border-t border-antique-gold/40 flex items-center gap-2 shrink-0"
+            className="fixed bottom-0 inset-x-0 z-30 lg:static p-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:p-3 lg:pb-3 bg-sandstone-card border-t border-antique-gold/40 flex items-center gap-2 shrink-0"
           >
             <input
               value={input}
@@ -777,6 +972,215 @@ export default function AtelierCallChatPage() {
               </button>
             </div>
             {renderBriefContent()}
+          </div>
+        </div>
+      )}
+      {/* Video Call Popup Window (Screen-Fitting Full View or Minimized Floating PiP) */}
+      {inVideoCall && !videoMinimized && (
+        <div className="fixed inset-0 z-[80] bg-charcoal-ink/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-5">
+          <div className="relative w-full h-full max-w-6xl max-h-[92dvh] bg-black text-ivory-silk rounded-2xl border border-antique-gold/50 shadow-2xl overflow-hidden flex flex-col">
+            {/* Popup Top Bar */}
+            <div className="flex items-center justify-between px-4 py-2.5 bg-charcoal-ink/85 border-b border-antique-gold/30 shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <span className="font-serif text-sm sm:text-base font-semibold text-ivory-silk truncate">
+                  {detail ? `Atelier Live Video • ${detail.request_number}` : "Atelier Live Video"}
+                </span>
+                {incomingCallFrom && (
+                  <span className="hidden sm:inline-block text-xs text-ivory-silk/70 truncate">
+                    • {incomingCallFrom}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setVideoMinimized(true)}
+                title="Minimize video call"
+                aria-label="Minimize video call"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-ivory-silk/25 bg-ivory-silk/10 hover:bg-ivory-silk/20 text-xs font-medium transition"
+              >
+                <Minimize2 className="w-4 h-4" />
+                <span className="hidden sm:inline">Minimize</span>
+              </button>
+            </div>
+
+            {/* Main Video Stage */}
+            <div className="relative flex-1 min-h-0 bg-black flex items-center justify-center overflow-hidden">
+              <video
+                ref={remoteVideoRef}
+                autoPlay
+                playsInline
+                className="w-full h-full object-contain sm:object-cover"
+              />
+              {!remoteVideoActive && (
+                <p className="absolute text-xs sm:text-sm text-ivory-silk/75 px-6 text-center max-w-md">
+                  {callStateText ||
+                    (incomingCallFrom
+                      ? `Connected with ${incomingCallFrom}...`
+                      : "Waiting for the other participant to join video...")}
+                </p>
+              )}
+              {remoteVideoActive && callStateText && (
+                <span className="absolute top-3 left-3 text-xs bg-black/75 text-ivory-silk px-2.5 py-1 rounded-md border border-ivory-silk/15">
+                  {callStateText}
+                </span>
+              )}
+
+              {/* Floating Self-View PiP */}
+              <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 w-28 sm:w-44 aspect-video rounded-xl overflow-hidden bg-charcoal-ink border-2 border-antique-gold/70 shadow-xl">
+                <video
+                  ref={localVideoRef}
+                  autoPlay
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+                <span className="absolute bottom-1 left-1.5 text-[10px] bg-black/65 px-1.5 py-0.5 rounded">
+                  You
+                </span>
+              </div>
+            </div>
+
+            {/* Bottom Floating Control Dock */}
+            <div className="px-4 py-3.5 bg-charcoal-ink/90 border-t border-antique-gold/25 flex items-center justify-center gap-3 sm:gap-4 shrink-0">
+              <button
+                type="button"
+                onClick={toggleMic}
+                className={`p-3 rounded-full border transition ${
+                  micMuted
+                    ? "bg-red-700 border-red-600 text-white"
+                    : "bg-ivory-silk/10 border-ivory-silk/30 text-ivory-silk hover:bg-ivory-silk/20"
+                }`}
+                title={micMuted ? "Unmute Mic" : "Mute Mic"}
+                aria-label={micMuted ? "Unmute Mic" : "Mute Mic"}
+              >
+                {micMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+              </button>
+              <button
+                type="button"
+                onClick={toggleCam}
+                className={`p-3 rounded-full border transition ${
+                  camOff
+                    ? "bg-red-700 border-red-600 text-white"
+                    : "bg-ivory-silk/10 border-ivory-silk/30 text-ivory-silk hover:bg-ivory-silk/20"
+                }`}
+                title={camOff ? "Turn Camera On" : "Turn Camera Off"}
+                aria-label={camOff ? "Turn Camera On" : "Turn Camera Off"}
+              >
+                {camOff ? <VideoOff className="w-5 h-5" /> : <Video className="w-5 h-5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setVideoMinimized(true)}
+                className="p-3 rounded-full border bg-ivory-silk/10 border-ivory-silk/30 text-ivory-silk hover:bg-ivory-silk/20 transition"
+                title="Minimize to corner"
+                aria-label="Minimize to corner"
+              >
+                <Minimize2 className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onClick={endVideoCall}
+                className="px-5 py-3 rounded-full bg-red-700 text-white hover:bg-red-800 inline-flex items-center gap-2 text-xs font-semibold transition"
+                title="End Video Call"
+                aria-label="End Video Call"
+              >
+                <PhoneOff className="w-5 h-5" />
+                <span className="hidden sm:inline">End Call</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {inVideoCall && videoMinimized && (
+        <div className="fixed bottom-4 right-4 z-[80] w-64 sm:w-72 bg-charcoal-ink text-ivory-silk rounded-xl border border-antique-gold/60 shadow-2xl overflow-hidden">
+          <div className="flex items-center justify-between px-2.5 py-1.5 bg-black/60 border-b border-antique-gold/25">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium truncate">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+              <span className="truncate">
+                {incomingCallFrom || detail?.request_number || "Video Call"}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setVideoMinimized(false)}
+              title="Expand video call"
+              aria-label="Expand video call"
+              className="p-1 rounded hover:bg-ivory-silk/15 text-ivory-silk transition"
+            >
+              <Maximize2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div
+            onClick={() => setVideoMinimized(false)}
+            className="relative aspect-video bg-black cursor-pointer flex items-center justify-center"
+            title="Click to expand video call"
+          >
+            <video
+              ref={remoteVideoRef}
+              autoPlay
+              playsInline
+              className="w-full h-full object-cover"
+            />
+            {!remoteVideoActive && (
+              <p className="absolute text-[11px] text-ivory-silk/75 px-3 text-center">
+                {callStateText || "Waiting for participant..."}
+              </p>
+            )}
+            <div className="absolute bottom-1.5 right-1.5 w-16 aspect-video rounded overflow-hidden border border-antique-gold/60 bg-charcoal-ink shadow">
+              <video
+                ref={localVideoRef}
+                autoPlay
+                muted
+                playsInline
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center gap-2 px-2.5 py-2 bg-charcoal-ink">
+            <button
+              type="button"
+              onClick={toggleMic}
+              className={`p-1.5 rounded-full border ${
+                micMuted
+                  ? "bg-red-700 border-red-600 text-white"
+                  : "bg-ivory-silk/10 border-ivory-silk/30 text-ivory-silk"
+              }`}
+              title={micMuted ? "Unmute Mic" : "Mute Mic"}
+            >
+              {micMuted ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+            </button>
+            <button
+              type="button"
+              onClick={toggleCam}
+              className={`p-1.5 rounded-full border ${
+                camOff
+                  ? "bg-red-700 border-red-600 text-white"
+                  : "bg-ivory-silk/10 border-ivory-silk/30 text-ivory-silk"
+              }`}
+              title={camOff ? "Turn Camera On" : "Turn Camera Off"}
+            >
+              {camOff ? <VideoOff className="w-3.5 h-3.5" /> : <Video className="w-3.5 h-3.5" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setVideoMinimized(false)}
+              className="p-1.5 rounded-full border bg-ivory-silk/10 border-ivory-silk/30 text-ivory-silk hover:bg-ivory-silk/20"
+              title="Expand video call"
+            >
+              <Maximize2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={endVideoCall}
+              className="p-1.5 rounded-full bg-red-700 text-white hover:bg-red-800"
+              title="End Video Call"
+            >
+              <PhoneOff className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
       )}
