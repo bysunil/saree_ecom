@@ -130,8 +130,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         status={403}
         description={
           user
-            ? `Your account (${user.email}) has role ${user.role} and does not have permission to access the Ops Portal.`
-            : "Please sign in with an authorized Ops Admin or Designer account to access this portal."
+            ? "Peek backstage another time — lovely sarees await in the showroom."
+            : "Sign in to step backstage, or head back to explore our sarees."
         }
         secondaryAction={
           user ? (
@@ -147,7 +147,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               href="/login"
               className="w-full sm:w-auto px-6 py-2.5 border border-antique-gold bg-ivory-silk text-kanjeevaram-maroon rounded text-xs font-semibold hover:bg-parchment-hover transition"
             >
-              Admin Sign In
+              Sign In
             </Link>
           )
         }
@@ -279,10 +279,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-antique-gold/60 bg-sandstone-card text-kanjeevaram-maroon text-xs font-medium hover:bg-parchment-hover transition"
+              className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-full border border-antique-gold/60 bg-sandstone-card text-kanjeevaram-maroon text-xs font-medium hover:bg-parchment-hover transition"
               title="Go to Storefront Home"
+              aria-label="Go to Storefront Home"
             >
-              <Home className="w-3.5 h-3.5" />
+              <Home className="w-4 h-4" />
               <span className="hidden sm:inline">Storefront</span>
             </Link>
 

@@ -243,37 +243,41 @@ export default function AdminProductsPage() {
             No sarees match your current search or filters.
           </p>
         ) : (
-          <div className="space-y-2.5 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3.5 text-xs">
             {products.map((p) => (
               <div
                 key={p.id}
-                className="p-3 bg-ivory-silk border border-antique-gold/35 rounded-lg flex flex-wrap items-center justify-between gap-3"
+                className="p-3.5 bg-ivory-silk border border-antique-gold/35 rounded-lg flex flex-col justify-between gap-3 hover:border-kanjeevaram-maroon/60 transition"
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-start gap-3 min-w-0">
                   {p.media?.[0]?.url && (
                     <img
                       src={p.media[0].url}
                       alt={p.title}
-                      className="w-12 h-14 object-cover rounded border border-antique-gold/40 shrink-0"
+                      className="w-14 h-16 object-cover rounded border border-antique-gold/40 shrink-0"
                     />
                   )}
-                  <div className="min-w-0">
-                    <p className="font-semibold text-kanjeevaram-maroon truncate">
-                      {p.title}{" "}
-                      <span className="text-muted-bronze font-normal">({p.sku})</span>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-semibold text-kanjeevaram-maroon line-clamp-2 leading-snug">
+                        {p.title}
+                      </p>
+                      <span className="px-1.5 py-0.5 rounded bg-antique-gold/20 text-kanjeevaram-maroon text-[10px] font-semibold shrink-0">
+                        {p.status}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-muted-bronze truncate">
+                      {p.sku} &bull; {p.weaver?.name}
                     </p>
-                    <p className="text-muted-bronze">
-                      {p.weaver?.name} &bull; {p.weave_type} &bull; {p.media?.length || 0} photos &bull;{" "}
+                    <p className="text-[11px] text-muted-bronze">
+                      {p.weave_type} &bull; {p.media?.length || 0} photos &bull;{" "}
                       <strong className="tabular-nums text-charcoal-ink">
                         {formatINR(p.base_price)}
                       </strong>
                     </p>
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-antique-gold/20 text-kanjeevaram-maroon font-semibold">
-                    {p.status}
-                  </span>
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-antique-gold/20">
                   <Link
                     href={`/admin/catalog/${p.id}/edit`}
                     className="inline-flex items-center gap-1 px-2.5 py-1 border border-antique-gold/70 text-kanjeevaram-maroon rounded hover:bg-antique-gold/15 transition font-medium"
@@ -301,7 +305,7 @@ export default function AdminProductsPage() {
                   <button
                     type="button"
                     onClick={() => deleteProduct(p.id)}
-                    className="px-2.5 py-1 border border-error/50 text-error rounded hover:bg-error hover:text-on-error transition"
+                    className="ml-auto px-2.5 py-1 border border-error/50 text-error rounded hover:bg-error hover:text-on-error transition"
                   >
                     Delete
                   </button>

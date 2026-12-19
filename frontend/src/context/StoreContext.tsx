@@ -19,7 +19,10 @@ export interface CartItem {
   weaverName: string;
   price: number;
   imageUrl: string;
-  expiresAt: number; // unix epoch seconds
+  expiresAt?: number | null;
+  stockQty?: number;
+  available?: boolean;
+  inCartCount?: number;
 }
 
 interface StoreContextValue {
@@ -59,12 +62,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
   const [nowEpoch, setNowEpoch] = useState(() => Math.floor(Date.now() / 1000));
 
-  // 1-second tick for live 04:59 countdown timer
+  // 1-second tick for live timers if needed
   useEffect(() => {
     const id = setInterval(() => {
-      const current = Math.floor(Date.now() / 1000);
-      setNowEpoch(current);
-      setCart((prev) => prev.filter((item) => item.expiresAt > current));
+      setNowEpoch(Math.floor(Date.now() / 1000));
     }, 1000);
     return () => clearInterval(id);
   }, []);
@@ -75,8 +76,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const saved = localStorage.getItem("kalyani_cart");
       if (saved) {
         const parsed: CartItem[] = JSON.parse(saved);
-        const current = Math.floor(Date.now() / 1000);
-        setCart(parsed.filter((i) => i.expiresAt > current));
+        setCart(parsed);
       }
     } catch {
       // ignore
@@ -96,8 +96,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (!token) return;
     try {
       const serverCart = await apiFetch<CartItem[]>("/cart");
-      const current = Math.floor(Date.now() / 1000);
-      setCart(serverCart.filter((i) => i.expiresAt > current));
+      setCart(serverCart);
     } catch {
       // ignore if offline
     }
@@ -175,15 +174,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const reserveAndAddToCart = async (item: Omit<CartItem, "expiresAt">) => {
-    const res = await apiFetch<{ expires_at: number }>("/cart/reserve", {
+    const res = await apiFetch<{ expires_at?: number | null; in_cart_count?: number }>("/cart/reserve", {
       method: "POST",
       body: JSON.stringify({ product_id: item.productId }),
     });
     setCart((prev) => {
       const filtered = prev.filter((i) => i.productId !== item.productId);
-      return [...filtered, { ...item, expiresAt: res.expires_at }];
+      return [
+        ...filtered,
+        {
+          ...item,
+          expiresAt: res.expires_at ?? null,
+          inCartCount: res.in_cart_count ?? item.inCartCount,
+          available: true,
+        },
+      ];
     });
-    showToast("Added to Cart (5-Min Hold)");
+    showToast("Added to Cart");
   };
 
   const removeFromCart = async (productId: string) => {

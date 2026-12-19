@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     WACRM_BASE_URL: str = "http://localhost:3001"
     WACRM_API_KEY: str = "dev-wacrm-secret"
     WACRM_WEBHOOK_SECRET: str = "dev-wacrm-webhook-secret"
+    WHATSAPP_BUSINESS_NUMBER: str = "919820011223"
 
     # Cloudflare R2
     R2_ACCOUNT_ID: str = ""

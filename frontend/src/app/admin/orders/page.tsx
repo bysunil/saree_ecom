@@ -1,37 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { apiFetch, formatINR } from "@/lib/api";
 import { HeritageSelect } from "@/components/ui/HeritageSelect";
-import { Truck, RefreshCw, ChevronDown, ChevronUp, MapPin, PackageCheck, Search, X, SlidersHorizontal } from "lucide-react";
+import { ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 
-interface TrackingScan {
-  status: string;
-  location: string;
-  instructions: string;
-  timestamp: string;
-}
-
-interface TrackingDetails {
-  provider?: string;
-  mode?: string;
-  waybill?: string;
-  upload_wbn?: string;
-  sort_code?: string;
-  current_status?: string;
-  status_location?: string;
-  pickup_location?: string;
-  pickup_id?: string;
-  pickup_date?: string;
-  pickup_time?: string;
-  origin?: string;
-  destination?: string;
-  expected_delivery_date?: string;
-  last_synced_at?: string;
-  scans?: TrackingScan[];
-}
-
-interface AdminOrder {
+interface AdminOrderSummary {
   id: string;
   order_number: string;
   customer_name: string;
@@ -39,26 +14,11 @@ interface AdminOrder {
   payment_mode?: string;
   payment_status: string;
   created_at?: string;
-  shipping_address?: {
-    full_name?: string;
-    phone?: string;
-    line1?: string;
-    line2?: string;
-    city?: string;
-    state_code?: string;
-    pincode?: string;
-  };
   sub_orders: {
     id: string;
     sub_order_number: string;
-    weaver_name: string;
     status: string;
-    net_payable: number;
-    courier_name?: string;
     awb_tracking_number?: string;
-    delhivery_pickup_id?: string | null;
-    pickup_scheduled_at?: string | null;
-    tracking_details?: TrackingDetails | null;
   }[];
 }
 
@@ -73,74 +33,18 @@ const SUB_STATUSES = [
 ];
 
 export default function AdminOrdersPage() {
-  const [orders, setOrders] = useState<AdminOrder[]>([]);
-  const [awbMap, setAwbMap] = useState<Record<string, string>>({});
-  const [statusMap, setStatusMap] = useState<Record<string, string>>({});
-  const [expandedSubIds, setExpandedSubIds] = useState<Record<string, boolean>>({});
-  const [syncingId, setSyncingId] = useState<string | null>(null);
+  const [orders, setOrders] = useState<AdminOrderSummary[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterSubStatus, setFilterSubStatus] = useState("ALL");
   const [filterPaymentStatus, setFilterPaymentStatus] = useState("ALL");
   const [filterPaymentMode, setFilterPaymentMode] = useState("ALL");
   const [filtersModalOpen, setFiltersModalOpen] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-
-  const load = () => {
-    apiFetch<AdminOrder[]>("/admin/orders")
-      .then((data) => {
-        setOrders(data);
-        const awbs: Record<string, string> = {};
-        const stats: Record<string, string> = {};
-        data.forEach((o) =>
-          o.sub_orders.forEach((so) => {
-            awbs[so.id] = so.awb_tracking_number || "";
-            stats[so.id] = so.status;
-          })
-        );
-        setAwbMap(awbs);
-        setStatusMap(stats);
-      })
-      .catch(() => setOrders([]));
-  };
 
   useEffect(() => {
-    load();
+    apiFetch<AdminOrderSummary[]>("/admin/orders")
+      .then(setOrders)
+      .catch(() => setOrders([]));
   }, []);
-
-  const updateSubOrder = async (subId: string) => {
-    await apiFetch(`/admin/orders/sub-orders/${subId}`, {
-      method: "PATCH",
-      body: JSON.stringify({
-        status: statusMap[subId],
-        awb_tracking_number: awbMap[subId] || null,
-      }),
-    });
-    if (statusMap[subId] === "READY_FOR_PICKUP") {
-      setMessage("Sub-order marked READY_FOR_PICKUP and Delhivery pickup scheduled automatically.");
-      setExpandedSubIds((prev) => ({ ...prev, [subId]: true }));
-    } else {
-      setMessage("Sub-order updated (weaver ledger credited automatically if DELIVERED).");
-    }
-    load();
-  };
-
-  const syncDelhivery = async (subId: string) => {
-    setSyncingId(subId);
-    try {
-      await apiFetch(`/admin/orders/sub-orders/${subId}/sync-tracking`, {
-        method: "POST",
-      });
-      setMessage("Delhivery shipment & tracking details synced.");
-      setExpandedSubIds((prev) => ({ ...prev, [subId]: true }));
-      load();
-    } finally {
-      setSyncingId(null);
-    }
-  };
-
-  const toggleExpanded = (subId: string) => {
-    setExpandedSubIds((prev) => ({ ...prev, [subId]: !prev[subId] }));
-  };
 
   const activeFilterCount =
     (filterSubStatus !== "ALL" ? 1 : 0) +
@@ -221,24 +125,31 @@ export default function AdminOrdersPage() {
       {/* Frosted-Glass Filters Modal */}
       {filtersModalOpen && (
         <div
-          style={{ marginTop: 0 }}
           className="fixed inset-0 z-[70] bg-charcoal-ink/70 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setFiltersModalOpen(false)}
         >
-          <div className="bg-ivory-silk border border-antique-gold rounded-2xl max-w-lg w-full p-6 space-y-5 text-xs max-h-[90vh] overflow-y-auto shadow-2xl">
+          <div
+            className="bg-ivory-silk/95 backdrop-blur-md border border-antique-gold/70 rounded-xl shadow-2xl max-w-md w-full p-6 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b border-antique-gold/30 pb-3">
-              <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
-                Filter Orders
-              </h2>
+              <div>
+                <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">Filter Orders</h2>
+                <p className="text-[11px] text-muted-bronze">
+                  Refine by fulfillment stage, payment status, or mode.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setFiltersModalOpen(false)}
-                className="text-charcoal-ink/70 hover:text-kanjeevaram-maroon"
+                aria-label="Close filters"
+                className="p-1.5 rounded-lg text-muted-bronze hover:text-kanjeevaram-maroon hover:bg-sandstone-card transition"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div>
                 <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold mb-1">
                   Fulfillment Stage
@@ -310,200 +221,70 @@ export default function AdminOrdersPage() {
         </div>
       )}
 
-      {message && (
-        <div className="p-3 bg-antique-gold/15 border border-antique-gold text-kanjeevaram-maroon text-xs rounded-lg">
-          {message}
-        </div>
-      )}
-
       {filteredOrders.length === 0 ? (
         <div className="p-12 bg-sandstone-card border border-antique-gold/40 rounded-lg text-center text-sm text-muted-bronze">
           {q ? `No orders matching "${searchQuery}".` : "No customer orders found yet."}
         </div>
       ) : (
-        filteredOrders.map((order) => (
-          <div
-            key={order.id}
-            className="bg-sandstone-card border border-antique-gold/50 rounded-lg p-5 space-y-4"
-          >
-            <div className="flex flex-wrap justify-between items-center gap-3 border-b border-antique-gold/30 pb-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="font-serif text-xl font-bold text-kanjeevaram-maroon">
-                  {order.order_number}
-                </span>
-                <span className="text-xs text-muted-bronze">{order.customer_name}</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-antique-gold/20 text-kanjeevaram-maroon border border-antique-gold/50">
-                  {order.payment_status}
-                </span>
-              </div>
-              <span className="font-semibold text-base text-kanjeevaram-maroon tabular-nums">
-                {formatINR(order.grand_total)}
-              </span>
-            </div>
-
-            <div className="space-y-3">
-              {order.sub_orders.map((so) => {
-                const td = so.tracking_details;
-                const isExpanded = !!expandedSubIds[so.id];
-                return (
-                  <div
-                    key={so.id}
-                    className="bg-ivory-silk rounded-lg border border-antique-gold/35 text-xs"
-                  >
-                    <div className="p-3.5 grid md:grid-cols-5 gap-3 items-center">
-                      <div>
-                        <p className="font-semibold text-kanjeevaram-maroon">{so.sub_order_number}</p>
-                        <p className="text-muted-bronze mt-0.5">{so.weaver_name}</p>
-                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                          {so.courier_name && (
-                            <span className="px-1.5 py-0.5 rounded bg-antique-gold/15 text-kanjeevaram-maroon text-[10px] font-semibold">
-                              {so.courier_name}
-                            </span>
-                          )}
-                          {so.delhivery_pickup_id && (
-                            <span className="px-1.5 py-0.5 rounded bg-emerald-900/10 text-emerald-900 text-[10px] font-medium">
-                              Pickup: {so.delhivery_pickup_id}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <HeritageSelect
-                        value={statusMap[so.id] || so.status}
-                        onChange={(val) => setStatusMap({ ...statusMap, [so.id]: val })}
-                        buttonClassName="bg-sandstone-card font-medium"
-                        options={SUB_STATUSES.map((s) => ({ value: s, label: s }))}
-                      />
-                      <input
-                        placeholder="Enter AWB Tracking #"
-                        value={awbMap[so.id] || ""}
-                        onChange={(e) => setAwbMap({ ...awbMap, [so.id]: e.target.value })}
-                        className="px-2.5 py-2 rounded border border-antique-gold/40 bg-ivory-silk font-mono text-[11px]"
-                      />
-                      <button
-                        onClick={() => updateSubOrder(so.id)}
-                        className="px-3 py-2 bg-kanjeevaram-maroon text-ivory-silk rounded font-medium hover:bg-deep-maroon transition"
-                      >
-                        Save &amp; Sync
-                      </button>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => syncDelhivery(so.id)}
-                          disabled={syncingId === so.id}
-                          className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded border border-antique-gold/60 text-kanjeevaram-maroon hover:bg-antique-gold/15 transition disabled:opacity-50"
-                        >
-                          <RefreshCw className={`w-3.5 h-3.5 ${syncingId === so.id ? "animate-spin" : ""}`} />
-                          Sync
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleExpanded(so.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-2 rounded border border-kanjeevaram-maroon/30 text-kanjeevaram-maroon hover:bg-kanjeevaram-maroon/5 transition"
-                        >
-                          <Truck className="w-3.5 h-3.5" />
-                          {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                        </button>
-                      </div>
-                    </div>
-
-                    {isExpanded && (
-                      <div className="border-t border-antique-gold/30 bg-sandstone-card/60 rounded-b-lg p-4 space-y-4">
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                          <div className="p-2.5 rounded bg-ivory-silk border border-antique-gold/30">
-                            <p className="text-[10px] uppercase tracking-wider text-muted-bronze">Waybill / AWB</p>
-                            <p className="font-mono font-semibold text-kanjeevaram-maroon mt-0.5">
-                              {so.awb_tracking_number || td?.waybill || "Not assigned"}
-                            </p>
-                            {td?.upload_wbn && (
-                              <p className="text-[10px] text-muted-bronze mt-0.5">Upload WBN: {td.upload_wbn}</p>
-                            )}
-                          </div>
-                          <div className="p-2.5 rounded bg-ivory-silk border border-antique-gold/30">
-                            <p className="text-[10px] uppercase tracking-wider text-muted-bronze">Delhivery Status</p>
-                            <p className="font-semibold text-charcoal-ink mt-0.5">
-                              {td?.current_status || so.status}
-                            </p>
-                            <p className="text-[10px] text-muted-bronze mt-0.5">
-                              Mode: {td?.mode || "sandbox"} {td?.sort_code ? `• ${td.sort_code}` : ""}
-                            </p>
-                          </div>
-                          <div className="p-2.5 rounded bg-ivory-silk border border-antique-gold/30">
-                            <p className="text-[10px] uppercase tracking-wider text-muted-bronze">Pickup Details</p>
-                            <p className="font-semibold text-charcoal-ink mt-0.5">
-                              {so.delhivery_pickup_id || td?.pickup_id || "Not scheduled"}
-                            </p>
-                            <p className="text-[10px] text-muted-bronze mt-0.5">
-                              {td?.pickup_date
-                                ? `${td.pickup_date} ${td.pickup_time || ""}`
-                                : td?.pickup_location || "Awaiting READY_FOR_PICKUP"}
-                            </p>
-                          </div>
-                          <div className="p-2.5 rounded bg-ivory-silk border border-antique-gold/30">
-                            <p className="text-[10px] uppercase tracking-wider text-muted-bronze">Route &amp; ETA</p>
-                            <p className="font-semibold text-charcoal-ink mt-0.5">
-                              {td?.origin || "Hub"} → {td?.destination || order.shipping_address?.city || "Customer"}
-                            </p>
-                            <p className="text-[10px] text-muted-bronze mt-0.5">
-                              ETA: {td?.expected_delivery_date || "TBD"}
-                            </p>
-                          </div>
-                        </div>
-
-                        {order.shipping_address && (
-                          <div className="flex items-start gap-2 text-[11px] text-charcoal-ink/80 bg-ivory-silk/70 px-3 py-2 rounded border border-antique-gold/25">
-                            <MapPin className="w-3.5 h-3.5 text-kanjeevaram-maroon shrink-0 mt-0.5" />
-                            <span>
-                              <strong>Consignee:</strong> {order.shipping_address.full_name} ({order.shipping_address.phone}) —{" "}
-                              {order.shipping_address.line1}
-                              {order.shipping_address.line2 ? `, ${order.shipping_address.line2}` : ""},{" "}
-                              {order.shipping_address.city}, {order.shipping_address.state_code} - {order.shipping_address.pincode}
-                            </span>
-                          </div>
-                        )}
-
-                        <div>
-                          <div className="flex items-center justify-between mb-2">
-                            <p className="text-[11px] font-semibold uppercase tracking-wider text-kanjeevaram-maroon flex items-center gap-1.5">
-                              <PackageCheck className="w-3.5 h-3.5" />
-                              Delhivery Scan Timeline
-                            </p>
-                            {td?.last_synced_at && (
-                              <span className="text-[10px] text-muted-bronze">
-                                Last synced: {new Date(td.last_synced_at).toLocaleString()}
-                              </span>
-                            )}
-                          </div>
-                          {td?.scans && td.scans.length > 0 ? (
-                            <div className="space-y-2 border-l-2 border-antique-gold/60 pl-3 ml-1">
-                              {td.scans.map((scan, idx) => (
-                                <div key={idx} className="bg-ivory-silk rounded p-2.5 border border-antique-gold/25">
-                                  <div className="flex flex-wrap justify-between gap-2">
-                                    <span className="font-semibold text-kanjeevaram-maroon">{scan.status}</span>
-                                    <span className="text-[10px] text-muted-bronze">
-                                      {new Date(scan.timestamp).toLocaleString()}
-                                    </span>
-                                  </div>
-                                  <p className="text-[11px] text-charcoal-ink/80 mt-0.5">{scan.instructions}</p>
-                                  {scan.location && (
-                                    <p className="text-[10px] text-muted-bronze mt-0.5">Hub: {scan.location}</p>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          ) : (
-                            <p className="text-[11px] text-muted-bronze italic">
-                              No Delhivery scans recorded yet. Click &ldquo;Sync&rdquo; to manifest or fetch live scans.
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    )}
+        <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3.5">
+          {filteredOrders.map((order) => {
+            const uniqueStatuses = Array.from(new Set(order.sub_orders.map((s) => s.status)));
+            return (
+              <Link
+                key={order.id}
+                href={`/admin/orders/${order.id}`}
+                className="flex flex-col justify-between gap-2.5 bg-sandstone-card border border-antique-gold/50 rounded-lg p-4 hover:border-kanjeevaram-maroon hover:bg-ivory-silk/70 transition"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="font-serif text-lg font-bold text-kanjeevaram-maroon block truncate">
+                      {order.order_number}
+                    </span>
+                    <span className="text-xs text-muted-bronze truncate block">
+                      {order.customer_name}
+                    </span>
                   </div>
-                );
-              })}
-            </div>
-          </div>
-        ))
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="font-semibold text-base text-kanjeevaram-maroon tabular-nums">
+                      {formatINR(order.grand_total)}
+                    </span>
+                    <ChevronRight className="w-4 h-4 text-kanjeevaram-maroon" />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-antique-gold/20 text-kanjeevaram-maroon border border-antique-gold/50">
+                    {order.payment_status}
+                  </span>
+                  {order.payment_mode && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-ivory-silk text-charcoal-ink border border-antique-gold/40">
+                      {order.payment_mode}
+                    </span>
+                  )}
+                  {uniqueStatuses.length > 0 && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-ivory-silk text-kanjeevaram-maroon border border-antique-gold/40 truncate max-w-full">
+                      {order.sub_orders.length}{" "}
+                      {order.sub_orders.length === 1 ? "shipment" : "shipments"} •{" "}
+                      {uniqueStatuses.join(", ")}
+                    </span>
+                  )}
+                </div>
+
+                {order.created_at && (
+                  <p className="text-[11px] text-muted-bronze">
+                    {new Date(order.created_at).toLocaleString("en-IN", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </p>
+                )}
+              </Link>
+            );
+          })}
+        </div>
       )}
     </div>
   );

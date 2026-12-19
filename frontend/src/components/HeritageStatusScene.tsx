@@ -20,28 +20,24 @@ const DEFAULTS: Record<
   { badge: string; title: string; description: string }
 > = {
   404: {
-    badge: "404 • Unwoven Thread",
-    title: "This Weave Has Left the Loom",
-    description:
-      "The heirloom page or 1-of-1 edition you are looking for may have been archived, moved, or never woven.",
+    badge: "404 • Lost Thread",
+    title: "This Page Slipped Away",
+    description: "Looks like this weave already found a home.",
   },
   403: {
-    badge: "403 • Restricted Sanctuary",
-    title: "Atelier Operations Only",
-    description:
-      "This inner treasury is reserved for authorized Kalyani Heritage curators and master ops stewards.",
+    badge: "403 • Behind the Curtain",
+    title: "Just for Our Studio Team",
+    description: "Peek backstage another time — lovely sarees await in the showroom.",
   },
   500: {
-    badge: "500 • Loom Calibration",
-    title: "A Thread Snapped on Our Loom",
-    description:
-      "Something unexpected tangled on our servers. Our artisans are re-threading the loom — please try again shortly.",
+    badge: "500 • Quick Pause",
+    title: "A Little Tangled Up",
+    description: "Give us a moment to smooth the thread and try again.",
   },
   401: {
-    badge: "401 • Royal Invitation",
-    title: "Sign In to Enter the Atelier",
-    description:
-      "Please present your Kalyani Heritage credentials to view this private collection or commission.",
+    badge: "401 • Welcome In",
+    title: "Please Sign In",
+    description: "Just a quick sign-in and you'll be right where you want to be.",
   },
 };
 

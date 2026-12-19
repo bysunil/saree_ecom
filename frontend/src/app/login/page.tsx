@@ -1,25 +1,141 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch, setToken } from "@/lib/api";
 import { useStore } from "@/context/StoreContext";
+
+interface ReverseOtpChallenge {
+  challenge_id: string;
+  verify_code: string;
+  whatsapp_url: string;
+  business_number: string;
+  expires_in_seconds: number;
+}
 
 export default function LoginPage() {
   const router = useRouter();
   const { refreshUser } = useStore();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [loginMethod, setLoginMethod] = useState<"password" | "otp">("password");
+  const [verifyMode, setVerifyMode] = useState<"reverse" | "classic">("reverse");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [otpBusy, setOtpBusy] = useState(false);
   const [otpMessage, setOtpMessage] = useState<string | null>(null);
+  const [reverseChallenge, setReverseChallenge] = useState<ReverseOtpChallenge | null>(null);
+  const [reverseVerified, setReverseVerified] = useState(false);
+  const [reverseBusy, setReverseBusy] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const completeAuthRedirect = async (accessToken: string) => {
+    setToken(accessToken);
+    await refreshUser();
+    const me = await apiFetch<{ role: string }>("/auth/me").catch(() => null);
+    const rawNext =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("next")
+        : null;
+    const safeNext =
+      rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.startsWith("/login")
+        ? rawNext
+        : null;
+
+    if (me?.role === "OPS_ADMIN" || me?.role === "SUPER_ADMIN") {
+      router.push(safeNext?.startsWith("/admin") || safeNext?.startsWith("/calls") ? safeNext : "/admin/dashboard");
+    } else if (me?.role === "DESIGNER") {
+      router.push(safeNext?.startsWith("/admin/bespoke") || safeNext?.startsWith("/calls") ? safeNext : "/admin/bespoke");
+    } else {
+      router.push(safeNext || "/");
+    }
+  };
+
+  useEffect(() => {
+    if (!reverseChallenge || reverseVerified || verifyMode !== "reverse") return;
+    let active = true;
+    const interval = setInterval(async () => {
+      try {
+        const res = await apiFetch<{ verified: boolean }>(
+          `/auth/reverse-otp/status?challenge_id=${encodeURIComponent(reverseChallenge.challenge_id)}`
+        );
+        if (!active) return;
+        if (res.verified) {
+          setReverseVerified(true);
+          clearInterval(interval);
+          if (mode === "login") {
+            setSubmitting(true);
+            try {
+              const authRes = await apiFetch<{ access_token: string }>("/auth/login-reverse-otp", {
+                method: "POST",
+                body: JSON.stringify({
+                  phone: phone.trim(),
+                  challenge_id: reverseChallenge.challenge_id,
+                }),
+              });
+              await completeAuthRedirect(authRes.access_token);
+            } catch (err: unknown) {
+              setError(err instanceof Error ? err.message : "WhatsApp login failed");
+              setSubmitting(false);
+            }
+          }
+        }
+      } catch {
+        if (active) {
+          setReverseChallenge(null);
+          setError("WhatsApp verification session expired. Please try again.");
+        }
+      }
+    }, 2000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [reverseChallenge, reverseVerified, verifyMode, mode, phone]);
+
+  const handleStartReverseOtp = async () => {
+    if (!phone.trim()) {
+      setError("Please enter your WhatsApp / Mobile number first");
+      return;
+    }
+    setError(null);
+    setReverseVerified(false);
+    setReverseBusy(true);
+    try {
+      const res = await apiFetch<ReverseOtpChallenge>("/auth/reverse-otp/init", {
+        method: "POST",
+        body: JSON.stringify({
+          phone: phone.trim(),
+          purpose: mode === "login" ? "login" : "signup",
+        }),
+      });
+      setReverseChallenge(res);
+      if (typeof window !== "undefined") {
+        window.open(res.whatsapp_url, "_blank", "noopener,noreferrer");
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not start WhatsApp verification");
+    } finally {
+      setReverseBusy(false);
+    }
+  };
+
+  const handleDevSimulateWhatsapp = async () => {
+    if (!reverseChallenge) return;
+    setError(null);
+    try {
+      await apiFetch(
+        `/auth/reverse-otp/dev-verify?challenge_id=${encodeURIComponent(reverseChallenge.challenge_id)}`,
+        { method: "POST" }
+      );
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not simulate WhatsApp verification");
+    }
+  };
 
   const handleSendOtp = async () => {
     if (!phone.trim()) {
@@ -49,44 +165,46 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (verifyMode === "reverse" && (mode === "register" || loginMethod === "otp")) {
+      if (!reverseChallenge || !reverseVerified) {
+        setError("Please complete WhatsApp verification first.");
+        return;
+      }
+    }
+
     setSubmitting(true);
     try {
       const endpoint =
         mode === "login"
           ? loginMethod === "otp"
-            ? "/auth/login-otp"
+            ? verifyMode === "reverse"
+              ? "/auth/login-reverse-otp"
+              : "/auth/login-otp"
             : "/auth/login"
           : "/auth/register";
       const body =
         mode === "login"
           ? loginMethod === "otp"
-            ? { phone: phone.trim(), otp: otp.trim() }
+            ? verifyMode === "reverse"
+              ? { phone: phone.trim(), challenge_id: reverseChallenge?.challenge_id }
+              : { phone: phone.trim(), otp: otp.trim() }
             : { email, password }
-          : { full_name: fullName, phone: phone.trim(), email, password, otp: otp.trim() };
+          : verifyMode === "reverse"
+            ? {
+                full_name: fullName,
+                phone: phone.trim(),
+                email,
+                password,
+                challenge_id: reverseChallenge?.challenge_id,
+              }
+            : { full_name: fullName, phone: phone.trim(), email, password, otp: otp.trim() };
 
       const res = await apiFetch<{ access_token: string }>(endpoint, {
         method: "POST",
         body: JSON.stringify(body),
       });
-      setToken(res.access_token);
-      await refreshUser();
-      const me = await apiFetch<{ role: string }>("/auth/me").catch(() => null);
-      const rawNext =
-        typeof window !== "undefined"
-          ? new URLSearchParams(window.location.search).get("next")
-          : null;
-      const safeNext =
-        rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.startsWith("/login")
-          ? rawNext
-          : null;
-
-      if (me?.role === "OPS_ADMIN" || me?.role === "SUPER_ADMIN") {
-        router.push(safeNext?.startsWith("/admin") || safeNext?.startsWith("/calls") ? safeNext : "/admin/dashboard");
-      } else if (me?.role === "DESIGNER") {
-        router.push(safeNext?.startsWith("/admin/bespoke") || safeNext?.startsWith("/calls") ? safeNext : "/admin/bespoke");
-      } else {
-        router.push(safeNext || "/");
-      }
+      await completeAuthRedirect(res.access_token);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Authentication failed");
     } finally {
@@ -127,6 +245,8 @@ export default function LoginPage() {
                 setError(null);
                 setOtpMessage(null);
                 setOtpSent(false);
+                setReverseChallenge(null);
+                setReverseVerified(false);
               }}
               className={`py-1.5 rounded transition ${
                 loginMethod === "otp"
@@ -134,7 +254,7 @@ export default function LoginPage() {
                   : "text-charcoal-ink/70 hover:text-kanjeevaram-maroon"
               }`}
             >
-              WhatsApp OTP
+              WhatsApp
             </button>
           </div>
         )}
@@ -167,35 +287,121 @@ export default function LoginPage() {
                   <input
                     required
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      if (reverseChallenge) {
+                        setReverseChallenge(null);
+                        setReverseVerified(false);
+                      }
+                    }}
                     placeholder="+919820011223"
                     className="flex-1 px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-sm"
                   />
-                  <button
-                    type="button"
-                    onClick={handleSendOtp}
-                    disabled={otpBusy}
-                    className="px-3 py-2 rounded border border-kanjeevaram-maroon text-kanjeevaram-maroon text-xs font-medium hover:bg-kanjeevaram-maroon/10 disabled:opacity-60 whitespace-nowrap"
-                  >
-                    {otpBusy ? "Sending..." : otpSent ? "Resend OTP" : "Send OTP"}
-                  </button>
+                  {verifyMode === "classic" ? (
+                    <button
+                      type="button"
+                      onClick={handleSendOtp}
+                      disabled={otpBusy}
+                      className="px-3 py-2 rounded border border-kanjeevaram-maroon text-kanjeevaram-maroon text-xs font-medium hover:bg-kanjeevaram-maroon/10 disabled:opacity-60 whitespace-nowrap"
+                    >
+                      {otpBusy ? "Sending..." : otpSent ? "Resend OTP" : "Send OTP"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleStartReverseOtp}
+                      disabled={reverseBusy || reverseVerified}
+                      className="px-3 py-2 rounded border border-emerald-700 bg-emerald-700 text-white text-xs font-medium hover:bg-emerald-800 disabled:opacity-60 whitespace-nowrap"
+                    >
+                      {reverseVerified
+                        ? "Verified ✓"
+                        : reverseBusy
+                          ? "Starting..."
+                          : reverseChallenge
+                            ? "Reopen WhatsApp"
+                            : "Verify via WhatsApp"}
+                    </button>
+                  )}
                 </div>
-                {otpMessage && (
+                {verifyMode === "classic" && otpMessage && (
                   <p className="text-xs text-emerald-700 mt-1">{otpMessage}</p>
                 )}
               </div>
-              <div>
-                <label className="block text-xs font-medium mb-1">
-                  WhatsApp OTP <span className="text-error">*</span>
-                </label>
-                <input
-                  required
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
-                  placeholder="Enter 6-digit OTP"
-                  maxLength={8}
-                  className="w-full px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-sm tracking-widest"
-                />
+
+              {verifyMode === "reverse" && reverseChallenge && (
+                <div className="p-3 rounded border border-antique-gold/50 bg-ivory-silk space-y-2 text-xs">
+                  {reverseVerified ? (
+                    <p className="text-emerald-700 font-semibold">
+                      WhatsApp verified ✓ {mode === "login" ? "Signing you in..." : "Complete registration below."}
+                    </p>
+                  ) : (
+                    <>
+                      <p className="text-charcoal-ink/85 leading-relaxed">
+                        Send the pre-filled WhatsApp message containing code{" "}
+                        <strong className="font-mono text-kanjeevaram-maroon">
+                          {reverseChallenge.verify_code}
+                        </strong>{" "}
+                        to verify automatically.
+                      </p>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <a
+                          href={reverseChallenge.whatsapp_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center px-3 py-1.5 rounded bg-emerald-700 text-white font-medium hover:bg-emerald-800"
+                        >
+                          Open WhatsApp &amp; Send
+                        </a>
+                        <span className="text-[11px] text-muted-bronze">
+                          Waiting for WhatsApp message...
+                        </span>
+                      </div>
+                      {process.env.NODE_ENV === "development" && (
+                        <button
+                          type="button"
+                          onClick={handleDevSimulateWhatsapp}
+                          className="block text-[11px] text-muted-bronze underline hover:text-kanjeevaram-maroon"
+                        >
+                          Simulate WhatsApp inbound (Dev)
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+
+              {verifyMode === "classic" && (
+                <div>
+                  <label className="block text-xs font-medium mb-1">
+                    WhatsApp OTP <span className="text-error">*</span>
+                  </label>
+                  <input
+                    required
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    placeholder="Enter 6-digit OTP"
+                    maxLength={8}
+                    className="w-full px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-sm tracking-widest"
+                  />
+                </div>
+              )}
+
+              <div className="text-right">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setOtpMessage(null);
+                    setReverseChallenge(null);
+                    setReverseVerified(false);
+                    setVerifyMode(verifyMode === "reverse" ? "classic" : "reverse");
+                  }}
+                  className="text-[11px] text-muted-bronze hover:text-kanjeevaram-maroon underline"
+                >
+                  {verifyMode === "reverse"
+                    ? "Prefer traditional 6-digit OTP? Use classic OTP"
+                    : "Use instant WhatsApp verification instead"}
+                </button>
               </div>
             </>
           )}
@@ -243,14 +449,24 @@ export default function LoginPage() {
         <div className="mt-5 text-center text-xs">
           {mode === "login" ? (
             <button
-              onClick={() => setMode("register")}
+              onClick={() => {
+                setMode("register");
+                setError(null);
+                setReverseChallenge(null);
+                setReverseVerified(false);
+              }}
               className="text-kanjeevaram-maroon underline"
             >
               New to Kalyani Heritage? Create an account
             </button>
           ) : (
             <button
-              onClick={() => setMode("login")}
+              onClick={() => {
+                setMode("login");
+                setError(null);
+                setReverseChallenge(null);
+                setReverseVerified(false);
+              }}
               className="text-kanjeevaram-maroon underline"
             >
               Already have an account? Sign in

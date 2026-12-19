@@ -14,8 +14,7 @@ import {
   FileText,
   X,
   Upload,
-  Minimize2,
-  Maximize2,
+  PictureInPicture2,
 } from "lucide-react";
 import { apiFetch, getToken, uploadMediaFile, safeHref } from "@/lib/api";
 import { useStore } from "@/context/StoreContext";
@@ -111,6 +110,215 @@ export default function AtelierCallChatPage() {
   const [camOff, setCamOff] = useState(false);
   const [incomingCallFrom, setIncomingCallFrom] = useState<string | null>(null);
   const [callStateText, setCallStateText] = useState<string | null>(null);
+  const [pipPos, setPipPos] = useState<{ x: number; y: number } | null>(null);
+  const [pipSupported, setPipSupported] = useState(false);
+  const [isOsPip, setIsOsPip] = useState(false);
+  const [localAspect, setLocalAspect] = useState<string>("16 / 9");
+  const [localIsPortrait, setLocalIsPortrait] = useState(false);
+  const pipDragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+    moved: boolean;
+  } | null>(null);
+  const pipContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setPipSupported(
+      typeof document !== "undefined" && Boolean(document.pictureInPictureEnabled)
+    );
+  }, []);
+
+  useEffect(() => {
+    const vid = remoteVideoRef.current;
+    if (!vid) return;
+    const onEnter = () => {
+      setIsOsPip(true);
+      setVideoMinimized(false);
+    };
+    const onLeave = () => {
+      setIsOsPip(false);
+      setVideoMinimized(false);
+    };
+    vid.addEventListener("enterpictureinpicture", onEnter);
+    vid.addEventListener("leavepictureinpicture", onLeave);
+    return () => {
+      vid.removeEventListener("enterpictureinpicture", onEnter);
+      vid.removeEventListener("leavepictureinpicture", onLeave);
+    };
+  }, [inVideoCall]);
+
+  const enterAutoPip = useCallback(async () => {
+    if (!inVideoCallRef.current) return;
+    if (typeof document !== "undefined" && document.pictureInPictureElement) {
+      return;
+    }
+    const vid = remoteVideoRef.current;
+    if (
+      vid &&
+      typeof document !== "undefined" &&
+      Boolean(document.pictureInPictureEnabled) &&
+      typeof vid.requestPictureInPicture === "function" &&
+      vid.readyState >= 1
+    ) {
+      try {
+        await vid.requestPictureInPicture();
+        setIsOsPip(true);
+        setVideoMinimized(false);
+        return;
+      } catch {
+        // Browser blocked OS PiP without user gesture; fall back to draggable floating window
+      }
+    }
+    setVideoMinimized(true);
+  }, []);
+
+  useEffect(() => {
+    if (!inVideoCall) return;
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        void enterAutoPip();
+      }
+    };
+
+    const handlePopState = () => {
+      if (inVideoCallRef.current) {
+        window.history.pushState({ atelierVideoCall: true }, "");
+        void enterAutoPip();
+      }
+    };
+
+    window.history.pushState({ atelierVideoCall: true }, "");
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("popstate", handlePopState);
+
+    try {
+      const ms = (navigator as Navigator & {
+        mediaSession?: {
+          setActionHandler?: (action: string, handler: (() => void) | null) => void;
+        };
+      }).mediaSession;
+      ms?.setActionHandler?.("enterpictureinpicture", () => {
+        void enterAutoPip();
+      });
+    } catch {
+      // ignore unsupported MediaSession action
+    }
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("popstate", handlePopState);
+      try {
+        const ms = (navigator as Navigator & {
+          mediaSession?: {
+            setActionHandler?: (action: string, handler: (() => void) | null) => void;
+          };
+        }).mediaSession;
+        ms?.setActionHandler?.("enterpictureinpicture", null);
+      } catch {
+        // ignore
+      }
+    };
+  }, [inVideoCall, enterAutoPip]);
+
+  const updateLocalVideoAspect = useCallback(() => {
+    const vid = localVideoRef.current;
+    if (!vid || !vid.videoWidth || !vid.videoHeight) return;
+    setLocalAspect(`${vid.videoWidth} / ${vid.videoHeight}`);
+    setLocalIsPortrait(vid.videoHeight > vid.videoWidth);
+  }, []);
+
+  useEffect(() => {
+    const vid = localVideoRef.current;
+    if (!vid) return;
+    vid.addEventListener("loadedmetadata", updateLocalVideoAspect);
+    vid.addEventListener("resize", updateLocalVideoAspect);
+    updateLocalVideoAspect();
+    return () => {
+      vid.removeEventListener("loadedmetadata", updateLocalVideoAspect);
+      vid.removeEventListener("resize", updateLocalVideoAspect);
+    };
+  }, [inVideoCall, updateLocalVideoAspect]);
+
+  const toggleOsPip = async () => {
+    try {
+      if (typeof document !== "undefined" && document.pictureInPictureElement) {
+        await document.exitPictureInPicture();
+        return;
+      }
+      const vid = remoteVideoRef.current;
+      if (!vid || typeof vid.requestPictureInPicture !== "function") {
+        setCallStateText("Pop-out Picture-in-Picture is not supported in this browser.");
+        return;
+      }
+      if (vid.readyState < 1) {
+        setCallStateText("Wait for the other participant's video before popping out.");
+        return;
+      }
+      await vid.requestPictureInPicture();
+      setIsOsPip(true);
+      setVideoMinimized(false);
+    } catch {
+      setCallStateText("Could not open Picture-in-Picture. Make sure remote video is playing.");
+    }
+  };
+
+  const handlePipPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!videoMinimized) return;
+    const el = pipContainerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    pipDragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: rect.left,
+      originY: rect.top,
+      moved: false,
+    };
+    el.setPointerCapture(e.pointerId);
+  };
+
+  const handlePipPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!videoMinimized) return;
+    const drag = pipDragRef.current;
+    const el = pipContainerRef.current;
+    if (!drag || !el || drag.pointerId !== e.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+      drag.moved = true;
+    }
+    const rect = el.getBoundingClientRect();
+    const maxX = Math.max(8, window.innerWidth - rect.width - 8);
+    const maxY = Math.max(8, window.innerHeight - rect.height - 8);
+    const nextX = Math.min(maxX, Math.max(8, drag.originX + dx));
+    const nextY = Math.min(maxY, Math.max(8, drag.originY + dy));
+    setPipPos({ x: nextX, y: nextY });
+  };
+
+  const handlePipPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!videoMinimized) return;
+    const drag = pipDragRef.current;
+    const el = pipContainerRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (el) {
+      try {
+        el.releasePointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
+    }
+    pipDragRef.current = null;
+    if (!drag.moved) {
+      setTimeout(() => setVideoMinimized(false), 0);
+    }
+  };
 
   const inVideoCallRef = useRef(false);
   useEffect(() => {
@@ -138,12 +346,18 @@ export default function AtelierCallChatPage() {
 
   useEffect(() => {
     if (inVideoCall && localVideoRef.current && localStreamRef.current) {
-      localVideoRef.current.srcObject = localStreamRef.current;
+      if (localVideoRef.current.srcObject !== localStreamRef.current) {
+        localVideoRef.current.srcObject = localStreamRef.current;
+      }
+      localVideoRef.current.play().catch(() => {});
     }
     if (inVideoCall && remoteVideoRef.current && remoteStreamRef.current) {
-      remoteVideoRef.current.srcObject = remoteStreamRef.current;
+      if (remoteVideoRef.current.srcObject !== remoteStreamRef.current) {
+        remoteVideoRef.current.srcObject = remoteStreamRef.current;
+      }
+      remoteVideoRef.current.play().catch(() => {});
     }
-  }, [inVideoCall, videoMinimized]);
+  }, [inVideoCall]);
 
   const sendSignal = useCallback(
     async (payload: Record<string, unknown>) => {
@@ -975,212 +1189,191 @@ export default function AtelierCallChatPage() {
           </div>
         </div>
       )}
-      {/* Video Call Popup Window (Screen-Fitting Full View or Minimized Floating PiP) */}
-      {inVideoCall && !videoMinimized && (
-        <div className="fixed inset-0 z-[80] bg-charcoal-ink/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-5">
-          <div className="relative w-full h-full max-w-6xl max-h-[92dvh] bg-black text-ivory-silk rounded-2xl border border-antique-gold/50 shadow-2xl overflow-hidden flex flex-col">
-            {/* Popup Top Bar */}
-            <div className="flex items-center justify-between px-4 py-2.5 bg-charcoal-ink/85 border-b border-antique-gold/30 shrink-0">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                <span className="font-serif text-sm sm:text-base font-semibold text-ivory-silk truncate">
-                  {detail ? `Atelier Live Video • ${detail.request_number}` : "Atelier Live Video"}
-                </span>
-                {incomingCallFrom && (
-                  <span className="hidden sm:inline-block text-xs text-ivory-silk/70 truncate">
-                    • {incomingCallFrom}
+      {/* Single Persistent Video Call Window (Hidden cleanly when OS PiP is active; switches to draggable floating preview when minimized) */}
+      {inVideoCall && (
+        <div
+          className={
+            isOsPip
+              ? "fixed bottom-4 right-4 z-[80] w-px h-px opacity-0 pointer-events-none overflow-hidden"
+              : videoMinimized
+                ? "fixed inset-0 pointer-events-none z-[80]"
+                : "fixed inset-0 z-[80] bg-charcoal-ink/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-5"
+          }
+        >
+          <div
+            ref={pipContainerRef}
+            onPointerDown={handlePipPointerDown}
+            onPointerMove={handlePipPointerMove}
+            onPointerUp={handlePipPointerUp}
+            onPointerCancel={handlePipPointerUp}
+            style={
+              videoMinimized && !isOsPip && pipPos
+                ? { left: `${pipPos.x}px`, top: `${pipPos.y}px` }
+                : undefined
+            }
+            title={videoMinimized ? "Drag to move • Click to expand video call" : undefined}
+            className={
+              videoMinimized
+                ? `fixed w-44 sm:w-56 aspect-video bg-black text-ivory-silk rounded-2xl border-2 border-antique-gold/70 shadow-2xl overflow-hidden cursor-grab active:cursor-grabbing select-none touch-none pointer-events-auto ${
+                    pipPos ? "" : "bottom-4 right-4"
+                  }`
+                : "relative w-full h-full max-w-6xl max-h-[92dvh] bg-black text-ivory-silk rounded-2xl border border-antique-gold/50 shadow-2xl overflow-hidden flex flex-col"
+            }
+          >
+            {/* Top Bar — Full Window Only */}
+            {!videoMinimized && (
+              <div className="flex items-center justify-between px-4 py-2.5 bg-charcoal-ink/85 border-b border-antique-gold/30 shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  <span className="font-serif text-sm sm:text-base font-semibold text-ivory-silk truncate">
+                    {detail ? `Atelier Live Video • ${detail.request_number}` : "Atelier Live Video"}
                   </span>
-                )}
+                  {incomingCallFrom && (
+                    <span className="hidden sm:inline-block text-xs text-ivory-silk/70 truncate">
+                      • {incomingCallFrom}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {pipSupported && (
+                    <button
+                      type="button"
+                      onClick={toggleOsPip}
+                      title={isOsPip ? "Return video to page" : "Open Picture-in-Picture"}
+                      aria-label={isOsPip ? "Return video to page" : "Open Picture-in-Picture"}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition ${
+                        isOsPip
+                          ? "border-antique-gold bg-antique-gold/25 text-gold-shimmer"
+                          : "border-ivory-silk/25 bg-ivory-silk/10 hover:bg-ivory-silk/20"
+                      }`}
+                    >
+                      <PictureInPicture2 className="w-4 h-4" />
+                      <span className="hidden sm:inline">{isOsPip ? "In PiP" : "PiP"}</span>
+                    </button>
+                  )}
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setVideoMinimized(true)}
-                title="Minimize video call"
-                aria-label="Minimize video call"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-ivory-silk/25 bg-ivory-silk/10 hover:bg-ivory-silk/20 text-xs font-medium transition"
-              >
-                <Minimize2 className="w-4 h-4" />
-                <span className="hidden sm:inline">Minimize</span>
-              </button>
-            </div>
+            )}
 
-            {/* Main Video Stage */}
-            <div className="relative flex-1 min-h-0 bg-black flex items-center justify-center overflow-hidden">
+            {/* Single Persistent Video Stage */}
+            <div
+              className={
+                videoMinimized
+                  ? "relative w-full h-full bg-black flex items-center justify-center overflow-hidden pointer-events-none"
+                  : "relative flex-1 min-h-0 bg-black flex items-center justify-center overflow-hidden"
+              }
+            >
               <video
                 ref={remoteVideoRef}
                 autoPlay
                 playsInline
-                className="w-full h-full object-contain sm:object-cover"
+                className={
+                  videoMinimized
+                    ? "w-full h-full object-cover pointer-events-none"
+                    : "w-full h-full object-contain sm:object-cover"
+                }
               />
               {!remoteVideoActive && (
-                <p className="absolute text-xs sm:text-sm text-ivory-silk/75 px-6 text-center max-w-md">
-                  {callStateText ||
-                    (incomingCallFrom
-                      ? `Connected with ${incomingCallFrom}...`
-                      : "Waiting for the other participant to join video...")}
-                </p>
+                <div
+                  className={
+                    videoMinimized
+                      ? "absolute inset-0 flex items-center justify-center bg-charcoal-ink/85 pointer-events-none"
+                      : "absolute px-6 text-center max-w-md pointer-events-none"
+                  }
+                >
+                  <p
+                    className={
+                      videoMinimized
+                        ? "text-[11px] text-ivory-silk/80 px-3 text-center line-clamp-2"
+                        : "text-xs sm:text-sm text-ivory-silk/75"
+                    }
+                  >
+                    {callStateText ||
+                      (incomingCallFrom
+                        ? `Connected with ${incomingCallFrom}...`
+                        : "Waiting for the other participant to join video...")}
+                  </p>
+                </div>
               )}
-              {remoteVideoActive && callStateText && (
+              {!videoMinimized && remoteVideoActive && callStateText && (
                 <span className="absolute top-3 left-3 text-xs bg-black/75 text-ivory-silk px-2.5 py-1 rounded-md border border-ivory-silk/15">
                   {callStateText}
                 </span>
               )}
+              {videoMinimized && (
+                <span className="absolute top-2 left-2 w-2 h-2 rounded-full bg-emerald-500 animate-pulse pointer-events-none" />
+              )}
 
-              {/* Floating Self-View PiP */}
-              <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 w-28 sm:w-44 aspect-video rounded-xl overflow-hidden bg-charcoal-ink border-2 border-antique-gold/70 shadow-xl">
+              {/* Single Persistent Self-View PiP (Adapts to Portrait or Landscape Camera Input) */}
+              <div
+                style={{ aspectRatio: localAspect }}
+                className={
+                  videoMinimized
+                    ? `absolute bottom-1.5 right-1.5 ${
+                        localIsPortrait ? "w-10 sm:w-12" : "w-14 sm:w-16"
+                      } rounded-lg overflow-hidden border border-antique-gold/70 bg-charcoal-ink shadow pointer-events-none`
+                    : `absolute bottom-3 right-3 sm:bottom-4 sm:right-4 ${
+                        localIsPortrait ? "w-20 sm:w-28" : "w-28 sm:w-44"
+                      } max-h-[38%] rounded-xl overflow-hidden bg-charcoal-ink border-2 border-antique-gold/70 shadow-xl`
+                }
+              >
                 <video
                   ref={localVideoRef}
                   autoPlay
                   muted
                   playsInline
+                  onLoadedMetadata={updateLocalVideoAspect}
                   className="w-full h-full object-cover"
                 />
-                <span className="absolute bottom-1 left-1.5 text-[10px] bg-black/65 px-1.5 py-0.5 rounded">
-                  You
-                </span>
+                {!videoMinimized && (
+                  <span className="absolute bottom-1 left-1.5 text-[10px] bg-black/65 px-1.5 py-0.5 rounded">
+                    You
+                  </span>
+                )}
               </div>
             </div>
 
-            {/* Bottom Floating Control Dock */}
-            <div className="px-4 py-3.5 bg-charcoal-ink/90 border-t border-antique-gold/25 flex items-center justify-center gap-3 sm:gap-4 shrink-0">
-              <button
-                type="button"
-                onClick={toggleMic}
-                className={`p-3 rounded-full border transition ${
-                  micMuted
-                    ? "bg-red-700 border-red-600 text-white"
-                    : "bg-ivory-silk/10 border-ivory-silk/30 text-ivory-silk hover:bg-ivory-silk/20"
-                }`}
-                title={micMuted ? "Unmute Mic" : "Mute Mic"}
-                aria-label={micMuted ? "Unmute Mic" : "Mute Mic"}
-              >
-                {micMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
-              </button>
-              <button
-                type="button"
-                onClick={toggleCam}
-                className={`p-3 rounded-full border transition ${
-                  camOff
-                    ? "bg-red-700 border-red-600 text-white"
-                    : "bg-ivory-silk/10 border-ivory-silk/30 text-ivory-silk hover:bg-ivory-silk/20"
-                }`}
-                title={camOff ? "Turn Camera On" : "Turn Camera Off"}
-                aria-label={camOff ? "Turn Camera On" : "Turn Camera Off"}
-              >
-                {camOff ? <VideoOff className="w-5 h-5" /> : <Video className="w-5 h-5" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => setVideoMinimized(true)}
-                className="p-3 rounded-full border bg-ivory-silk/10 border-ivory-silk/30 text-ivory-silk hover:bg-ivory-silk/20 transition"
-                title="Minimize to corner"
-                aria-label="Minimize to corner"
-              >
-                <Minimize2 className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={endVideoCall}
-                className="px-5 py-3 rounded-full bg-red-700 text-white hover:bg-red-800 inline-flex items-center gap-2 text-xs font-semibold transition"
-                title="End Video Call"
-                aria-label="End Video Call"
-              >
-                <PhoneOff className="w-5 h-5" />
-                <span className="hidden sm:inline">End Call</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {inVideoCall && videoMinimized && (
-        <div className="fixed bottom-4 right-4 z-[80] w-64 sm:w-72 bg-charcoal-ink text-ivory-silk rounded-xl border border-antique-gold/60 shadow-2xl overflow-hidden">
-          <div className="flex items-center justify-between px-2.5 py-1.5 bg-black/60 border-b border-antique-gold/25">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium truncate">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-              <span className="truncate">
-                {incomingCallFrom || detail?.request_number || "Video Call"}
-              </span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setVideoMinimized(false)}
-              title="Expand video call"
-              aria-label="Expand video call"
-              className="p-1 rounded hover:bg-ivory-silk/15 text-ivory-silk transition"
-            >
-              <Maximize2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <div
-            onClick={() => setVideoMinimized(false)}
-            className="relative aspect-video bg-black cursor-pointer flex items-center justify-center"
-            title="Click to expand video call"
-          >
-            <video
-              ref={remoteVideoRef}
-              autoPlay
-              playsInline
-              className="w-full h-full object-cover"
-            />
-            {!remoteVideoActive && (
-              <p className="absolute text-[11px] text-ivory-silk/75 px-3 text-center">
-                {callStateText || "Waiting for participant..."}
-              </p>
+            {/* Bottom Control Dock — Full Window Only (Mute, Camera, End Call) */}
+            {!videoMinimized && (
+              <div className="px-4 py-3.5 bg-charcoal-ink/90 border-t border-antique-gold/25 flex items-center justify-center gap-3 sm:gap-4 shrink-0">
+                <button
+                  type="button"
+                  onClick={toggleMic}
+                  className={`p-3 rounded-full border transition ${
+                    micMuted
+                      ? "bg-red-700 border-red-600 text-white"
+                      : "bg-ivory-silk/10 border-ivory-silk/30 text-ivory-silk hover:bg-ivory-silk/20"
+                  }`}
+                  title={micMuted ? "Unmute Mic" : "Mute Mic"}
+                  aria-label={micMuted ? "Unmute Mic" : "Mute Mic"}
+                >
+                  {micMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleCam}
+                  className={`p-3 rounded-full border transition ${
+                    camOff
+                      ? "bg-red-700 border-red-600 text-white"
+                      : "bg-ivory-silk/10 border-ivory-silk/30 text-ivory-silk hover:bg-ivory-silk/20"
+                  }`}
+                  title={camOff ? "Turn Camera On" : "Turn Camera Off"}
+                  aria-label={camOff ? "Turn Camera On" : "Turn Camera Off"}
+                >
+                  {camOff ? <VideoOff className="w-5 h-5" /> : <Video className="w-5 h-5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={endVideoCall}
+                  className="px-5 py-3 rounded-full bg-red-700 text-white hover:bg-red-800 inline-flex items-center gap-2 text-xs font-semibold transition"
+                  title="End Video Call"
+                  aria-label="End Video Call"
+                >
+                  <PhoneOff className="w-5 h-5" />
+                  <span className="hidden sm:inline">End Call</span>
+                </button>
+              </div>
             )}
-            <div className="absolute bottom-1.5 right-1.5 w-16 aspect-video rounded overflow-hidden border border-antique-gold/60 bg-charcoal-ink shadow">
-              <video
-                ref={localVideoRef}
-                autoPlay
-                muted
-                playsInline
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center justify-center gap-2 px-2.5 py-2 bg-charcoal-ink">
-            <button
-              type="button"
-              onClick={toggleMic}
-              className={`p-1.5 rounded-full border ${
-                micMuted
-                  ? "bg-red-700 border-red-600 text-white"
-                  : "bg-ivory-silk/10 border-ivory-silk/30 text-ivory-silk"
-              }`}
-              title={micMuted ? "Unmute Mic" : "Mute Mic"}
-            >
-              {micMuted ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-            </button>
-            <button
-              type="button"
-              onClick={toggleCam}
-              className={`p-1.5 rounded-full border ${
-                camOff
-                  ? "bg-red-700 border-red-600 text-white"
-                  : "bg-ivory-silk/10 border-ivory-silk/30 text-ivory-silk"
-              }`}
-              title={camOff ? "Turn Camera On" : "Turn Camera Off"}
-            >
-              {camOff ? <VideoOff className="w-3.5 h-3.5" /> : <Video className="w-3.5 h-3.5" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => setVideoMinimized(false)}
-              className="p-1.5 rounded-full border bg-ivory-silk/10 border-ivory-silk/30 text-ivory-silk hover:bg-ivory-silk/20"
-              title="Expand video call"
-            >
-              <Maximize2 className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={endVideoCall}
-              className="p-1.5 rounded-full bg-red-700 text-white hover:bg-red-800"
-              title="End Video Call"
-            >
-              <PhoneOff className="w-3.5 h-3.5" />
-            </button>
           </div>
         </div>
       )}

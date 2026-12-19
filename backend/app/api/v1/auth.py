@@ -1,8 +1,10 @@
 import hashlib
+import json
 import secrets
+from urllib.parse import quote
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,6 +20,8 @@ from app.schemas import (
     LoginRequest,
     OtpLoginRequest,
     RegisterRequest,
+    ReverseOtpInitRequest,
+    ReverseOtpLoginRequest,
     SendOtpRequest,
     TokenResponse,
     UserOut,
@@ -68,6 +72,165 @@ async def _verify_and_consume_otp(phone: str, purpose: str, otp: str) -> None:
         )
 
     await redis.delete(otp_key, attempts_key, f"otp:{purpose}:cooldown:{phone}")
+
+
+def _digits_only(phone: str) -> str:
+    return "".join(ch for ch in phone if ch.isdigit())
+
+
+def _phones_match(a: str, b: str) -> bool:
+    da, db = _digits_only(a), _digits_only(b)
+    if not da or not db:
+        return False
+    if da == db:
+        return True
+    if len(da) >= 10 and len(db) >= 10:
+        return da[-10:] == db[-10:]
+    return False
+
+
+async def _verify_and_consume_reverse_otp(phone: str, purpose: str, challenge_id: str) -> None:
+    redis = await get_redis()
+    key = f"reverse_otp:challenge:{challenge_id}"
+    raw = await redis.get(key)
+    if not raw:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="WhatsApp verification expired or not found. Please try again.",
+        )
+    data = json.loads(raw)
+    if data.get("purpose") != purpose or not _phones_match(phone, data.get("phone", "")):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="WhatsApp verification does not match this phone number.",
+        )
+    if not data.get("verified"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="WhatsApp message not received yet. Please send the verification message on WhatsApp.",
+        )
+    code = data.get("code")
+    await redis.delete(key)
+    if code:
+        await redis.delete(f"reverse_otp:code:{code}")
+
+
+@router.post("/auth/reverse-otp/init")
+async def init_reverse_otp(
+    payload: ReverseOtpInitRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    phone = payload.phone.strip()
+    if payload.purpose == "login":
+        user = (
+            await db.execute(select(User).where(User.phone == phone))
+        ).scalar_one_or_none()
+        if not user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No account found with this phone number",
+            )
+        if not user.is_active:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is disabled")
+    else:
+        existing = (
+            await db.execute(select(User).where(User.phone == phone))
+        ).scalar_one_or_none()
+        if existing:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="An account with this phone number already exists",
+            )
+
+    redis = await get_redis()
+    challenge_id = secrets.token_urlsafe(16)
+    verify_code = f"KLY-{secrets.token_hex(3).upper()}"
+    ttl = 300
+
+    record = {
+        "phone": phone,
+        "phone_digits": _digits_only(phone),
+        "purpose": payload.purpose,
+        "code": verify_code,
+        "verified": False,
+    }
+    await redis.set(f"reverse_otp:challenge:{challenge_id}", json.dumps(record), ex=ttl)
+    await redis.set(f"reverse_otp:code:{verify_code}", challenge_id, ex=ttl)
+
+    wa_number = _digits_only(settings.WHATSAPP_BUSINESS_NUMBER)
+    prefill = f"Verify Kalyani Heritage {payload.purpose}: {verify_code}"
+    whatsapp_url = f"https://wa.me/{wa_number}?text={quote(prefill)}"
+
+    return {
+        "challenge_id": challenge_id,
+        "verify_code": verify_code,
+        "whatsapp_url": whatsapp_url,
+        "business_number": wa_number,
+        "expires_in_seconds": ttl,
+    }
+
+
+@router.get("/auth/reverse-otp/status")
+async def get_reverse_otp_status(challenge_id: str = Query(min_length=8, max_length=64)):
+    redis = await get_redis()
+    key = f"reverse_otp:challenge:{challenge_id}"
+    raw = await redis.get(key)
+    if not raw:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Verification session expired")
+    data = json.loads(raw)
+    ttl = await redis.ttl(key)
+    return {
+        "verified": bool(data.get("verified")),
+        "expires_in_seconds": max(0, ttl if ttl is not None else 0),
+    }
+
+
+@router.post("/auth/reverse-otp/dev-verify")
+async def dev_verify_reverse_otp(challenge_id: str = Query(min_length=8, max_length=64)):
+    if settings.ENVIRONMENT != "development":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+    redis = await get_redis()
+    key = f"reverse_otp:challenge:{challenge_id}"
+    raw = await redis.get(key)
+    if not raw:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Verification session expired")
+    data = json.loads(raw)
+    data["verified"] = True
+    ttl = await redis.ttl(key)
+    await redis.set(key, json.dumps(data), ex=max(30, ttl if ttl and ttl > 0 else 300))
+    return {"verified": True}
+
+
+@router.post("/auth/login-reverse-otp", response_model=TokenResponse)
+async def login_with_reverse_otp(
+    payload: ReverseOtpLoginRequest,
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+):
+    phone = payload.phone.strip()
+    user = (
+        await db.execute(select(User).where(User.phone == phone))
+    ).scalar_one_or_none()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No account found with this phone number",
+        )
+    if not user.is_active:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is disabled")
+
+    await _verify_and_consume_reverse_otp(phone, "login", payload.challenge_id)
+
+    token = create_access_token(str(user.id), user.role.value)
+    response.set_cookie(
+        key=settings.COOKIE_NAME,
+        value=token,
+        httponly=True,
+        samesite="lax",
+        secure=settings.COOKIE_SECURE,
+        max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+    )
+    return TokenResponse(access_token=token, user=UserOut.model_validate(user))
 
 
 @router.post("/auth/send-otp")
@@ -141,7 +304,15 @@ async def register(
             detail="An account with this email or phone already exists",
         )
 
-    await _verify_and_consume_otp(phone, "signup", payload.otp)
+    if payload.challenge_id:
+        await _verify_and_consume_reverse_otp(phone, "signup", payload.challenge_id)
+    elif payload.otp:
+        await _verify_and_consume_otp(phone, "signup", payload.otp)
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please complete WhatsApp verification or enter OTP.",
+        )
 
     user = User(
         full_name=payload.full_name,

@@ -61,8 +61,8 @@ const FALLBACK_BANNER: HeroBanner = {
   media_url:
     "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=80",
   media_type: "IMAGE",
-  callout_title: "Exclusive 5-Minute Bag Hold",
-  callout_subtitle: "Each single-loom saree is held exclusively for you the moment you reserve it.",
+  callout_title: "Limited Loom Editions",
+  callout_subtitle: "Each single-loom saree is woven in small numbers — claim yours before it sells out.",
   bg_variant: "MAROON",
 };
 
@@ -413,9 +413,11 @@ export default function HomePage() {
                         />
                       </div>
                     )}
-                    <span className="absolute top-2 left-2 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-semibold uppercase rounded border bg-ivory-silk/95 text-kanjeevaram-maroon border-antique-gold">
-                      ONLY {item.stock_qty} PIECE
-                    </span>
+                    {item.stock_qty < 10 && (
+                      <span className="absolute top-2 left-2 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-semibold uppercase rounded border bg-ivory-silk/95 text-kanjeevaram-maroon border-antique-gold">
+                        {item.stock_qty} left
+                      </span>
+                    )}
                     {item.loom_hours && (
                       <span className="hidden sm:inline-flex items-center gap-1 absolute bottom-2 left-2 px-2 py-0.5 text-[10px] font-medium rounded-full bg-charcoal-ink/75 text-ivory-silk backdrop-blur-sm">
                         <Clock className="w-3 h-3 text-gold-shimmer" />
@@ -474,8 +476,8 @@ export default function HomePage() {
             },
             {
               icon: ShieldCheck,
-              title: "5-Minute Exclusive Hold",
-              desc: "1-of-1 editions lock exclusively for you in your bag.",
+              title: "Silk Mark Certified",
+              desc: "Authentic handwoven pure silk with insured pan-India delivery.",
             },
           ].map((pillar) => {
             const Icon = pillar.icon;

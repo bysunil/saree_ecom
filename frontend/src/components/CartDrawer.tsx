@@ -3,20 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { X, Clock, Trash2, ArrowRight } from "lucide-react";
+import { X, ShoppingBag, Trash2, ArrowRight } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { formatINR } from "@/lib/api";
 
-function formatTimer(secondsLeft: number): string {
-  const clamped = Math.max(0, secondsLeft);
-  const mins = Math.floor(clamped / 60);
-  const secs = clamped % 60;
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-}
-
 export function CartDrawer() {
   const pathname = usePathname();
-  const { cart, drawerOpen, setDrawerOpen, removeFromCart, nowEpoch } = useStore();
+  const { cart, drawerOpen, setDrawerOpen, removeFromCart } = useStore();
   const [topOffset, setTopOffset] = useState(64);
 
   useEffect(() => {
@@ -52,7 +45,7 @@ export function CartDrawer() {
               Your Heritage Bag
             </h2>
             <p className="text-xs text-charcoal-ink/70">
-              Each single-loom weave is held exclusively for you for 5 minutes
+              Limited-loom weaves — complete checkout before stock runs out
             </p>
           </div>
           <button
@@ -81,9 +74,7 @@ export function CartDrawer() {
               </Link>
             </div>
           ) : (
-            cart.map((item) => {
-              const remaining = item.expiresAt - nowEpoch;
-              return (
+            cart.map((item) => (
                 <div
                   key={item.productId}
                   className="p-3 bg-sandstone-card border border-antique-gold/40 rounded-sm flex gap-3"
@@ -106,10 +97,18 @@ export function CartDrawer() {
                       {formatINR(item.price)}
                     </p>
                     <div className="mt-2 flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-kanjeevaram-maroon bg-kanjeevaram-maroon/10 px-2 py-0.5 rounded tabular-nums">
-                        <Clock className="w-3 h-3" />
-                        Held {formatTimer(remaining)}
-                      </span>
+                      {item.available === false ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-error bg-error/10 px-2 py-0.5 rounded">
+                          Sold Out
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-kanjeevaram-maroon bg-kanjeevaram-maroon/10 px-2 py-0.5 rounded">
+                          <ShoppingBag className="w-3 h-3" />
+                          {item.stockQty !== undefined && item.stockQty < 10
+                            ? `${item.stockQty} left`
+                            : "In your bag"}
+                        </span>
+                      )}
                       <button
                         onClick={() => removeFromCart(item.productId)}
                         className="text-xs text-muted-bronze hover:text-error flex items-center gap-1 transition"
@@ -120,8 +119,7 @@ export function CartDrawer() {
                     </div>
                   </div>
                 </div>
-              );
-            })
+              ))
           )}
         </div>
 

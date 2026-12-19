@@ -6,20 +6,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { ShoppingBag, Sparkles, User as UserIcon, ShieldCheck, Search } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 
-function formatTimer(secondsLeft: number): string {
-  const clamped = Math.max(0, secondsLeft);
-  const mins = Math.floor(clamped / 60);
-  const secs = clamped % 60;
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-}
-
 export function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, cart, drawerOpen, setDrawerOpen, nowEpoch } = useStore();
+  const { user, cart, drawerOpen, setDrawerOpen } = useStore();
   const [searchText, setSearchText] = useState("");
-  const earliestExpiry =
-    cart.length > 0 ? Math.min(...cart.map((c) => c.expiresAt)) : null;
   const isAdmin =
     user && ["DESIGNER", "OPS_ADMIN", "SUPER_ADMIN"].includes(user.role);
 
@@ -31,24 +22,6 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-antique-gold/40 bg-ivory-silk/95 backdrop-blur">
-      {/* Live 5-Min Reservation Sticky Banner */}
-      {earliestExpiry !== null && (
-        <div className="bg-antique-gold text-charcoal-ink text-xs py-1.5 px-4 flex items-center justify-center gap-3">
-          <span>
-            Heirloom piece reserved exclusively in your bag for{" "}
-            <strong className="tabular-nums font-semibold">
-              {formatTimer(earliestExpiry - nowEpoch)}
-            </strong>
-          </span>
-          <button
-            onClick={() => setDrawerOpen(true)}
-            className="underline font-medium hover:text-antique-gold"
-          >
-            View Bag
-          </button>
-        </div>
-      )}
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <Link href="/" onClick={() => setDrawerOpen(false)} className="flex items-center gap-2">
           <span className="font-serif text-2xl font-bold tracking-tight text-kanjeevaram-maroon">

@@ -33,7 +33,7 @@ from app.schemas import (
     CheckoutPreviewRequest,
 )
 from app.services.delhivery_client import DelhiveryService
-from app.services.inventory_lock import publish_inventory_event
+from app.services.inventory_lock import clear_user_cart_items, publish_inventory_event
 from app.services.invoice_service import generate_gst_invoice_pdf
 from app.services.order_engine import (
     CheckoutLineInput,
@@ -54,7 +54,7 @@ settings = get_settings()
 
 
 async def _load_checkout_lines(
-    db: AsyncSession, items: list
+    db: AsyncSession, items: list, for_update: bool = False
 ) -> list[CheckoutLineInput]:
     if not items:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cart is empty")
@@ -65,20 +65,23 @@ async def _load_checkout_lines(
         .options(selectinload(Product.weaver), selectinload(Product.category))
         .where(Product.id.in_(product_ids))
     )
+    if for_update:
+        stmt = stmt.with_for_update()
     products = {p.id: p for p in (await db.execute(stmt)).scalars().all()}
 
     lines: list[CheckoutLineInput] = []
     for item in items:
         product = products.get(item.product_id)
-        if not product or product.status != ProductStatus.ACTIVE:
+        if not product or product.status != ProductStatus.ACTIVE or product.stock_qty <= 0:
+            name = product.title if product else "Selected saree"
             raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Product {item.product_id} is unavailable",
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Product not available: '{name}' is sold out or archived.",
             )
         if product.stock_qty < item.quantity:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail=f"Insufficient stock for {product.title}",
+                detail=f"Product not available: only {product.stock_qty} left for '{product.title}'.",
             )
         policy = await resolve_effective_policy(
             db, product.id, product.category_id, product.weaver_id
@@ -200,7 +203,7 @@ async def checkout_preview(
         if not coupon:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invalid coupon code")
 
-    lines = await _load_checkout_lines(db, payload.items)
+    lines = await _load_checkout_lines(db, payload.items, for_update=True)
     try:
         preview = build_checkout_preview(lines=lines, shipping_state_code=state_code, coupon=coupon)
     except ValueError as exc:
@@ -267,7 +270,7 @@ async def create_order(
         if not coupon:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invalid coupon code")
 
-    lines = await _load_checkout_lines(db, payload.items)
+    lines = await _load_checkout_lines(db, payload.items, for_update=True)
     try:
         preview = build_checkout_preview(
             lines=lines, shipping_state_code=addr.state_code, coupon=coupon
@@ -361,6 +364,14 @@ async def create_order(
         coupon.used_count += 1
 
     await db.commit()
+
+    try:
+        redis = await get_redis()
+        await clear_user_cart_items(
+            redis, str(user.id), [str(line.product.id) for line in lines]
+        )
+    except Exception:
+        pass
 
     # For zero-advance COD orders, no Razorpay capture webhook will fire; map Delhivery immediately.
     if charge_amount == Decimal("0.00"):

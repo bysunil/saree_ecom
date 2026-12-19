@@ -14,6 +14,12 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
   const isCallsList = pathname === "/account/calls";
   const isActiveChatRoom = pathname.startsWith("/calls/");
   const isProductPage = pathname.startsWith("/products/");
+  const isCollectionsPage = pathname === "/collections" || pathname.startsWith("/collections/");
+  const chatBottomClass = isProductPage
+    ? "bottom-20 sm:bottom-5"
+    : isCollectionsPage
+      ? "bottom-16 lg:bottom-5"
+      : "bottom-5";
 
   if (isAdminRoute) {
     return <div className="min-h-screen bg-ivory-silk text-charcoal-ink">{children}</div>;
@@ -61,9 +67,7 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
           href={isCallsList ? "/bespoke" : "/account/calls"}
           title={isCallsList ? "New Atelier Live Chat" : "Atelier Live Chat & Logs"}
           aria-label={isCallsList ? "New Atelier Live Chat" : "Atelier Live Chat & Logs"}
-          className={`fixed right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-kanjeevaram-maroon text-ivory-silk shadow-lg border border-antique-gold/60 hover:bg-deep-maroon transition ${
-            isProductPage ? "bottom-20 sm:bottom-5" : "bottom-5"
-          }`}
+          className={`fixed right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-kanjeevaram-maroon text-ivory-silk shadow-lg border border-antique-gold/60 hover:bg-deep-maroon transition ${chatBottomClass}`}
         >
           {isCallsList ? (
             <>

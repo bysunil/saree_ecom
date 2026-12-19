@@ -15,10 +15,12 @@ from app.models import Product, ProductStatus, User
 from app.schemas import CartExtendRequest, CartReserveRequest
 from app.services.inventory_lock import (
     INVENTORY_EVENTS_CHANNEL,
+    add_to_user_cart,
     extend_user_product_locks,
-    get_user_active_locks,
+    get_in_cart_counts,
+    get_user_cart_product_ids,
     release_product_lock,
-    reserve_product_unit,
+    remove_from_user_cart,
 )
 
 router = APIRouter(tags=["cart"])
@@ -31,12 +33,12 @@ async def get_reserved_cart(
     db: AsyncSession = Depends(get_db),
 ):
     redis = await get_redis()
-    locks = await get_user_active_locks(redis, str(user.id))
-    if not locks:
+    product_ids = await get_user_cart_product_ids(redis, str(user.id))
+    if not product_ids:
         return []
 
     product_uuids: list[UUID] = []
-    for pid in locks:
+    for pid in product_ids:
         try:
             product_uuids.append(UUID(pid))
         except ValueError:
@@ -47,18 +49,16 @@ async def get_reserved_cart(
     products = (
         await db.execute(
             select(Product)
-            .where(
-                Product.id.in_(product_uuids),
-                Product.status == ProductStatus.ACTIVE,
-                Product.stock_qty > 0,
-            )
+            .where(Product.id.in_(product_uuids))
             .options(selectinload(Product.weaver), selectinload(Product.media))
         )
     ).scalars().all()
 
+    counts = await get_in_cart_counts(redis, [str(p.id) for p in products])
     items = []
     for p in products:
         pid_str = str(p.id)
+        available = p.status == ProductStatus.ACTIVE and p.stock_qty > 0
         items.append(
             {
                 "productId": pid_str,
@@ -68,7 +68,10 @@ async def get_reserved_cart(
                 "weaverName": p.weaver.name if p.weaver else "",
                 "price": float(p.base_price),
                 "imageUrl": p.media[0].url if p.media else "",
-                "expiresAt": locks[pid_str],
+                "stockQty": p.stock_qty,
+                "available": available,
+                "inCartCount": counts.get(pid_str, 0),
+                "expiresAt": None,
             }
         )
     return items
@@ -90,20 +93,11 @@ async def reserve_cart_item(
         )
 
     redis = await get_redis()
-    reservation = await reserve_product_unit(
+    return await add_to_user_cart(
         redis=redis,
         product_id=str(product.id),
         user_id=str(user.id),
-        stock_qty=product.stock_qty,
-        ttl_seconds=settings.CART_LOCK_TTL_SECONDS,
     )
-    if reservation is None:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Currently reserved by another customer. Please check back in a few minutes.",
-        )
-
-    return reservation
 
 
 @router.post("/cart/extend-lock")
@@ -142,13 +136,14 @@ async def release_cart_item(
     stock_qty = product.stock_qty if product else 1
 
     redis = await get_redis()
+    await remove_from_user_cart(redis=redis, product_id=product_id, user_id=str(user.id))
     released = await release_product_lock(
         redis=redis,
         product_id=product_id,
         user_id=str(user.id),
         stock_qty=max(stock_qty, 1),
     )
-    return {"released": released}
+    return {"released": max(released, 1)}
 
 
 @router.get("/events/inventory-stream")

@@ -773,15 +773,17 @@ function CollectionsInner() {
                             isArchived ? "opacity-80 grayscale-[20%]" : ""
                           }`}
                         />
-                        <span
-                          className={`absolute top-2 left-2 sm:top-3 sm:left-3 px-1.5 sm:px-2.5 py-0.5 sm:py-1 text-[9px] sm:text-[11px] font-semibold tracking-wider uppercase rounded border ${
-                            isArchived
-                              ? "bg-charcoal-ink/90 text-antique-gold border-antique-gold"
-                              : "bg-ivory-silk/95 text-kanjeevaram-maroon border-antique-gold"
-                          }`}
-                        >
-                          {isArchived ? "ARCHIVED" : `ONLY ${p.stock_qty} PIECE`}
-                        </span>
+                        {(isArchived || p.stock_qty < 10) && (
+                          <span
+                            className={`absolute top-2 left-2 sm:top-3 sm:left-3 px-1.5 sm:px-2.5 py-0.5 sm:py-1 text-[9px] sm:text-[11px] font-semibold tracking-wider uppercase rounded border ${
+                              isArchived
+                                ? "bg-charcoal-ink/90 text-antique-gold border-antique-gold"
+                                : "bg-ivory-silk/95 text-kanjeevaram-maroon border-antique-gold"
+                            }`}
+                          >
+                            {isArchived ? "ARCHIVED" : `${p.stock_qty} left`}
+                          </span>
+                        )}
                         <button
                           type="button"
                           aria-label={wishlistIds.includes(p.id) ? "Remove from wishlist" : "Add to wishlist"}

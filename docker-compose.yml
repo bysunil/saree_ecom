@@ -53,7 +53,10 @@ services:
       - generated_invoices:/app/generated_invoices
 
   worker:
-    image: saree_ecom-backend:latest
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: saree_ecom-worker:latest
     container_name: saree_worker
     command: celery -A app.workers.celery_app worker --loglevel=info
     env_file:

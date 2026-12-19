@@ -149,12 +149,6 @@ export default function CheckoutPage() {
     setPlacing(true);
     setError(null);
     try {
-      // Extend Redis lock by +180s for Razorpay processing
-      await apiFetch("/cart/extend-lock", {
-        method: "POST",
-        body: JSON.stringify({ product_ids: cart.map((c) => c.productId) }),
-      });
-
       const created = await apiFetch<{
         order_number: string;
         amount_due_now: number;

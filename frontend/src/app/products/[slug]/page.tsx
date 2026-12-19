@@ -50,6 +50,7 @@ interface ProductDetail {
   weaver_story?: string;
   base_price: number;
   stock_qty: number;
+  in_cart_count?: number;
   status: "ACTIVE" | "SOLD_ARCHIVE" | "DRAFT";
   weaver: { name: string; cluster_region: string };
   category: { name: string; hsn_code: string; gst_rate: number };
@@ -92,6 +93,7 @@ export default function ProductDetailPage() {
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [reserving, setReserving] = useState(false);
+  const [inCartCount, setInCartCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [liveStatus, setLiveStatus] = useState<string | null>(null);
   const [selectedMediaIdx, setSelectedMediaIdx] = useState(0);
@@ -158,7 +160,11 @@ export default function ProductDetailPage() {
       try {
         const data = JSON.parse((ev as MessageEvent).data);
         if (data.product_id === product.id) {
-          setLiveStatus(data.event);
+          if (data.event === "CART_DEMAND" && typeof data.in_cart_count === "number") {
+            setInCartCount(data.in_cart_count);
+          } else {
+            setLiveStatus(data.event);
+          }
         }
       } catch {
         // ignore
@@ -234,11 +240,7 @@ export default function ProductDetailPage() {
 
   const isArchived = product.status === "SOLD_ARCHIVE" || product.stock_qty === 0 || liveStatus === "SOLD";
   const isInCart = cart.some((item) => item.productId === product.id);
-  const isReservedByOther =
-    !isArchived &&
-    !isInCart &&
-    ((product.lock_status.is_reserved && !product.lock_status.reserved_by_current_user) ||
-      (liveStatus === "RESERVED" && !product.lock_status.reserved_by_current_user));
+  const displayInCartCount = inCartCount > 0 ? inCartCount : product.in_cart_count || 0;
 
   const mediaList =
     product.media && product.media.length > 0
@@ -524,6 +526,23 @@ export default function ProductDetailPage() {
               (+ {product.category.gst_rate}% Handloom GST, HSN {product.category.hsn_code})
             </span>
           </p>
+
+          {!isArchived && (product.stock_qty < 10 || displayInCartCount > 0) && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+              {product.stock_qty < 10 && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-kanjeevaram-maroon/10 border border-kanjeevaram-maroon/30 text-kanjeevaram-maroon font-semibold">
+                  {product.stock_qty === 1
+                    ? "Only 1 piece • 1 left"
+                    : `${product.stock_qty} left`}
+                </span>
+              )}
+              {displayInCartCount > 0 && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 font-medium">
+                  In {displayInCartCount} {displayInCartCount === 1 ? "member's" : "members'"} cart — hurry before it sells out
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         {error && (
@@ -565,21 +584,13 @@ export default function ProductDetailPage() {
                 <ShoppingBag className="w-4 h-4" />
                 Go to Cart
               </button>
-            ) : isReservedByOther ? (
-              <button
-                disabled
-                className="py-3.5 px-4 bg-charcoal-ink/70 text-ivory-silk rounded font-semibold text-sm flex items-center justify-center gap-2 cursor-not-allowed"
-              >
-                <Clock className="w-4 h-4 text-antique-gold" />
-                Reserved
-              </button>
             ) : (
               <button
                 onClick={handleReserve}
                 disabled={reserving}
                 className="py-3.5 px-4 bg-kanjeevaram-maroon text-ivory-silk rounded font-semibold text-sm flex items-center justify-center gap-2 hover:bg-kanjeevaram-maroon/90 transition disabled:opacity-60"
               >
-                <Clock className="w-4 h-4 text-antique-gold" />
+                <ShoppingBag className="w-4 h-4 text-antique-gold" />
                 {reserving ? "Adding..." : "Add to Cart"}
               </button>
             )}
@@ -866,21 +877,13 @@ export default function ProductDetailPage() {
             <ShoppingBag className="w-4 h-4 shrink-0" />
             <span>Go to Cart</span>
           </button>
-        ) : isReservedByOther ? (
-          <button
-            disabled
-            className="flex-1 py-3 px-3 bg-charcoal-ink/70 text-ivory-silk rounded font-semibold text-xs flex items-center justify-center gap-1.5 cursor-not-allowed"
-          >
-            <Clock className="w-4 h-4 text-antique-gold shrink-0" />
-            <span>Reserved</span>
-          </button>
         ) : (
           <button
             onClick={handleReserve}
             disabled={reserving}
             className="flex-1 py-3 px-3 bg-kanjeevaram-maroon text-ivory-silk rounded font-semibold text-xs flex items-center justify-center gap-1.5 disabled:opacity-60"
           >
-            <Clock className="w-4 h-4 text-antique-gold shrink-0" />
+            <ShoppingBag className="w-4 h-4 text-antique-gold shrink-0" />
             <span>{reserving ? "Adding..." : "Add to Cart"}</span>
           </button>
         )}

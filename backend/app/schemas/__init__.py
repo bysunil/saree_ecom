@@ -29,12 +29,23 @@ class OtpLoginRequest(BaseModel):
     otp: str = Field(min_length=4, max_length=8)
 
 
+class ReverseOtpInitRequest(BaseModel):
+    phone: str = Field(min_length=8, max_length=15)
+    purpose: Literal["signup", "login"] = "signup"
+
+
+class ReverseOtpLoginRequest(BaseModel):
+    phone: str = Field(min_length=8, max_length=15)
+    challenge_id: str = Field(min_length=8, max_length=64)
+
+
 class RegisterRequest(BaseModel):
     full_name: str = Field(min_length=2, max_length=150)
     phone: str = Field(min_length=8, max_length=15)
     email: EmailStr
     password: str = Field(min_length=6)
-    otp: str = Field(min_length=4, max_length=8)
+    otp: Optional[str] = Field(default=None, min_length=4, max_length=8)
+    challenge_id: Optional[str] = Field(default=None, min_length=8, max_length=64)
     gstin: Optional[str] = None
 
 
@@ -123,6 +134,7 @@ class ProductCardOut(BaseModel):
     description: Optional[str] = None
     base_price: Decimal
     stock_qty: int
+    in_cart_count: int = 0
     status: ProductStatus
     weaver: WeaverSummaryOut
     category: CategoryOut

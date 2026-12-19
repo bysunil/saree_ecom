@@ -222,3 +222,91 @@ async def get_user_active_locks(
         if product_id not in active or expires_at > active[product_id]:
             active[product_id] = expires_at
     return active
+
+
+CART_TTL_SECONDS = 30 * 24 * 3600  # 30 days
+
+
+async def add_to_user_cart(
+    redis: aioredis.Redis,
+    product_id: str,
+    user_id: str,
+) -> dict[str, Any]:
+    """Add product to user's open cart & track how many members currently hold it in cart."""
+    user_key = f"cart:user:{user_id}"
+    holders_key = f"cart:holders:{product_id}"
+    now_ts = int(time.time())
+    pipe = redis.pipeline()
+    pipe.hset(user_key, product_id, str(now_ts))
+    pipe.expire(user_key, CART_TTL_SECONDS)
+    pipe.sadd(holders_key, user_id)
+    pipe.expire(holders_key, CART_TTL_SECONDS)
+    pipe.scard(holders_key)
+    results = await pipe.execute()
+    in_cart_count = int(results[-1] or 0)
+    await publish_inventory_event(
+        redis,
+        "CART_DEMAND",
+        product_id,
+        {"in_cart_count": in_cart_count},
+    )
+    return {
+        "product_id": product_id,
+        "in_cart_count": in_cart_count,
+        "expires_at": None,
+    }
+
+
+async def remove_from_user_cart(
+    redis: aioredis.Redis,
+    product_id: str,
+    user_id: str,
+) -> int:
+    user_key = f"cart:user:{user_id}"
+    holders_key = f"cart:holders:{product_id}"
+    pipe = redis.pipeline()
+    pipe.hdel(user_key, product_id)
+    pipe.srem(holders_key, user_id)
+    pipe.scard(holders_key)
+    results = await pipe.execute()
+    in_cart_count = int(results[-1] or 0)
+    await publish_inventory_event(
+        redis,
+        "CART_DEMAND",
+        product_id,
+        {"in_cart_count": in_cart_count},
+    )
+    return in_cart_count
+
+
+async def get_user_cart_product_ids(
+    redis: aioredis.Redis, user_id: str
+) -> list[str]:
+    user_key = f"cart:user:{user_id}"
+    raw = await redis.hkeys(user_key)
+    return list(raw or [])
+
+
+async def clear_user_cart_items(
+    redis: aioredis.Redis, user_id: str, product_ids: list[str]
+) -> None:
+    if not product_ids:
+        return
+    user_key = f"cart:user:{user_id}"
+    pipe = redis.pipeline()
+    pipe.hdel(user_key, *product_ids)
+    for pid in product_ids:
+        pipe.srem(f"cart:holders:{pid}", user_id)
+    await pipe.execute()
+
+
+async def get_in_cart_counts(
+    redis: aioredis.Redis, product_ids: list[str]
+) -> dict[str, int]:
+    if not product_ids:
+        return {}
+    pipe = redis.pipeline()
+    for pid in product_ids:
+        pipe.scard(f"cart:holders:{pid}")
+    counts = await pipe.execute()
+    return {pid: int(cnt or 0) for pid, cnt in zip(product_ids, counts)}

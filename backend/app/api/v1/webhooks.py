@@ -1,4 +1,5 @@
 import json
+import re
 import secrets
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
@@ -177,7 +178,43 @@ async def wacrm_inbound_webhook(
     payload = json.loads(raw_body.decode("utf-8"))
     deal_id = payload.get("deal_id")
     stage = payload.get("stage")
-    message_text = payload.get("message")
+    message_text = payload.get("message") or payload.get("text") or ""
+    sender_phone = str(payload.get("phone") or payload.get("from") or "").strip()
+
+    # Reverse OTP inbound WhatsApp verification: match KLY-XXXXXX code
+    if message_text:
+        code_match = re.search(r"\b(KLY-[A-F0-9]{6})\b", str(message_text).upper())
+        if code_match:
+            code = code_match.group(1)
+            redis = await get_redis()
+            challenge_id = await redis.get(f"reverse_otp:code:{code}")
+            if challenge_id:
+                ch_key = f"reverse_otp:challenge:{challenge_id}"
+                raw_ch = await redis.get(ch_key)
+                if raw_ch:
+                    ch_data = json.loads(raw_ch)
+                    expected_digits = ch_data.get("phone_digits", "")
+                    sender_digits = "".join(ch for ch in sender_phone if ch.isdigit())
+                    phone_ok = (
+                        not sender_digits
+                        or not expected_digits
+                        or sender_digits == expected_digits
+                        or (
+                            len(sender_digits) >= 10
+                            and len(expected_digits) >= 10
+                            and sender_digits[-10:] == expected_digits[-10:]
+                        )
+                    )
+                    if phone_ok:
+                        ch_data["verified"] = True
+                        ttl = await redis.ttl(ch_key)
+                        await redis.set(
+                            ch_key,
+                            json.dumps(ch_data),
+                            ex=max(30, ttl if ttl and ttl > 0 else 300),
+                        )
+                        await redis.delete(f"reverse_otp:code:{code}")
+                        return {"status": "reverse_otp_verified", "challenge_id": challenge_id}
 
     if deal_id:
         req = (

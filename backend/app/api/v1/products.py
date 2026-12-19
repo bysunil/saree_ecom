@@ -23,7 +23,7 @@ from app.models import (
     User,
 )
 from app.schemas import ProductCardOut, ProductDetailOut
-from app.services.inventory_lock import get_product_lock_status
+from app.services.inventory_lock import get_in_cart_counts
 from app.services.policy_resolver import resolve_effective_policy
 
 router = APIRouter(tags=["products"])
@@ -133,7 +133,18 @@ async def list_products(
 
     stmt = stmt.offset(offset).limit(limit)
     products = (await db.execute(stmt)).scalars().all()
-    return products
+    counts: dict[str, int] = {}
+    try:
+        redis = await get_redis()
+        counts = await get_in_cart_counts(redis, [str(p.id) for p in products])
+    except Exception:
+        counts = {}
+    result = []
+    for p in products:
+        card = ProductCardOut.model_validate(p)
+        card.in_cart_count = counts.get(str(p.id), 0)
+        result.append(card)
+    return result
 
 
 @router.get("/products/{slug}", response_model=ProductDetailOut)
@@ -162,25 +173,27 @@ async def get_product_detail(
         weaver_id=product.weaver_id,
     )
 
+    in_cart_count = 0
     try:
         redis = await get_redis()
-        lock_status = await get_product_lock_status(
-            redis=redis,
-            product_id=str(product.id),
-            stock_qty=product.stock_qty,
-            current_user_id=str(user.id) if user else None,
-        )
+        counts = await get_in_cart_counts(redis, [str(product.id)])
+        in_cart_count = counts.get(str(product.id), 0)
     except Exception:
-        lock_status = {
-            "is_reserved": False,
-            "reserved_by_current_user": False,
-            "available_units": product.stock_qty,
-            "expires_at": None,
-            "ttl_seconds": None,
-        }
+        in_cart_count = 0
+
+    lock_status = {
+        "is_reserved": False,
+        "reserved_by_current_user": False,
+        "available_units": product.stock_qty,
+        "expires_at": None,
+        "ttl_seconds": None,
+    }
+
+    card_data = ProductCardOut.model_validate(product).model_dump()
+    card_data["in_cart_count"] = in_cart_count
 
     return ProductDetailOut(
-        **ProductCardOut.model_validate(product).model_dump(),
+        **card_data,
         weaver_story=product.weaver_story,
         pallu_details=product.pallu_details,
         length_meters=product.length_meters,

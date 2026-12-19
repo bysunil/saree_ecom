@@ -463,6 +463,62 @@ async def admin_delete_coupon(
 
 
 # --- Orders Management ---
+def _serialize_admin_order(o: ParentOrder) -> dict:
+    return {
+        "id": str(o.id),
+        "order_number": o.order_number,
+        "billing_invoice_number": o.billing_invoice_number,
+        "customer_name": o.user.full_name if o.user else "",
+        "customer_email": o.user.email if o.user else "",
+        "customer_phone": o.user.phone if o.user else "",
+        "subtotal": float(o.subtotal),
+        "coupon_discount_amount": float(o.coupon_discount_amount),
+        "tax_total": float(o.tax_total),
+        "grand_total": float(o.grand_total),
+        "payment_mode": o.payment_mode,
+        "payment_status": o.payment_status.value,
+        "razorpay_order_id": o.razorpay_order_id,
+        "razorpay_payment_id": o.razorpay_payment_id,
+        "shipping_address": o.shipping_address_snapshot,
+        "created_at": o.created_at.isoformat(),
+        "sub_orders": [
+            {
+                "id": str(so.id),
+                "sub_order_number": so.sub_order_number,
+                "weaver_name": so.weaver.name if so.weaver else "",
+                "status": so.status.value,
+                "item_subtotal": float(so.item_subtotal),
+                "allocated_discount": float(so.allocated_discount),
+                "cgst": float(so.cgst),
+                "sgst": float(so.sgst),
+                "igst": float(so.igst),
+                "net_payable": float(so.net_payable),
+                "courier_name": so.courier_name,
+                "awb_tracking_number": so.awb_tracking_number,
+                "delhivery_pickup_id": so.delhivery_pickup_id,
+                "pickup_scheduled_at": so.pickup_scheduled_at.isoformat() if so.pickup_scheduled_at else None,
+                "tracking_details": so.tracking_details,
+                "cancellation_reason": so.cancellation_reason,
+                "cancelled_at": so.cancelled_at.isoformat() if so.cancelled_at else None,
+                "updated_at": so.updated_at.isoformat() if so.updated_at else None,
+                "items": [
+                    {
+                        "id": str(it.id),
+                        "product_title": it.product.title if it.product else "",
+                        "sku": it.product.sku if it.product else "",
+                        "weave_type": it.product.weave_type if it.product else "",
+                        "quantity": it.quantity,
+                        "unit_price": float(it.unit_price),
+                        "weaver_cost": float(it.weaver_cost_snapshot),
+                    }
+                    for it in so.items
+                ],
+            }
+            for so in o.sub_orders
+        ],
+    }
+
+
 @router.get("/admin/orders")
 async def admin_list_orders(
     admin: User = Depends(require_roles(OPS_ROLES)),
@@ -478,34 +534,28 @@ async def admin_list_orders(
         .order_by(ParentOrder.created_at.desc())
     )
     orders = (await db.execute(stmt)).scalars().all()
-    return [
-        {
-            "id": str(o.id),
-            "order_number": o.order_number,
-            "customer_name": o.user.full_name if o.user else "",
-            "grand_total": float(o.grand_total),
-            "payment_mode": o.payment_mode,
-            "payment_status": o.payment_status.value,
-            "shipping_address": o.shipping_address_snapshot,
-            "created_at": o.created_at.isoformat(),
-            "sub_orders": [
-                {
-                    "id": str(so.id),
-                    "sub_order_number": so.sub_order_number,
-                    "weaver_name": so.weaver.name if so.weaver else "",
-                    "status": so.status.value,
-                    "net_payable": float(so.net_payable),
-                    "courier_name": so.courier_name,
-                    "awb_tracking_number": so.awb_tracking_number,
-                    "delhivery_pickup_id": so.delhivery_pickup_id,
-                    "pickup_scheduled_at": so.pickup_scheduled_at.isoformat() if so.pickup_scheduled_at else None,
-                    "tracking_details": so.tracking_details,
-                }
-                for so in o.sub_orders
-            ],
-        }
-        for o in orders
-    ]
+    return [_serialize_admin_order(o) for o in orders]
+
+
+@router.get("/admin/orders/{order_id}")
+async def admin_get_order(
+    order_id: UUID,
+    admin: User = Depends(require_roles(OPS_ROLES)),
+    db: AsyncSession = Depends(get_db),
+):
+    stmt = (
+        select(ParentOrder)
+        .where(ParentOrder.id == order_id)
+        .options(
+            selectinload(ParentOrder.user),
+            selectinload(ParentOrder.sub_orders).selectinload(SubOrder.weaver),
+            selectinload(ParentOrder.sub_orders).selectinload(SubOrder.items).selectinload(OrderItem.product),
+        )
+    )
+    order = (await db.execute(stmt)).scalar_one_or_none()
+    if not order:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
+    return _serialize_admin_order(order)
 
 
 @router.patch("/admin/orders/sub-orders/{sub_order_id}")

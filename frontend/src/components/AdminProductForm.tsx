@@ -402,9 +402,9 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 onChange={(val) => setStatus(val as "ACTIVE" | "SOLD_ARCHIVE" | "DRAFT")}
                 buttonClassName="bg-ivory-silk"
                 options={[
-                  { value: "ACTIVE", label: "ACTIVE" },
-                  { value: "SOLD_ARCHIVE", label: "SOLD_ARCHIVE" },
-                  { value: "DRAFT", label: "DRAFT" },
+                  { value: "ACTIVE", label: "Active (Available)" },
+                  { value: "SOLD_ARCHIVE", label: "Sold Out / Archived" },
+                  { value: "DRAFT", label: "Draft (Hidden)" },
                 ]}
               />
             </div>
