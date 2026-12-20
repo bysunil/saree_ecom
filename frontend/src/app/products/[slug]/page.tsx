@@ -434,7 +434,7 @@ export default function ProductDetailPage() {
                   e.stopPropagation();
                   openLightbox();
                 }}
-                className="p-2 sm:px-2.5 sm:py-1.5 rounded-full bg-ivory-silk/90 border border-antique-gold/70 text-kanjeevaram-maroon flex items-center gap-1 text-[11px] font-medium hover:bg-ivory-silk transition shadow-sm"
+                className="p-2 sm:px-2.5 sm:py-1.5 rounded bg-ivory-silk/90 border border-antique-gold/70 text-kanjeevaram-maroon flex items-center gap-1 text-[11px] font-medium hover:bg-ivory-silk transition shadow-sm"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Inspect</span>
@@ -501,7 +501,7 @@ export default function ProductDetailPage() {
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
-              <span className="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-charcoal-ink/75 text-ivory-silk text-[11px] font-medium tabular-nums">
+              <span className="absolute bottom-3 right-3 px-2.5 py-0.5 rounded bg-charcoal-ink/75 text-ivory-silk text-[11px] font-medium tabular-nums">
                 {selectedMediaIdx + 1} / {mediaList.length}
               </span>
             </>
@@ -530,14 +530,14 @@ export default function ProductDetailPage() {
           {!isArchived && (product.stock_qty < 10 || displayInCartCount > 0) && (
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
               {product.stock_qty < 10 && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-kanjeevaram-maroon/10 border border-kanjeevaram-maroon/30 text-kanjeevaram-maroon font-semibold">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-kanjeevaram-maroon/10 border border-kanjeevaram-maroon/30 text-kanjeevaram-maroon font-semibold">
                   {product.stock_qty === 1
                     ? "Only 1 piece • 1 left"
                     : `${product.stock_qty} left`}
                 </span>
               )}
               {displayInCartCount > 0 && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 font-medium">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-50 border border-amber-300 text-amber-900 font-medium">
                   In {displayInCartCount} {displayInCartCount === 1 ? "member's" : "members'"} cart — hurry before it sells out
                 </span>
               )}
@@ -599,15 +599,15 @@ export default function ProductDetailPage() {
 
         {/* Dynamic Resolved Policy Rule Pills */}
         <div className="flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sandstone-card border border-antique-gold/50">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium bg-sandstone-card border border-antique-gold/50">
             <ShieldCheck className="w-3.5 h-3.5 text-kanjeevaram-maroon" />
             {product.resolved_policy.allow_cod ? "Cash on Delivery Available" : "Online Payment Only"}
           </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sandstone-card border border-antique-gold/50">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium bg-sandstone-card border border-antique-gold/50">
             <Truck className="w-3.5 h-3.5 text-kanjeevaram-maroon" />
             Insured via {product.resolved_policy.courier_partner}
           </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sandstone-card border border-antique-gold/50">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium bg-sandstone-card border border-antique-gold/50">
             <RefreshCw className="w-3.5 h-3.5 text-kanjeevaram-maroon" />
             {product.resolved_policy.return_type.replace("_", " ")} ({product.resolved_policy.return_window_days}d)
           </span>
@@ -715,7 +715,7 @@ export default function ProductDetailPage() {
             Customer Reviews ({reviewsData.review_count})
           </h2>
           {reviewsData.review_count > 0 && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-sandstone-card border border-antique-gold/50 rounded-full text-xs font-semibold text-kanjeevaram-maroon tabular-nums">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-sandstone-card border border-antique-gold/50 rounded text-xs font-semibold text-kanjeevaram-maroon tabular-nums">
               <Star className="w-4 h-4 fill-antique-gold text-antique-gold" />
               <span>{reviewsData.average_rating} / 5</span>
             </div>

@@ -176,8 +176,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <>
       {/* Dedicated Ops Portal Topbar */}
-      <header className="sticky top-0 z-40 bg-ivory-silk/95 backdrop-blur border-b border-antique-gold/40">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between">
+      <div className="sticky top-2 z-40 px-3 sm:px-5 mt-2">
+      <header className="max-w-[1440px] mx-auto rounded bg-ivory-silk/95 backdrop-blur border border-antique-gold/40 shadow-sm">
+        <div className="px-4 sm:px-6 h-14 flex items-center justify-between">
           <Link
             href="/admin/dashboard"
             className="flex items-center gap-2.5 hover:opacity-85 transition shrink-0"
@@ -220,7 +221,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     onClick={() =>
                       setOpenDesktopGroup((curr) => (curr === group.key ? null : group.key))
                     }
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-medium border transition ${
                       isGroupActive || isOpen
                         ? "bg-kanjeevaram-maroon text-ivory-silk border-kanjeevaram-maroon shadow-sm"
                         : "bg-sandstone-card text-charcoal-ink border-antique-gold/50 hover:border-kanjeevaram-maroon/60 hover:text-kanjeevaram-maroon"
@@ -279,7 +280,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-full border border-antique-gold/60 bg-sandstone-card text-kanjeevaram-maroon text-xs font-medium hover:bg-parchment-hover transition"
+              className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded border border-antique-gold/60 bg-sandstone-card text-kanjeevaram-maroon text-xs font-medium hover:bg-parchment-hover transition"
               title="Go to Storefront Home"
               aria-label="Go to Storefront Home"
             >
@@ -322,7 +323,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             ) : (
               <Link
                 href="/login"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-antique-gold/60 bg-sandstone-card text-kanjeevaram-maroon text-xs font-medium hover:bg-parchment-hover transition"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded border border-antique-gold/60 bg-sandstone-card text-kanjeevaram-maroon text-xs font-medium hover:bg-parchment-hover transition"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 Sign In
@@ -332,8 +333,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </div>
       </header>
+      </div>
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-6 pb-24 lg:py-8">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-5 pt-6 pb-24 lg:py-8">
         {/* Main Workspace */}
         <div className="min-w-0 space-y-5">
           <div className="bg-sandstone-card border border-antique-gold/40 rounded-lg px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-2">

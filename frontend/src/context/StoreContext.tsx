@@ -9,6 +9,11 @@ export interface User {
   phone: string;
   email: string;
   role: "CUSTOMER" | "DESIGNER" | "OPS_ADMIN" | "SUPER_ADMIN";
+  age_verified?: boolean;
+  terms_accepted_at?: string | null;
+  privacy_policy_version?: string | null;
+  marketing_opt_in?: boolean;
+  deletion_requested_at?: string | null;
 }
 
 export interface CartItem {
@@ -155,7 +160,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const toggleWishlist = async (productId: string): Promise<boolean> => {
     if (!user) return false;
-      const exists = wishlistIds.includes(productId);
+    const exists = wishlistIds.includes(productId);
     setWishlistIds((prev) =>
       exists ? prev.filter((id) => id !== productId) : [...prev, productId]
     );
@@ -169,37 +174,56 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setWishlistIds((prev) =>
         exists ? [...prev, productId] : prev.filter((id) => id !== productId)
       );
+      showToast("Could not update wishlist. Please retry.");
     }
     return true;
   };
 
   const reserveAndAddToCart = async (item: Omit<CartItem, "expiresAt">) => {
-    const res = await apiFetch<{ expires_at?: number | null; in_cart_count?: number }>("/cart/reserve", {
-      method: "POST",
-      body: JSON.stringify({ product_id: item.productId }),
-    });
-    setCart((prev) => {
-      const filtered = prev.filter((i) => i.productId !== item.productId);
-      return [
-        ...filtered,
-        {
-          ...item,
-          expiresAt: res.expires_at ?? null,
-          inCartCount: res.in_cart_count ?? item.inCartCount,
-          available: true,
-        },
-      ];
-    });
+    const previousCart = cart;
+    // Optimistic UI update
+    setCart((prev) => [
+      ...prev.filter((i) => i.productId !== item.productId),
+      { ...item, expiresAt: null, available: true },
+    ]);
     showToast("Added to Cart");
+
+    try {
+      const res = await apiFetch<{ expires_at?: number | null; in_cart_count?: number }>(
+        "/cart/reserve",
+        {
+          method: "POST",
+          body: JSON.stringify({ product_id: item.productId }),
+        }
+      );
+      setCart((prev) =>
+        prev.map((i) =>
+          i.productId === item.productId
+            ? {
+                ...i,
+                expiresAt: res.expires_at ?? null,
+                inCartCount: res.in_cart_count ?? i.inCartCount,
+              }
+            : i
+        )
+      );
+    } catch (err) {
+      setCart(previousCart);
+      showToast("Could not add to bag. Please retry.");
+      throw err;
+    }
   };
 
   const removeFromCart = async (productId: string) => {
+    const previousCart = cart;
+    // Optimistic removal
+    setCart((prev) => prev.filter((i) => i.productId !== productId));
     try {
       await apiFetch(`/cart/release/${productId}`, { method: "DELETE" });
     } catch {
-      // ignore if already expired
+      setCart(previousCart);
+      showToast("Could not remove item. Please retry.");
     }
-    setCart((prev) => prev.filter((i) => i.productId !== productId));
   };
 
   const clearCartLocal = () => {

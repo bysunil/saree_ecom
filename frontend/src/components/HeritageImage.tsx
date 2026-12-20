@@ -112,7 +112,7 @@ export function HeritageImage({ src, alt, className = "" }: HeritageImageProps) 
           />
         </svg>
 
-        <span className="mt-1 px-3 py-1 rounded-full bg-kanjeevaram-maroon/10 border border-antique-gold/50 text-[10px] uppercase tracking-[0.16em] text-kanjeevaram-maroon font-semibold">
+        <span className="mt-1 px-3 py-1 rounded bg-kanjeevaram-maroon/10 border border-antique-gold/50 text-[10px] uppercase tracking-[0.16em] text-kanjeevaram-maroon font-semibold">
           Image Not Available
         </span>
       </div>
@@ -123,6 +123,8 @@ export function HeritageImage({ src, alt, className = "" }: HeritageImageProps) 
     <img
       src={src}
       alt={alt}
+      loading="lazy"
+      decoding="async"
       onError={() => setFailed(true)}
       className={className}
     />

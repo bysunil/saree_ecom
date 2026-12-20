@@ -24,10 +24,19 @@ export function CartDrawer() {
         setTopOffset(Math.round(header.getBoundingClientRect().bottom));
       }
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setDrawerOpen(false);
+      }
+    };
     syncTop();
     window.addEventListener("resize", syncTop);
-    return () => window.removeEventListener("resize", syncTop);
-  }, [drawerOpen, cart.length]);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("resize", syncTop);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [drawerOpen, cart.length, setDrawerOpen]);
 
   if (!drawerOpen) return null;
 
@@ -36,6 +45,9 @@ export function CartDrawer() {
   return (
     <div
       style={{ top: `${topOffset}px` }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Your Heritage Bag"
       className="fixed inset-x-0 bottom-0 z-40 flex justify-end bg-charcoal-ink/50 backdrop-blur-sm"
     >
       <div className="w-full max-w-md bg-ivory-silk h-full flex flex-col border-l border-antique-gold/50 ">
@@ -49,10 +61,12 @@ export function CartDrawer() {
             </p>
           </div>
           <button
+            type="button"
             onClick={() => setDrawerOpen(false)}
+            aria-label="Close bag"
             className="p-2 rounded-full hover:bg-ivory-silk"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -82,6 +96,8 @@ export function CartDrawer() {
                   <img
                     src={item.imageUrl}
                     alt={item.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-20 h-24 object-cover rounded border border-antique-gold/30"
                   />
                   <div className="flex-1 min-w-0">

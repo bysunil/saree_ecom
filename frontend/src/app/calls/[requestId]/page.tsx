@@ -965,7 +965,7 @@ export default function AtelierCallChatPage() {
               {detail ? `Atelier Live • ${detail.request_number}` : "Atelier Live"}
             </h1>
             {detail && (
-              <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-antique-gold/25 text-kanjeevaram-maroon text-[11px] font-semibold">
+              <span className="hidden sm:inline-block px-2 py-0.5 rounded bg-antique-gold/25 text-kanjeevaram-maroon text-[11px] font-semibold">
                 {detail.occasion}
               </span>
             )}
@@ -1006,7 +1006,7 @@ export default function AtelierCallChatPage() {
                 onClick={joinVideoCall}
                 title="Join Video Call"
                 aria-label="Join Video Call"
-                className="inline-flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-2 rounded-full sm:rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 transition animate-pulse"
+                className="inline-flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-2 rounded bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 transition animate-pulse"
               >
                 <Video className="w-4 h-4" />
                 <span className="hidden sm:inline">Join Call</span>
@@ -1017,7 +1017,7 @@ export default function AtelierCallChatPage() {
                 onClick={startVideoCall}
                 title="Start Video Call"
                 aria-label="Start Video Call"
-                className="inline-flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-2 rounded-full sm:rounded-lg bg-kanjeevaram-maroon text-ivory-silk text-xs font-semibold hover:bg-deep-maroon transition"
+                className="inline-flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-2 rounded bg-kanjeevaram-maroon text-ivory-silk text-xs font-semibold hover:bg-deep-maroon transition"
               >
                 <Video className="w-4 h-4" />
                 <span className="hidden sm:inline">Video Call</span>
@@ -1029,7 +1029,7 @@ export default function AtelierCallChatPage() {
               onClick={endVideoCall}
               title="End Video Call"
               aria-label="End Video Call"
-              className="inline-flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-2 rounded-full sm:rounded-lg bg-red-700 text-white text-xs font-semibold hover:bg-red-800 transition"
+              className="inline-flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-2 rounded bg-red-700 text-white text-xs font-semibold hover:bg-red-800 transition"
             >
               <PhoneOff className="w-4 h-4" />
               <span className="hidden sm:inline">End Call</span>
@@ -1139,13 +1139,13 @@ export default function AtelierCallChatPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Message Atelier Live..."
-              className="flex-1 px-3.5 py-2.5 rounded-full sm:rounded-lg border border-antique-gold/50 bg-ivory-silk text-sm focus:outline-none focus:border-kanjeevaram-maroon"
+              className="flex-1 px-3.5 py-2.5 rounded border border-antique-gold/50 bg-ivory-silk text-sm focus:outline-none focus:border-kanjeevaram-maroon"
             />
             <button
               type="submit"
               disabled={!input.trim()}
               aria-label="Send message"
-              className="inline-flex items-center justify-center gap-1.5 p-2.5 sm:px-4 sm:py-2.5 rounded-full sm:rounded-lg bg-kanjeevaram-maroon text-ivory-silk text-xs font-semibold hover:bg-deep-maroon disabled:opacity-50 shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 p-2.5 sm:px-4 sm:py-2.5 rounded bg-kanjeevaram-maroon text-ivory-silk text-xs font-semibold hover:bg-deep-maroon disabled:opacity-50 shrink-0"
             >
               <Send className="w-4 h-4" />
               <span className="hidden sm:inline">Send</span>
@@ -1365,7 +1365,7 @@ export default function AtelierCallChatPage() {
                 <button
                   type="button"
                   onClick={endVideoCall}
-                  className="px-5 py-3 rounded-full bg-red-700 text-white hover:bg-red-800 inline-flex items-center gap-2 text-xs font-semibold transition"
+                  className="px-5 py-3 rounded bg-red-700 text-white hover:bg-red-800 inline-flex items-center gap-2 text-xs font-semibold transition"
                   title="End Video Call"
                   aria-label="End Video Call"
                 >

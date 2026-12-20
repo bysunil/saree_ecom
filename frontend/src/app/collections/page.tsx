@@ -7,7 +7,7 @@ import { apiFetch, formatINR } from "@/lib/api";
 import { useStore } from "@/context/StoreContext";
 import { HeritageSelect } from "@/components/ui/HeritageSelect";
 import { HeritageImage } from "@/components/HeritageImage";
-import { SlidersHorizontal, Sparkles, X, ArrowUpDown, Search, Copy, Check, Heart } from "lucide-react";
+import { SlidersHorizontal, Sparkles, X, ArrowUpDown, Search, Copy, Check, Heart, Clock } from "lucide-react";
 
 interface ProductCard {
   id: string;
@@ -597,7 +597,7 @@ function CollectionsInner() {
                   setSearchInput("");
                   if (urlQuery) router.push("/collections");
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
               >
                 Search: &ldquo;{searchInput}&rdquo;
                 <X className="w-3 h-3" />
@@ -606,7 +606,7 @@ function CollectionsInner() {
             {selectedCategory && (
               <button
                 onClick={() => setSelectedCategory("")}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
               >
                 {CATEGORIES.find((c) => c.slug === selectedCategory)?.label}
                 <X className="w-3 h-3" />
@@ -616,7 +616,7 @@ function CollectionsInner() {
               <button
                 key={w}
                 onClick={() => toggleItem(selectedWeaves, setSelectedWeaves, w)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
               >
                 Weave: {w}
                 <X className="w-3 h-3" />
@@ -626,7 +626,7 @@ function CollectionsInner() {
               <button
                 key={f}
                 onClick={() => toggleItem(selectedFabrics, setSelectedFabrics, f)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
               >
                 Fabric: {f}
                 <X className="w-3 h-3" />
@@ -636,7 +636,7 @@ function CollectionsInner() {
               <button
                 key={c}
                 onClick={() => toggleItem(selectedColors, setSelectedColors, c)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
               >
                 Color: {c}
                 <X className="w-3 h-3" />
@@ -646,7 +646,7 @@ function CollectionsInner() {
               <button
                 key={z}
                 onClick={() => toggleItem(selectedZari, setSelectedZari, z)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
               >
                 Zari: {z}
                 <X className="w-3 h-3" />
@@ -656,7 +656,7 @@ function CollectionsInner() {
               <button
                 key={b}
                 onClick={() => toggleItem(selectedBorders, setSelectedBorders, b)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
               >
                 Border: {b}
                 <X className="w-3 h-3" />
@@ -665,7 +665,7 @@ function CollectionsInner() {
             {silkMarkOnly && (
               <button
                 onClick={() => setSilkMarkOnly(false)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
               >
                 Silk Mark
                 <X className="w-3 h-3" />
@@ -678,7 +678,7 @@ function CollectionsInner() {
                   setCustomMin("");
                   setCustomMax("");
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
               >
                 {PRICE_RANGES.find((r) => r.id === selectedPriceRange)?.label ||
                   `₹${customMin || 0} – ₹${customMax || "∞"}`}
@@ -688,7 +688,7 @@ function CollectionsInner() {
             {availability !== "all" && (
               <button
                 onClick={() => setAvailability("all")}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
               >
                 {availability === "active" ? "Available Now" : "Sold Archive Only"}
                 <X className="w-3 h-3" />
@@ -775,15 +775,21 @@ function CollectionsInner() {
                         />
                         {(isArchived || p.stock_qty < 10) && (
                           <span
-                            className={`absolute top-2 left-2 sm:top-3 sm:left-3 px-1.5 sm:px-2.5 py-0.5 sm:py-1 text-[9px] sm:text-[11px] font-semibold tracking-wider uppercase rounded border ${
+                            className={`absolute top-2 left-2 sm:top-3 sm:left-3 px-1.5 sm:px-2.5 py-0.5 sm:py-1 text-[9px] sm:text-[11px] font-semibold tracking-wider rounded border ${
                               isArchived
                                 ? "bg-charcoal-ink/90 text-antique-gold border-antique-gold"
                                 : "bg-ivory-silk/95 text-kanjeevaram-maroon border-antique-gold"
                             }`}
                           >
-                            {isArchived ? "ARCHIVED" : `${p.stock_qty} left`}
+                            {isArchived ? "Archived" : `${p.stock_qty} left`}
                           </span>
                         )}
+                        {p.loom_hours ? (
+                          <span className="inline-flex items-center gap-1 absolute bottom-2 left-2 sm:bottom-3 sm:left-3 px-2 py-0.5 text-[10px] sm:text-[11px] font-medium rounded bg-charcoal-ink/75 text-ivory-silk backdrop-blur-sm tabular-nums">
+                            <Clock className="w-3 h-3 text-gold-shimmer shrink-0" />
+                            {p.loom_hours}h
+                          </span>
+                        ) : null}
                         <button
                           type="button"
                           aria-label={wishlistIds.includes(p.id) ? "Remove from wishlist" : "Add to wishlist"}
@@ -823,8 +829,8 @@ function CollectionsInner() {
                               Request Similar
                             </span>
                           ) : (
-                            <span className="hidden sm:inline text-xs text-charcoal-ink/70">
-                              {p.loom_hours ? `${p.loom_hours} loom hrs` : p.fabric}
+                            <span className="hidden sm:inline text-xs text-charcoal-ink/70 truncate max-w-[50%]">
+                              {p.fabric}
                             </span>
                           )}
                         </div>
@@ -1144,7 +1150,7 @@ function CollectionsInner() {
 
           {/* Floating Small Results Count Above Clear & Apply */}
           <div className="relative shrink-0">
-            <div className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-charcoal-ink/85 text-ivory-silk text-[11px] font-medium shadow-md backdrop-blur-sm tabular-nums whitespace-nowrap">
+            <div className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 px-3 py-1 rounded bg-charcoal-ink/85 text-ivory-silk text-[11px] font-medium shadow-md backdrop-blur-sm tabular-nums whitespace-nowrap">
               {filteredProducts.length} {filteredProducts.length === 1 ? "result" : "results"}
             </div>
 

@@ -253,16 +253,16 @@ export default function AdminOrdersPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-antique-gold/20 text-kanjeevaram-maroon border border-antique-gold/50">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-antique-gold/20 text-kanjeevaram-maroon border border-antique-gold/50">
                     {order.payment_status}
                   </span>
                   {order.payment_mode && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-ivory-silk text-charcoal-ink border border-antique-gold/40">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-ivory-silk text-charcoal-ink border border-antique-gold/40">
                       {order.payment_mode}
                     </span>
                   )}
                   {uniqueStatuses.length > 0 && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-ivory-silk text-kanjeevaram-maroon border border-antique-gold/40 truncate max-w-full">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-ivory-silk text-kanjeevaram-maroon border border-antique-gold/40 truncate max-w-full">
                       {order.sub_orders.length}{" "}
                       {order.sub_orders.length === 1 ? "shipment" : "shipments"} •{" "}
                       {uniqueStatuses.join(", ")}

@@ -102,15 +102,17 @@ export default function WishlistPage() {
                       isArchived ? "opacity-80 grayscale-[20%]" : ""
                     }`}
                   />
-                  <span
-                    className={`absolute top-2 left-2 px-2 py-0.5 text-[10px] font-semibold uppercase rounded border ${
-                      isArchived
-                        ? "bg-charcoal-ink/90 text-antique-gold border-antique-gold"
-                        : "bg-ivory-silk/95 text-kanjeevaram-maroon border-antique-gold"
-                    }`}
-                  >
-                    {isArchived ? "ARCHIVED" : `ONLY ${p.stock_qty} PIECE`}
-                  </span>
+                  {(isArchived || p.stock_qty < 10) && (
+                    <span
+                      className={`absolute top-2 left-2 px-2 py-0.5 text-[10px] font-semibold rounded border ${
+                        isArchived
+                          ? "bg-charcoal-ink/90 text-antique-gold border-antique-gold"
+                          : "bg-ivory-silk/95 text-kanjeevaram-maroon border-antique-gold"
+                      }`}
+                    >
+                      {isArchived ? "Archived" : `${p.stock_qty} left`}
+                    </span>
+                  )}
                 </Link>
 
                 <div className="p-3.5 flex-1 flex flex-col justify-between gap-2">

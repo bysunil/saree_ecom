@@ -188,8 +188,12 @@ export default function CheckoutPage() {
             rzp.open();
           });
         }
-      } else if (created.razorpay_order_id && created.amount_due_now > 0) {
-        // Test/placeholder mode: simulate Razorpay payment.captured webhook so order marks PAID cleanly
+      } else if (
+        process.env.NODE_ENV === "development" &&
+        created.razorpay_order_id &&
+        created.amount_due_now > 0
+      ) {
+        // Dev-only placeholder mode: simulate Razorpay payment.captured webhook so order marks PAID cleanly
         await apiFetch("/webhooks/razorpay", {
           method: "POST",
           body: JSON.stringify({
@@ -241,7 +245,7 @@ export default function CheckoutPage() {
           </div>
 
           <div className="space-y-2">
-            <p className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+            <p className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
               <CheckCircle2 className="w-3.5 h-3.5" />
               Order Confirmed &amp; Loom Reserved
             </p>
@@ -525,8 +529,12 @@ export default function CheckoutPage() {
               <span>Handloom GST (5%)</span>
               <span className="tabular-nums">{formatINR(preview.tax_total)}</span>
             </div>
+            <div className="flex justify-between">
+              <span>Shipping (Insured)</span>
+              <span className="text-emerald-700 font-medium">Complimentary (₹0)</span>
+            </div>
             <div className="flex justify-between font-bold text-base text-kanjeevaram-maroon border-t border-antique-gold/30 pt-2">
-              <span>Grand Total</span>
+              <span>Total Payable</span>
               <span className="tabular-nums">{formatINR(preview.grand_total)}</span>
             </div>
             {paymentMode === "COD" && preview.cod_eligible && preview.cod_advance_amount > 0 && (
@@ -576,6 +584,23 @@ export default function CheckoutPage() {
           <ShieldCheck className="w-4 h-4 text-antique-gold" />
           {placing ? "Securing Order..." : "Create Order & Pay"}
         </button>
+
+        <p className="text-[11px] text-muted-bronze leading-relaxed text-center">
+          No hidden fees — total payable above includes taxes and insured shipping. By placing this
+          order, you acknowledge our{" "}
+          <Link href="/legal/terms" className="text-kanjeevaram-maroon underline">
+            Terms
+          </Link>
+          ,{" "}
+          <Link href="/legal/privacy" className="text-kanjeevaram-maroon underline">
+            Privacy Policy
+          </Link>
+          , and{" "}
+          <Link href="/legal/refunds" className="text-kanjeevaram-maroon underline">
+            Refund &amp; Return Policy
+          </Link>
+          .
+        </p>
       </div>
     </div>
   );

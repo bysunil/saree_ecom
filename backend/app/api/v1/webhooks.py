@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 import secrets
 from datetime import datetime, timezone
@@ -7,8 +8,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+logger = logging.getLogger(__name__)
+
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.core.rate_limit import enforce_rate_limit
 from app.core.redis_client import get_redis
 from app.models import (
     BespokeQuote,
@@ -43,9 +47,11 @@ async def razorpay_webhook(
     x_razorpay_signature: str | None = Header(default=None),
     db: AsyncSession = Depends(get_db),
 ):
+    await enforce_rate_limit("webhook_razorpay", limit=120, window_seconds=60, request=request)
     raw_body = await request.body()
     rzp = RazorpayService()
     if not rzp.verify_webhook_signature(raw_body, x_razorpay_signature):
+        logger.warning("SECURITY_EVENT invalid_webhook_signature provider=razorpay")
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid signature")
 
     payload = json.loads(raw_body.decode("utf-8"))
@@ -170,9 +176,11 @@ async def wacrm_inbound_webhook(
     x_wacrm_signature: str | None = Header(default=None),
     db: AsyncSession = Depends(get_db),
 ):
+    await enforce_rate_limit("webhook_wacrm", limit=120, window_seconds=60, request=request)
     raw_body = await request.body()
     wacrm = WacrmClient()
     if not wacrm.verify_inbound_signature(raw_body, x_wacrm_signature):
+        logger.warning("SECURITY_EVENT invalid_webhook_signature provider=wacrm")
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid wacrm signature")
 
     payload = json.loads(raw_body.decode("utf-8"))
@@ -195,16 +203,26 @@ async def wacrm_inbound_webhook(
                     ch_data = json.loads(raw_ch)
                     expected_digits = ch_data.get("phone_digits", "")
                     sender_digits = "".join(ch for ch in sender_phone if ch.isdigit())
-                    phone_ok = (
-                        not sender_digits
-                        or not expected_digits
-                        or sender_digits == expected_digits
-                        or (
-                            len(sender_digits) >= 10
-                            and len(expected_digits) >= 10
-                            and sender_digits[-10:] == expected_digits[-10:]
+                    if not expected_digits:
+                        # Zero-input Reverse OTP: capture verified sender phone directly from WhatsApp
+                        if not sender_digits or len(sender_digits) < 8:
+                            raise HTTPException(
+                                status_code=status.HTTP_400_BAD_REQUEST,
+                                detail="Missing sender phone for WhatsApp verification",
+                            )
+                        ch_data["phone"] = f"+{sender_digits}"
+                        ch_data["phone_digits"] = sender_digits
+                        phone_ok = True
+                    else:
+                        phone_ok = (
+                            not sender_digits
+                            or sender_digits == expected_digits
+                            or (
+                                len(sender_digits) >= 10
+                                and len(expected_digits) >= 10
+                                and sender_digits[-10:] == expected_digits[-10:]
+                            )
                         )
-                    )
                     if phone_ok:
                         ch_data["verified"] = True
                         ttl = await redis.ttl(ch_key)
@@ -214,7 +232,11 @@ async def wacrm_inbound_webhook(
                             ex=max(30, ttl if ttl and ttl > 0 else 300),
                         )
                         await redis.delete(f"reverse_otp:code:{code}")
-                        return {"status": "reverse_otp_verified", "challenge_id": challenge_id}
+                        return {
+                            "status": "reverse_otp_verified",
+                            "challenge_id": challenge_id,
+                            "phone": ch_data.get("phone"),
+                        }
 
     if deal_id:
         req = (
@@ -238,6 +260,7 @@ async def delhivery_webhook(
     x_delhivery_secret: str | None = Header(default=None),
     db: AsyncSession = Depends(get_db),
 ):
+    await enforce_rate_limit("webhook_delhivery", limit=120, window_seconds=60, request=request)
     settings = get_settings()
     if settings.ENVIRONMENT != "development" and not settings.DELHIVERY_WEBHOOK_SECRET:
         raise HTTPException(
@@ -247,6 +270,7 @@ async def delhivery_webhook(
     if settings.DELHIVERY_WEBHOOK_SECRET and not secrets.compare_digest(
         x_delhivery_secret or "", settings.DELHIVERY_WEBHOOK_SECRET
     ):
+        logger.warning("SECURITY_EVENT invalid_webhook_signature provider=delhivery")
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid Delhivery secret")
 
     payload = await request.json()

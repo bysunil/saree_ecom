@@ -113,6 +113,14 @@ class User(Base):
     )
     gstin: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    # Consent & Privacy Compliance
+    age_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    terms_accepted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    privacy_policy_version: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    marketing_opt_in: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    marketing_opt_in_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    unsubscribed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    deletion_requested_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
@@ -184,10 +192,10 @@ class Product(Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     sku: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     weaver_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("weavers.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("weavers.id"), index=True, nullable=False
     )
     category_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("categories.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("categories.id"), index=True, nullable=False
     )
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     slug: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
@@ -210,10 +218,10 @@ class Product(Base):
     weaver_cost_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     stock_qty: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     status: Mapped[ProductStatus] = mapped_column(
-        SAEnum(ProductStatus, name="product_status"), nullable=False, default=ProductStatus.DRAFT
+        SAEnum(ProductStatus, name="product_status"), index=True, nullable=False, default=ProductStatus.DRAFT
     )
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=func.now()
+        DateTime(timezone=True), index=True, nullable=False, server_default=func.now()
     )
 
     weaver: Mapped["Weaver"] = relationship(back_populates="products")
@@ -315,7 +323,7 @@ class ParentOrder(Base):
     order_number: Mapped[str] = mapped_column(String(30), unique=True, nullable=False)
     billing_invoice_number: Mapped[Optional[str]] = mapped_column(String(40), unique=True, nullable=True)
     user_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("users.id"), index=True, nullable=False
     )
     shipping_address_snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB_VARIANT, nullable=False)
     subtotal: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
@@ -335,7 +343,7 @@ class ParentOrder(Base):
     payment_status: Mapped[PaymentStatus] = mapped_column(
         SAEnum(PaymentStatus, name="payment_status"), nullable=False, default=PaymentStatus.PENDING
     )
-    razorpay_order_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    razorpay_order_id: Mapped[Optional[str]] = mapped_column(String(100), index=True, nullable=True)
     razorpay_payment_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     invoice_pdf_url: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
@@ -353,7 +361,7 @@ class SubOrder(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     parent_order_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("parent_orders.id", ondelete="CASCADE"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("parent_orders.id", ondelete="CASCADE"), index=True, nullable=False
     )
     weaver_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("weavers.id"), nullable=False
@@ -373,7 +381,7 @@ class SubOrder(Base):
     igst: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, default=Decimal("0.00"))
     net_payable: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     courier_name: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
-    awb_tracking_number: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    awb_tracking_number: Mapped[Optional[str]] = mapped_column(String(100), index=True, nullable=True)
     delhivery_pickup_id: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
     pickup_scheduled_at: Mapped[Optional[datetime]] = mapped_column(
         DateTime(timezone=True), nullable=True
@@ -400,10 +408,10 @@ class OrderItem(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     sub_order_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("sub_orders.id", ondelete="CASCADE"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("sub_orders.id", ondelete="CASCADE"), index=True, nullable=False
     )
     product_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("products.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("products.id"), index=True, nullable=False
     )
     quantity: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     unit_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
@@ -419,7 +427,7 @@ class BespokeRequest(Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     request_number: Mapped[str] = mapped_column(String(30), unique=True, nullable=False)
     user_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("users.id"), index=True, nullable=False
     )
     source_product_id: Mapped[Optional[uuid.UUID]] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("products.id"), nullable=True
@@ -526,7 +534,7 @@ class HeroBanner(Base):
     callout_subtitle: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     bg_variant: Mapped[str] = mapped_column(String(30), nullable=False, default="MAROON")
     display_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, index=True, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
@@ -596,3 +604,36 @@ class SiteSetting(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
+
+
+class AdminAuditLog(Base):
+    __tablename__ = "admin_audit_logs"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    admin_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.id"), index=True, nullable=False
+    )
+    action: Mapped[str] = mapped_column(String(80), index=True, nullable=False)
+    target_type: Mapped[str] = mapped_column(String(60), nullable=False)
+    target_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    details: Mapped[dict[str, Any]] = mapped_column(JSONB_VARIANT, nullable=False, default=dict)
+    ip_address: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class DataPrivacyRequest(Base):
+    __tablename__ = "data_privacy_requests"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    request_type: Mapped[str] = mapped_column(String(20), nullable=False)  # EXPORT | DELETE
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="PENDING")  # PENDING | COMPLETED | CANCELLED
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)

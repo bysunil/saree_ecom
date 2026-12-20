@@ -13,6 +13,7 @@
   --outline-subtle: #D9CCB8;
   --text-ink: #1F1A18;
   --text-bronze: #6B5E55;
+  --radius-ui: 0.75rem;
 }
 
 body {
@@ -20,8 +21,26 @@ body {
   color: #1F1A18;
 }
 
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid #C59B27;
+  outline-offset: 2px;
+  border-radius: var(--radius-ui);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.uppercase {
+  text-transform: none !important;
 }
 
 @keyframes heritage-marquee {

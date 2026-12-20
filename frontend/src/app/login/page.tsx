@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiFetch, setToken } from "@/lib/api";
 import { useStore } from "@/context/StoreContext";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
 interface ReverseOtpChallenge {
   challenge_id: string;
@@ -30,6 +32,9 @@ export default function LoginPage() {
   const [reverseBusy, setReverseBusy] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -60,11 +65,12 @@ export default function LoginPage() {
     let active = true;
     const interval = setInterval(async () => {
       try {
-        const res = await apiFetch<{ verified: boolean }>(
+        const res = await apiFetch<{ verified: boolean; phone?: string | null }>(
           `/auth/reverse-otp/status?challenge_id=${encodeURIComponent(reverseChallenge.challenge_id)}`
         );
         if (!active) return;
         if (res.verified) {
+          if (res.phone) setPhone(res.phone);
           setReverseVerified(true);
           clearInterval(interval);
           if (mode === "login") {
@@ -73,7 +79,6 @@ export default function LoginPage() {
               const authRes = await apiFetch<{ access_token: string }>("/auth/login-reverse-otp", {
                 method: "POST",
                 body: JSON.stringify({
-                  phone: phone.trim(),
                   challenge_id: reverseChallenge.challenge_id,
                 }),
               });
@@ -98,10 +103,6 @@ export default function LoginPage() {
   }, [reverseChallenge, reverseVerified, verifyMode, mode, phone]);
 
   const handleStartReverseOtp = async () => {
-    if (!phone.trim()) {
-      setError("Please enter your WhatsApp / Mobile number first");
-      return;
-    }
     setError(null);
     setReverseVerified(false);
     setReverseBusy(true);
@@ -109,7 +110,6 @@ export default function LoginPage() {
       const res = await apiFetch<ReverseOtpChallenge>("/auth/reverse-otp/init", {
         method: "POST",
         body: JSON.stringify({
-          phone: phone.trim(),
           purpose: mode === "login" ? "login" : "signup",
         }),
       });
@@ -166,6 +166,17 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
 
+    if (mode === "register") {
+      if (!ageConfirmed) {
+        setError("Please confirm that you are at least 13 years old to create an account.");
+        return;
+      }
+      if (!termsAccepted) {
+        setError("Please accept the Privacy Policy and Terms of Service to register.");
+        return;
+      }
+    }
+
     if (verifyMode === "reverse" && (mode === "register" || loginMethod === "otp")) {
       if (!reverseChallenge || !reverseVerified) {
         setError("Please complete WhatsApp verification first.");
@@ -187,18 +198,29 @@ export default function LoginPage() {
         mode === "login"
           ? loginMethod === "otp"
             ? verifyMode === "reverse"
-              ? { phone: phone.trim(), challenge_id: reverseChallenge?.challenge_id }
+              ? { challenge_id: reverseChallenge?.challenge_id }
               : { phone: phone.trim(), otp: otp.trim() }
             : { email, password }
           : verifyMode === "reverse"
             ? {
                 full_name: fullName,
-                phone: phone.trim(),
                 email,
                 password,
                 challenge_id: reverseChallenge?.challenge_id,
+                age_confirmed: ageConfirmed,
+                terms_accepted: termsAccepted,
+                marketing_opt_in: marketingOptIn,
               }
-            : { full_name: fullName, phone: phone.trim(), email, password, otp: otp.trim() };
+            : {
+                full_name: fullName,
+                phone: phone.trim(),
+                email,
+                password,
+                otp: otp.trim(),
+                age_confirmed: ageConfirmed,
+                terms_accepted: termsAccepted,
+                marketing_opt_in: marketingOptIn,
+              };
 
       const res = await apiFetch<{ access_token: string }>(endpoint, {
         method: "POST",
@@ -248,12 +270,13 @@ export default function LoginPage() {
                 setReverseChallenge(null);
                 setReverseVerified(false);
               }}
-              className={`py-1.5 rounded transition ${
+              className={`py-1.5 rounded transition inline-flex items-center justify-center gap-1.5 ${
                 loginMethod === "otp"
                   ? "bg-kanjeevaram-maroon text-ivory-silk"
                   : "text-charcoal-ink/70 hover:text-kanjeevaram-maroon"
               }`}
             >
+              <WhatsAppIcon className="w-3.5 h-3.5" />
               WhatsApp
             </button>
           </div>
@@ -279,25 +302,19 @@ export default function LoginPage() {
 
           {(mode === "register" || loginMethod === "otp") && (
             <>
-              <div>
-                <label className="block text-xs font-medium mb-1">
-                  WhatsApp / Mobile (+91) <span className="text-error">*</span>
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    required
-                    value={phone}
-                    onChange={(e) => {
-                      setPhone(e.target.value);
-                      if (reverseChallenge) {
-                        setReverseChallenge(null);
-                        setReverseVerified(false);
-                      }
-                    }}
-                    placeholder="+919820011223"
-                    className="flex-1 px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-sm"
-                  />
-                  {verifyMode === "classic" ? (
+              {verifyMode === "classic" ? (
+                <div>
+                  <label className="block text-xs font-medium mb-1">
+                    WhatsApp / Mobile (+91) <span className="text-error">*</span>
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+919820011223"
+                      className="flex-1 px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-sm"
+                    />
                     <button
                       type="button"
                       onClick={handleSendOtp}
@@ -306,33 +323,48 @@ export default function LoginPage() {
                     >
                       {otpBusy ? "Sending..." : otpSent ? "Resend OTP" : "Send OTP"}
                     </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleStartReverseOtp}
-                      disabled={reverseBusy || reverseVerified}
-                      className="px-3 py-2 rounded border border-emerald-700 bg-emerald-700 text-white text-xs font-medium hover:bg-emerald-800 disabled:opacity-60 whitespace-nowrap"
-                    >
-                      {reverseVerified
-                        ? "Verified ✓"
-                        : reverseBusy
-                          ? "Starting..."
-                          : reverseChallenge
-                            ? "Reopen WhatsApp"
-                            : "Verify via WhatsApp"}
-                    </button>
+                  </div>
+                  {otpMessage && (
+                    <p className="text-xs text-emerald-700 mt-1">{otpMessage}</p>
                   )}
                 </div>
-                {verifyMode === "classic" && otpMessage && (
-                  <p className="text-xs text-emerald-700 mt-1">{otpMessage}</p>
-                )}
-              </div>
+              ) : (
+                <div className="space-y-2">
+                  <label className="block text-xs font-medium">
+                    WhatsApp Verification <span className="text-error">*</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleStartReverseOtp}
+                    disabled={reverseBusy || reverseVerified}
+                    className="w-full py-2.5 px-4 rounded border border-[#00A884] bg-[#00A884] text-white text-sm font-semibold hover:bg-[#008F6F] disabled:opacity-75 transition inline-flex items-center justify-center gap-2"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                    {reverseVerified
+                      ? `Verified via WhatsApp ✓${phone ? ` (${phone})` : ""}`
+                      : reverseBusy
+                        ? "Opening WhatsApp..."
+                        : reverseChallenge
+                          ? "Reopen WhatsApp & Send Code"
+                          : mode === "login"
+                            ? "Continue with WhatsApp"
+                            : "Verify via WhatsApp"}
+                  </button>
+                  {!reverseChallenge && !reverseVerified && (
+                    <p className="text-[11px] text-muted-bronze">
+                      No need to type your number — just send the pre-filled WhatsApp message.
+                    </p>
+                  )}
+                </div>
+              )}
 
               {verifyMode === "reverse" && reverseChallenge && (
                 <div className="p-3 rounded border border-antique-gold/50 bg-ivory-silk space-y-2 text-xs">
                   {reverseVerified ? (
-                    <p className="text-emerald-700 font-semibold">
-                      WhatsApp verified ✓ {mode === "login" ? "Signing you in..." : "Complete registration below."}
+                    <p className="text-[#128C7E] font-semibold inline-flex items-center gap-1.5">
+                      <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
+                      WhatsApp verified ✓{phone ? ` (${phone})` : ""}{" "}
+                      {mode === "login" ? "Signing you in..." : "Complete registration below."}
                     </p>
                   ) : (
                     <>
@@ -348,8 +380,9 @@ export default function LoginPage() {
                           href={reverseChallenge.whatsapp_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center px-3 py-1.5 rounded bg-emerald-700 text-white font-medium hover:bg-emerald-800"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#00A884] text-white font-semibold hover:bg-[#008F6F] transition"
                         >
+                          <WhatsAppIcon className="w-4 h-4 shrink-0" />
                           Open WhatsApp &amp; Send
                         </a>
                         <span className="text-[11px] text-muted-bronze">
@@ -427,12 +460,67 @@ export default function LoginPage() {
                 <input
                   type="password"
                   required
+                  minLength={mode === "register" ? 8 : undefined}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-sm"
                 />
+                {mode === "register" && (
+                  <p className="text-[11px] text-muted-bronze mt-1">Minimum 8 characters.</p>
+                )}
               </div>
             </>
+          )}
+
+          {mode === "register" && (
+            <div className="space-y-2.5 pt-2 border-t border-antique-gold/30 text-xs text-charcoal-ink/85">
+              <label className="flex items-start gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={ageConfirmed}
+                  onChange={(e) => setAgeConfirmed(e.target.checked)}
+                  className="mt-0.5 accent-kanjeevaram-maroon"
+                />
+                <span>
+                  I confirm that I am <strong>13 years of age or older</strong>.{" "}
+                  <span className="text-error">*</span>
+                </span>
+              </label>
+
+              <label className="flex items-start gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={termsAccepted}
+                  onChange={(e) => setTermsAccepted(e.target.checked)}
+                  className="mt-0.5 accent-kanjeevaram-maroon"
+                />
+                <span>
+                  I agree to the{" "}
+                  <Link href="/legal/terms" className="text-kanjeevaram-maroon underline font-medium">
+                    Terms of Service
+                  </Link>{" "}
+                  and{" "}
+                  <Link href="/legal/privacy" className="text-kanjeevaram-maroon underline font-medium">
+                    Privacy Policy
+                  </Link>
+                  . My acceptance timestamp and policy version will be recorded.{" "}
+                  <span className="text-error">*</span>
+                </span>
+              </label>
+
+              <label className="flex items-start gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={marketingOptIn}
+                  onChange={(e) => setMarketingOptIn(e.target.checked)}
+                  className="mt-0.5 accent-kanjeevaram-maroon"
+                />
+                <span>
+                  (Optional) Send me updates on new limited-loom releases and private salon
+                  invitations. I can unsubscribe with one click at any time.
+                </span>
+              </label>
+            </div>
           )}
 
           {error && <p className="text-xs text-kanjeevaram-maroon font-medium">{error}</p>}

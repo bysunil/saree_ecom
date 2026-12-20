@@ -37,7 +37,19 @@ class Settings(BaseSettings):
     SELLER_GSTIN: str = "29AABCK1234F1Z5"
     SELLER_STATE_CODE: str = "KA"
     SELLER_ADDRESS: str = "14, Weaver's Guild Lane, Indiranagar, Bengaluru, Karnataka - 560038"
+    SUPPORT_EMAIL: str = "concierge@kalyaniheritage.in"
+    SUPPORT_PHONE: str = "+91-80-4123-4567"
+    POLICY_VERSION: str = "2026-12-20"
+    APP_PUBLIC_URL: str = "http://localhost:3000"
     INVOICE_STORAGE_DIR: str = "generated_invoices"
+
+    # Data Retention Policy (days)
+    RETENTION_DAYS_INACTIVE_ACCOUNTS: int = 730
+    RETENTION_DAYS_AUDIT_LOGS: int = 365
+    RETENTION_DAYS_TEMP_UPLOADS: int = 30
+
+    # Bot Protection (optional Cloudflare Turnstile)
+    TURNSTILE_SECRET_KEY: str = ""
 
     # Razorpay
     RAZORPAY_KEY_ID: str = "rzp_test_placeholder"

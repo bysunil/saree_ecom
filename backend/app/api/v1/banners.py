@@ -1,4 +1,5 @@
-from typing import Optional
+import time
+from typing import Any, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -12,6 +13,24 @@ from app.models import HeroBanner, SiteSetting, User, UserRole
 
 router = APIRouter(tags=["banners"])
 OPS_ROLES = (UserRole.OPS_ADMIN, UserRole.SUPER_ADMIN)
+_BANNER_CACHE_TTL = 60.0
+_banner_cache: dict[str, tuple[float, Any]] = {}
+
+
+def _cache_get(key: str) -> Any:
+    entry = _banner_cache.get(key)
+    if entry and (time.monotonic() - entry[0]) < _BANNER_CACHE_TTL:
+        return entry[1]
+    return None
+
+
+def _cache_set(key: str, value: Any) -> None:
+    _banner_cache[key] = (time.monotonic(), value)
+
+
+def _cache_invalidate(*keys: str) -> None:
+    for k in keys:
+        _banner_cache.pop(k, None)
 DEFAULT_MARQUEE_ITEMS = [
     "Handwoven in India",
     "Direct from Invite-Only Master Weavers",
@@ -86,13 +105,18 @@ def _serialize(b: HeroBanner) -> dict:
 
 @router.get("/banners")
 async def list_public_banners(db: AsyncSession = Depends(get_db)):
+    cached = _cache_get("public_banners")
+    if cached is not None:
+        return cached
     stmt = (
         select(HeroBanner)
         .where(HeroBanner.is_active.is_(True))
         .order_by(HeroBanner.display_order.asc(), HeroBanner.created_at.asc())
     )
     banners = (await db.execute(stmt)).scalars().all()
-    return [_serialize(b) for b in banners]
+    data = [_serialize(b) for b in banners]
+    _cache_set("public_banners", data)
+    return data
 
 
 @router.get("/admin/banners")
@@ -115,6 +139,7 @@ async def admin_create_banner(
     db.add(banner)
     await db.commit()
     await db.refresh(banner)
+    _cache_invalidate("public_banners")
     return _serialize(banner)
 
 
@@ -134,6 +159,7 @@ async def admin_update_banner(
 
     await db.commit()
     await db.refresh(banner)
+    _cache_invalidate("public_banners")
     return _serialize(banner)
 
 
@@ -148,10 +174,14 @@ async def admin_delete_banner(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Banner not found")
     await db.delete(banner)
     await db.commit()
+    _cache_invalidate("public_banners")
 
 
 @router.get("/banners/marquee")
 async def get_hero_marquee(db: AsyncSession = Depends(get_db)):
+    cached = _cache_get("hero_marquee")
+    if cached is not None:
+        return cached
     row = (
         await db.execute(select(SiteSetting).where(SiteSetting.key == "hero_marquee"))
     ).scalar_one_or_none()
@@ -162,11 +192,16 @@ async def get_hero_marquee(db: AsyncSession = Depends(get_db)):
     else:
         items = None
     clean = [str(x).strip() for x in (items or DEFAULT_MARQUEE_ITEMS) if str(x).strip()]
-    return {"items": clean or DEFAULT_MARQUEE_ITEMS}
+    data = {"items": clean or DEFAULT_MARQUEE_ITEMS}
+    _cache_set("hero_marquee", data)
+    return data
 
 
 @router.get("/banners/default-status")
 async def get_default_banner_status(db: AsyncSession = Depends(get_db)):
+    cached = _cache_get("default_banner_status")
+    if cached is not None:
+        return cached
     row = (
         await db.execute(
             select(SiteSetting).where(SiteSetting.key == "default_hero_banner_enabled")
@@ -175,7 +210,9 @@ async def get_default_banner_status(db: AsyncSession = Depends(get_db)):
     enabled = True
     if row and isinstance(row.value, dict) and "enabled" in row.value:
         enabled = bool(row.value["enabled"])
-    return {"enabled": enabled}
+    data = {"enabled": enabled}
+    _cache_set("default_banner_status", data)
+    return data
 
 
 @router.put("/admin/banners/default-status")
@@ -198,6 +235,7 @@ async def update_default_banner_status(
     else:
         row.value = {"enabled": payload.enabled}
     await db.commit()
+    _cache_invalidate("default_banner_status")
     return {"enabled": payload.enabled}
 
 
@@ -222,4 +260,5 @@ async def update_hero_marquee(
     else:
         row.value = {"items": clean}
     await db.commit()
+    _cache_invalidate("hero_marquee")
     return {"items": clean}

@@ -155,16 +155,17 @@ export default function HomePage() {
     <div>
       {/* Customizable Multi-Banner Royal Heritage Hero */}
       {current && (
+      <div className="px-3 sm:px-5 mt-3">
       <section
-        className={`relative overflow-hidden transition-colors duration-500 ${heroBg}`}
+        className={`max-w-[1440px] mx-auto rounded border border-antique-gold/40 relative overflow-hidden transition-colors duration-500 ${heroBg}`}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 lg:py-12 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 items-center">
+        <div className="px-4 sm:px-8 py-8 sm:py-10 lg:py-12 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 items-center">
           <div className="min-w-0 order-2 lg:order-1">
             {current.badge_text && (
               <span
-                className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] uppercase tracking-widest mb-3 sm:mb-4 ${
+                className={`inline-flex items-center gap-2 px-3 py-1 rounded border text-[11px] uppercase tracking-widest mb-3 sm:mb-4 ${
                   isIvory
                     ? "border-antique-gold bg-sandstone-card text-kanjeevaram-maroon"
                     : "border-antique-gold/60 text-antique-gold"
@@ -289,9 +290,13 @@ export default function HomePage() {
             )}
           </div>
         </div>
+      </section>
+      </div>
+      )}
 
-        {/* Scrolling Heritage Marquee on Hero */}
-        <div className="border-t border-antique-gold/30 bg-deep-maroon/70 py-2.5 overflow-hidden">
+      {/* Standalone Scrolling Heritage Marquee */}
+      <div className="px-3 sm:px-5 mt-3">
+        <div className="max-w-[1440px] mx-auto rounded border border-antique-gold/40 bg-kanjeevaram-maroon py-2.5 overflow-hidden">
           <div className="animate-heritage-marquee text-xs tracking-[0.2em] uppercase text-gold-shimmer font-medium">
             <span className="px-8">{marqueeItems.join(" \u2022 ")}</span>
             <span className="px-8" aria-hidden="true">
@@ -305,12 +310,12 @@ export default function HomePage() {
             </span>
           </div>
         </div>
-      </section>
-      )}
+      </div>
 
       {/* Shop by Occasion & Weave Quick Strip */}
-      <section className="bg-sandstone-card/55 border-b border-antique-gold/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 relative flex items-center">
+      <div className="px-3 sm:px-5 mt-3">
+      <section className="max-w-[1440px] mx-auto rounded bg-sandstone-card/55 border border-antique-gold/30">
+        <div className="px-4 sm:px-6 py-3 relative flex items-center">
           {canScrollLeft && (
             <button
               type="button"
@@ -342,7 +347,7 @@ export default function HomePage() {
               <Link
                 key={pill.label}
                 href={pill.href}
-                className="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-ivory-silk border border-antique-gold/50 text-kanjeevaram-maroon hover:bg-kanjeevaram-maroon hover:text-ivory-silk hover:border-kanjeevaram-maroon transition"
+                className="shrink-0 px-3.5 py-1.5 rounded text-xs font-medium bg-ivory-silk border border-antique-gold/50 text-kanjeevaram-maroon hover:bg-kanjeevaram-maroon hover:text-ivory-silk hover:border-kanjeevaram-maroon transition"
               >
                 {pill.label}
               </Link>
@@ -360,10 +365,11 @@ export default function HomePage() {
           )}
         </div>
       </section>
+      </div>
 
       {/* Featured Limited Weaves */}
       {featured.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
+        <section className="max-w-[1440px] mx-auto px-3 sm:px-5 pt-10 sm:pt-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-7 gap-4">
             <div>
               <p className="text-xs uppercase tracking-widest text-kanjeevaram-maroon font-semibold">
@@ -419,8 +425,8 @@ export default function HomePage() {
                       </span>
                     )}
                     {item.loom_hours && (
-                      <span className="hidden sm:inline-flex items-center gap-1 absolute bottom-2 left-2 px-2 py-0.5 text-[10px] font-medium rounded-full bg-charcoal-ink/75 text-ivory-silk backdrop-blur-sm">
-                        <Clock className="w-3 h-3 text-gold-shimmer" />
+                      <span className="inline-flex items-center gap-1 absolute bottom-2 left-2 px-2 py-0.5 text-[10px] font-medium rounded bg-charcoal-ink/75 text-ivory-silk backdrop-blur-sm tabular-nums">
+                        <Clock className="w-3 h-3 text-gold-shimmer shrink-0" />
                         {item.loom_hours}h
                       </span>
                     )}
@@ -456,8 +462,9 @@ export default function HomePage() {
       )}
 
       {/* Contrast Heritage Provenance Band */}
-      <section className="mt-16 bg-kanjeevaram-maroon text-ivory-silk border-y border-antique-gold/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="px-3 sm:px-5 mt-14">
+      <section className="max-w-[1440px] mx-auto rounded bg-kanjeevaram-maroon text-ivory-silk border border-antique-gold/50">
+        <div className="px-4 sm:px-8 py-10 grid grid-cols-2 lg:grid-cols-4 gap-6">
           {[
             {
               icon: Award,
@@ -495,9 +502,10 @@ export default function HomePage() {
           })}
         </div>
       </section>
+      </div>
 
       {/* Weaver Cluster Spotlight — Editorial Photography Cards */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-6">
+      <section className="max-w-[1440px] mx-auto px-3 sm:px-5 pt-8 pb-6">
         <OrnateDivider label="Invite-Only Loom Clusters" />
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
           <div>
@@ -570,7 +578,7 @@ export default function HomePage() {
       </section>
 
       {/* Bespoke Commission Split Editorial Feature */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
+      <section className="max-w-[1440px] mx-auto px-3 sm:px-5 pb-12">
         <OrnateDivider label="Bespoke Atelier" />
         <div className="bg-sandstone-card border border-antique-gold rounded-2xl overflow-hidden grid lg:grid-cols-12 items-stretch shadow-sm">
           <div className="lg:col-span-5 relative min-h-[260px] lg:min-h-full">
@@ -580,7 +588,7 @@ export default function HomePage() {
               className="absolute inset-0 w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-deep-maroon/80 via-transparent to-transparent" />
-            <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ivory-silk/95 text-kanjeevaram-maroon text-[11px] font-semibold border border-antique-gold">
+            <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded bg-ivory-silk/95 text-kanjeevaram-maroon text-[11px] font-semibold border border-antique-gold">
               <Video className="w-3.5 h-3.5" />
               Atelier Live • Video &amp; Chat
             </span>

@@ -320,7 +320,7 @@ export default function SavedAddressesPage() {
                   <p className="text-muted-bronze">{addr.phone}</p>
                 </div>
                 {addr.is_default && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-kanjeevaram-maroon text-ivory-silk text-[10px] font-semibold">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-kanjeevaram-maroon text-ivory-silk text-[10px] font-semibold">
                     <CheckCircle2 className="w-3 h-3" />
                     Default
                   </span>

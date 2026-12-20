@@ -30,23 +30,35 @@ class OtpLoginRequest(BaseModel):
 
 
 class ReverseOtpInitRequest(BaseModel):
-    phone: str = Field(min_length=8, max_length=15)
+    phone: Optional[str] = Field(default=None, max_length=15)
     purpose: Literal["signup", "login"] = "signup"
 
 
 class ReverseOtpLoginRequest(BaseModel):
-    phone: str = Field(min_length=8, max_length=15)
+    phone: Optional[str] = Field(default=None, max_length=15)
     challenge_id: str = Field(min_length=8, max_length=64)
 
 
 class RegisterRequest(BaseModel):
     full_name: str = Field(min_length=2, max_length=150)
-    phone: str = Field(min_length=8, max_length=15)
+    phone: Optional[str] = Field(default=None, max_length=15)
     email: EmailStr
-    password: str = Field(min_length=6)
+    password: str = Field(min_length=8, max_length=128)
     otp: Optional[str] = Field(default=None, min_length=4, max_length=8)
     challenge_id: Optional[str] = Field(default=None, min_length=8, max_length=64)
     gstin: Optional[str] = None
+    age_confirmed: bool = False
+    terms_accepted: bool = False
+    marketing_opt_in: bool = False
+    turnstile_token: Optional[str] = None
+
+
+class PrivacyPreferencesUpdate(BaseModel):
+    marketing_opt_in: bool
+
+
+class DataDeletionRequestIn(BaseModel):
+    reason: Optional[str] = Field(default=None, max_length=500)
 
 
 class LoginRequest(BaseModel):
@@ -62,6 +74,11 @@ class UserOut(BaseModel):
     role: UserRole
     gstin: Optional[str] = None
     is_active: bool
+    age_verified: bool = False
+    terms_accepted_at: Optional[datetime] = None
+    privacy_policy_version: Optional[str] = None
+    marketing_opt_in: bool = False
+    deletion_requested_at: Optional[datetime] = None
     created_at: datetime
 
     model_config = {"from_attributes": True}

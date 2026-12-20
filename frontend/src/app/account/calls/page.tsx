@@ -113,10 +113,10 @@ export default function AccountCallsPage() {
                   <span className="ml-2 text-charcoal-ink font-medium">&bull; {log.occasion}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-antique-gold/20 text-kanjeevaram-maroon font-semibold">
+                  <span className="px-2.5 py-0.5 rounded bg-antique-gold/20 text-kanjeevaram-maroon font-semibold">
                     Call: {log.call_status}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-ivory-silk border border-antique-gold/40 text-muted-bronze font-semibold">
+                  <span className="px-2.5 py-0.5 rounded bg-ivory-silk border border-antique-gold/40 text-muted-bronze font-semibold">
                     {log.status}
                   </span>
                 </div>

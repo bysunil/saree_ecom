@@ -40,7 +40,7 @@ from app.services.order_engine import (
     build_checkout_preview,
     evaluate_cancellation_preview,
 )
-from app.services.policy_resolver import resolve_effective_policy
+from app.services.policy_resolver import resolve_effective_policies_batch, resolve_effective_policy
 from app.services.razorpay_client import RazorpayService
 from app.workers.tasks import (
     create_delhivery_shipments_for_order,
@@ -67,7 +67,9 @@ async def _load_checkout_lines(
     )
     if for_update:
         stmt = stmt.with_for_update()
-    products = {p.id: p for p in (await db.execute(stmt)).scalars().all()}
+    products_list = list((await db.execute(stmt)).scalars().all())
+    products = {p.id: p for p in products_list}
+    policies_by_product = await resolve_effective_policies_batch(db, products_list)
 
     lines: list[CheckoutLineInput] = []
     for item in items:
@@ -83,9 +85,7 @@ async def _load_checkout_lines(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=f"Product not available: only {product.stock_qty} left for '{product.title}'.",
             )
-        policy = await resolve_effective_policy(
-            db, product.id, product.category_id, product.weaver_id
-        )
+        policy = policies_by_product[product.id]
         gst_rate = Decimal(str(product.category.gst_rate if product.category else "5.00"))
         lines.append(
             CheckoutLineInput(

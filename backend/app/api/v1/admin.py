@@ -8,12 +8,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.api.deps import require_roles
+from app.core.audit import log_admin_action
 from app.core.database import get_db
 from app.models import (
+    AdminAuditLog,
     BespokeRequest,
     BespokeStatus,
     Category,
     Coupon,
+    DataPrivacyRequest,
     OrderItem,
     ParentOrder,
     PaymentStatus,
@@ -113,6 +116,14 @@ async def upsert_policy(
     rule.refund_delivery_fee_on_cancel = payload.refund_delivery_fee_on_cancel
     rule.delivery_fee_amount = payload.delivery_fee_amount
 
+    await log_admin_action(
+        db,
+        admin_id=admin.id,
+        action="POLICY_UPSERT",
+        target_type="PolicyRule",
+        target_id=str(rule.id),
+        details={"scope_type": rule.scope_type.value, "scope_id": str(rule.scope_id) if rule.scope_id else None},
+    )
     await db.commit()
     await db.refresh(rule)
     return {"id": str(rule.id), "scope_type": rule.scope_type.value, "status": "saved"}
@@ -201,6 +212,14 @@ async def settle_weaver_payout(
         admin_id=admin.id,
         notes=payload.notes,
     )
+    await log_admin_action(
+        db,
+        admin_id=admin.id,
+        action="WEAVER_SETTLE_PAYOUT",
+        target_type="Weaver",
+        target_id=str(weaver_id),
+        details={"amount": str(payload.amount), "utr_reference": payload.utr_reference},
+    )
     await db.commit()
     return {"id": str(entry.id), "status": "SETTLED", "utr_reference": entry.utr_reference}
 
@@ -235,6 +254,14 @@ async def admin_create_product(
                 display_order=m.get("display_order", idx),
             )
         )
+    await log_admin_action(
+        db,
+        admin_id=admin.id,
+        action="PRODUCT_CREATE",
+        target_type="Product",
+        target_id=str(product.id),
+        details={"sku": product.sku, "slug": product.slug},
+    )
     await db.commit()
     return {"id": str(product.id), "slug": product.slug, "status": product.status.value}
 
@@ -323,6 +350,14 @@ async def admin_update_product(
             )
         )
 
+    await log_admin_action(
+        db,
+        admin_id=admin.id,
+        action="PRODUCT_CREATE",
+        target_type="Product",
+        target_id=str(product.id),
+        details={"sku": product.sku, "slug": product.slug},
+    )
     await db.commit()
     return {"id": str(product.id), "slug": product.slug, "status": product.status.value}
 
@@ -363,6 +398,13 @@ async def admin_delete_product(
             "detail": "Product is linked to existing orders and was hidden (moved to DRAFT).",
         }
 
+    await log_admin_action(
+        db,
+        admin_id=admin.id,
+        action="PRODUCT_DELETE",
+        target_type="Product",
+        target_id=str(product_id),
+    )
     await db.delete(product)
     await db.commit()
     return {"status": "deleted"}
@@ -1113,3 +1155,54 @@ async def admin_dashboard_insights(
         )[:8],
         "weavers": [{"id": str(w.id), "name": w.name} for w in all_weavers],
     }
+
+
+@router.get("/admin/audit-logs")
+async def list_admin_audit_logs(
+    limit: int = Query(default=100, ge=1, le=500),
+    admin: User = Depends(require_roles(OPS_ROLES)),
+    db: AsyncSession = Depends(get_db),
+):
+    rows = (
+        await db.execute(
+            select(AdminAuditLog).order_by(AdminAuditLog.created_at.desc()).limit(limit)
+        )
+    ).scalars().all()
+    return [
+        {
+            "id": str(r.id),
+            "admin_id": str(r.admin_id),
+            "action": r.action,
+            "target_type": r.target_type,
+            "target_id": r.target_id,
+            "details": r.details,
+            "ip_address": r.ip_address,
+            "created_at": r.created_at.isoformat(),
+        }
+        for r in rows
+    ]
+
+
+@router.get("/admin/privacy-requests")
+async def list_privacy_requests(
+    limit: int = Query(default=100, ge=1, le=500),
+    admin: User = Depends(require_roles(OPS_ROLES)),
+    db: AsyncSession = Depends(get_db),
+):
+    rows = (
+        await db.execute(
+            select(DataPrivacyRequest).order_by(DataPrivacyRequest.created_at.desc()).limit(limit)
+        )
+    ).scalars().all()
+    return [
+        {
+            "id": str(r.id),
+            "user_id": str(r.user_id),
+            "request_type": r.request_type,
+            "status": r.status,
+            "notes": r.notes,
+            "created_at": r.created_at.isoformat(),
+            "completed_at": r.completed_at.isoformat() if r.completed_at else None,
+        }
+        for r in rows
+    ]

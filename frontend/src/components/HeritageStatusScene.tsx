@@ -224,7 +224,7 @@ export function HeritageStatusScene({
         <div className="relative z-10 space-y-4">
           <StatusIllustration status={status} />
 
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ivory-silk border border-antique-gold/50 text-[11px] uppercase tracking-[0.2em] text-kanjeevaram-maroon font-semibold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-ivory-silk border border-antique-gold/50 text-[11px] uppercase tracking-[0.2em] text-kanjeevaram-maroon font-semibold">
             {status === 403 && <ShieldAlert className="w-3.5 h-3.5 text-antique-gold" />}
             {meta.badge}
           </span>

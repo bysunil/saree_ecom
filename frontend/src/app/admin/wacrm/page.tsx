@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { MessageCircle, CheckCircle2, AlertCircle, RefreshCw, KeyRound } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
 interface WacrmSetup {
   base_url: string;
@@ -208,7 +209,10 @@ export default function AdminWacrmPage() {
           </div>
 
           <div>
-            <label className="block font-medium mb-1">Business WhatsApp Number (+91)</label>
+            <label className="flex items-center gap-1.5 font-medium mb-1">
+              <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
+              Business WhatsApp Number (+91)
+            </label>
             <input
               value={whatsappPhone}
               onChange={(e) => setWhatsappPhone(e.target.value)}
@@ -374,7 +378,8 @@ export default function AdminWacrmPage() {
           </div>
 
           <div className="bg-ivory-silk rounded-lg p-4 border border-antique-gold/30 space-y-2">
-            <h3 className="font-semibold text-kanjeevaram-maroon">
+            <h3 className="font-semibold text-kanjeevaram-maroon flex items-center gap-1.5">
+              <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
               WhatsApp Templates ({activity?.messages.length ?? 0})
             </h3>
             {activity?.messages.length ? (

@@ -547,7 +547,7 @@ export default function AdminDashboardPage() {
                   {data.payment_status_breakdown.map((ps) => (
                     <span
                       key={ps.status}
-                      className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-ivory-silk border border-antique-gold/40 text-charcoal-ink"
+                      className="px-2.5 py-1 rounded text-[10px] font-semibold bg-ivory-silk border border-antique-gold/40 text-charcoal-ink"
                     >
                       {ps.status}: {ps.orders} ({formatINR(ps.amount)})
                     </span>

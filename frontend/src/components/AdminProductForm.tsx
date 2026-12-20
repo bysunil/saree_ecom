@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Upload, X } from "lucide-react";
+import { Upload, X } from "lucide-react";
 import { apiFetch, uploadMediaFile } from "@/lib/api";
 import { ImageCropModal } from "@/components/ImageCropModal";
 import { HeritageSelect } from "@/components/ui/HeritageSelect";
@@ -269,16 +269,6 @@ export function AdminProductForm({ productId }: { productId?: string }) {
 
   return (
     <div className="max-w-4xl mx-auto space-y-5 pb-8">
-      <div className="flex items-center justify-between gap-3">
-        <Link
-          href="/admin/catalog"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-kanjeevaram-maroon hover:underline"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          Back to Products
-        </Link>
-      </div>
-
       {errMsg && (
         <div className="p-3 bg-error/10 border border-error text-error text-xs rounded-lg">
           {errMsg}

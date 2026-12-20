@@ -149,7 +149,8 @@ def test_auth_catalog_and_checkout_flow(client: TestClient):
     assert otp_resp.status_code == 200
     otp_code = client.sent_otps[-1]  # type: ignore[attr-defined]
 
-    reg = client.post(
+    # 1a. Reject registration without age confirmation & terms acceptance
+    missing_consent = client.post(
         "/api/v1/auth/register",
         json={
             "full_name": "Priya Nair",
@@ -159,7 +160,25 @@ def test_auth_catalog_and_checkout_flow(client: TestClient):
             "otp": otp_code,
         },
     )
+    assert missing_consent.status_code == 400
+
+    reg = client.post(
+        "/api/v1/auth/register",
+        json={
+            "full_name": "Priya Nair",
+            "phone": "+919876543210",
+            "email": "priya@test.in",
+            "password": "Password123",
+            "otp": otp_code,
+            "age_confirmed": True,
+            "terms_accepted": True,
+            "marketing_opt_in": False,
+        },
+    )
     assert reg.status_code == 201
+    assert reg.json()["user"]["age_verified"] is True
+    assert reg.json()["user"]["privacy_policy_version"] is not None
+    assert reg.json()["user"]["marketing_opt_in"] is False
     token = reg.json()["access_token"]
     headers = {"Authorization": f"Bearer {token}"}
 
@@ -238,6 +257,8 @@ def test_auth_catalog_and_checkout_flow(client: TestClient):
     assert client.get("/api/v1/admin/orders", headers=headers).status_code == 403
     assert client.get("/api/v1/admin/banners", headers=headers).status_code == 403
     assert client.get("/api/v1/admin/weavers", headers=headers).status_code == 403
+    assert client.get("/api/v1/admin/audit-logs", headers=headers).status_code == 403
+    assert client.get("/api/v1/admin/privacy-requests", headers=headers).status_code == 403
     assert (
         client.post(
             "/api/v1/media/presign",
@@ -246,3 +267,17 @@ def test_auth_catalog_and_checkout_flow(client: TestClient):
         ).status_code
         == 403
     )
+
+    # 6. Privacy self-service export & deletion request
+    export_res = client.get("/api/v1/auth/privacy/export", headers=headers)
+    assert export_res.status_code == 200
+    assert export_res.json()["profile"]["email"] == "priya@test.in"
+    del_res = client.post(
+        "/api/v1/auth/privacy/delete-request",
+        headers=headers,
+        json={"reason": "Testing deletion flow"},
+    )
+    assert del_res.status_code == 202
+    assert del_res.json()["status"] == "PENDING"
+    cancel_del = client.delete("/api/v1/auth/privacy/delete-request", headers=headers)
+    assert cancel_del.status_code == 200

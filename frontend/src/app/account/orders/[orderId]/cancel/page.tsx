@@ -162,7 +162,7 @@ function CancelOrderWizardInner() {
           {error || "Missing shipment selection."}
         </div>
         <Link href="/account/orders" className="text-xs text-kanjeevaram-maroon underline">
-          Back to My Orders
+          View My Orders
         </Link>
       </div>
     );
@@ -205,7 +205,7 @@ function CancelOrderWizardInner() {
       {/* Step Indicator */}
       <div className="flex items-center gap-2 text-xs font-medium">
         <span
-          className={`px-3 py-1 rounded-full ${
+          className={`px-3 py-1 rounded ${
             step === "reason"
               ? "bg-kanjeevaram-maroon text-ivory-silk"
               : "bg-sandstone-card text-charcoal-ink/70 border border-antique-gold/40"
@@ -215,7 +215,7 @@ function CancelOrderWizardInner() {
         </span>
         <span className="text-muted-bronze">&rarr;</span>
         <span
-          className={`px-3 py-1 rounded-full ${
+          className={`px-3 py-1 rounded ${
             step === "breakup"
               ? "bg-kanjeevaram-maroon text-ivory-silk"
               : "bg-sandstone-card text-charcoal-ink/70 border border-antique-gold/40"

@@ -175,7 +175,7 @@ export default function MyOrdersPage() {
                         })}{" "}
                         • {totalItems} {totalItems === 1 ? "item" : "items"}
                       </p>
-                      <span className="inline-block mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-antique-gold/20 text-kanjeevaram-maroon border border-antique-gold/45">
+                      <span className="inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-antique-gold/20 text-kanjeevaram-maroon border border-antique-gold/45">
                         {summaryStatus}
                       </span>
                     </div>

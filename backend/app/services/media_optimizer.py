@@ -61,6 +61,16 @@ def optimize_image_lossless(data: bytes, filename: str) -> tuple[bytes, str]:
                 if len(png_bytes) < len(best_bytes):
                     best_bytes = png_bytes
 
+            if ext in {".jpg", ".jpeg"} and img.info.get("exif"):
+                # Strip EXIF metadata (GPS, camera serial) from kept JPEGs
+                jpg_buf = io.BytesIO()
+                rgb_img = img.convert("RGB") if img.mode != "RGB" else img
+                jpg_kwargs: dict = {"format": "JPEG", "quality": 95, "optimize": True}
+                if icc_profile:
+                    jpg_kwargs["icc_profile"] = icc_profile
+                rgb_img.save(jpg_buf, **jpg_kwargs)
+                best_bytes = jpg_buf.getvalue()
+
             if len(webp_bytes) < len(best_bytes):
                 best_bytes = webp_bytes
                 best_filename = f"{path.stem}.webp"

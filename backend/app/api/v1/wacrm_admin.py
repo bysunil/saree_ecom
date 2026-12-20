@@ -213,30 +213,3 @@ async def test_wacrm_connection(
     await db.commit()
     await db.refresh(row)
     return _serialize(row)
-
-
-@router.get("/admin/wacrm/activity")
-async def get_wacrm_activity(
-    admin: User = Depends(require_roles(OPS_ROLES)),
-    db: AsyncSession = Depends(get_db),
-):
-    row = await _get_or_create_settings(db)
-    headers = {"Authorization": f"Bearer {row.api_key}"} if row.api_key else {}
-    try:
-        async with httpx.AsyncClient(timeout=6.0) as client:
-            contacts_resp = await client.get(f"{row.base_url}/api/contacts", headers=headers)
-            deals_resp = await client.get(f"{row.base_url}/api/deals", headers=headers)
-            messages_resp = await client.get(f"{row.base_url}/api/messages", headers=headers)
-            return {
-                "reachable": True,
-                "contacts": contacts_resp.json() if contacts_resp.status_code == 200 else [],
-                "deals": deals_resp.json() if deals_resp.status_code == 200 else [],
-                "messages": messages_resp.json() if messages_resp.status_code == 200 else [],
-            }
-    except Exception:
-        return {
-            "reachable": False,
-            "contacts": [],
-            "deals": [],
-            "messages": [],
-        }

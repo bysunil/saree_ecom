@@ -6,7 +6,6 @@ import { useParams } from "next/navigation";
 import { apiFetch, formatINR } from "@/lib/api";
 import { HeritageSelect } from "@/components/ui/HeritageSelect";
 import {
-  ArrowLeft,
   ChevronDown,
   ChevronUp,
   MapPin,
@@ -193,16 +192,15 @@ export default function AdminOrderDetailPage() {
   if (error || !order) {
     return (
       <div className="space-y-4">
-        <Link
-          href="/admin/orders"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-kanjeevaram-maroon hover:underline"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Orders
-        </Link>
         <div className="p-6 bg-sandstone-card border border-antique-gold/50 rounded-lg text-sm text-error">
           {error || "Order not found."}
         </div>
+        <Link
+          href="/admin/orders"
+          className="inline-block text-xs font-medium text-kanjeevaram-maroon hover:underline"
+        >
+          View All Orders
+        </Link>
       </div>
     );
   }
@@ -211,15 +209,8 @@ export default function AdminOrderDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/admin/orders"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-kanjeevaram-maroon hover:underline"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Orders
-        </Link>
-        {order.created_at && (
+      {order.created_at && (
+        <div className="flex justify-end">
           <span className="text-xs text-muted-bronze">
             Ordered on{" "}
             <strong className="text-charcoal-ink">
@@ -229,8 +220,8 @@ export default function AdminOrderDetailPage() {
               })}
             </strong>
           </span>
-        )}
-      </div>
+        </div>
+      )}
 
       {message && (
         <div className="p-3 bg-antique-gold/15 border border-antique-gold text-kanjeevaram-maroon text-xs rounded-lg">
@@ -245,11 +236,11 @@ export default function AdminOrderDetailPage() {
             <h1 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
               {order.order_number}
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-antique-gold/20 text-kanjeevaram-maroon border border-antique-gold/50">
+            <span className="px-2.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider bg-antique-gold/20 text-kanjeevaram-maroon border border-antique-gold/50">
               {order.payment_status}
             </span>
             {order.payment_mode && (
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-ivory-silk text-charcoal-ink border border-antique-gold/40">
+              <span className="px-2.5 py-0.5 rounded text-[11px] font-medium bg-ivory-silk text-charcoal-ink border border-antique-gold/40">
                 {order.payment_mode}
               </span>
             )}

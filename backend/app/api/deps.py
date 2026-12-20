@@ -1,3 +1,4 @@
+import logging
 from typing import Iterable, Optional
 from uuid import UUID
 
@@ -11,6 +12,7 @@ from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.models import User, UserRole
 
+logger = logging.getLogger(__name__)
 bearer_scheme = HTTPBearer(auto_error=False)
 settings = get_settings()
 
@@ -58,8 +60,14 @@ async def get_current_user(
 def require_roles(allowed_roles: Iterable[UserRole]):
     allowed = set(allowed_roles)
 
-    async def _role_checker(user: User = Depends(get_current_user)) -> User:
+    async def _role_checker(request: Request, user: User = Depends(get_current_user)) -> User:
         if user.role not in allowed:
+            logger.warning(
+                "SECURITY_EVENT forbidden_role user=%s role=%s path=%s",
+                user.id,
+                user.role.value,
+                request.url.path,
+            )
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Insufficient permissions",

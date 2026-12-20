@@ -139,3 +139,38 @@ async def send_bespoke_link_email(
     return await EmailService().send_email(
         to_email, f"Bespoke {stage_label}: {request_number} | Kalyani Heritage", html
     )
+
+
+def build_marketing_footer_html(to_email: str) -> str:
+    """CAN-SPAM compliant footer with physical postal address & one-click unsubscribe."""
+    import hashlib
+    import hmac
+    from urllib.parse import quote
+
+    settings = get_settings()
+    norm = to_email.strip().lower()
+    token = hmac.new(
+        settings.JWT_SECRET_KEY.encode("utf-8"),
+        f"unsubscribe:{norm}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    unsub_url = f"{settings.APP_PUBLIC_URL.rstrip('/')}/api/v1/auth/unsubscribe?email={quote(norm)}&token={token}"
+    return (
+        '<hr style="margin-top:24px;border:none;border-top:1px solid #d9ccb8;" />'
+        '<p style="font-size:11px;color:#6b5e55;line-height:1.5;">'
+        f"<strong>{settings.SELLER_LEGAL_NAME}</strong><br/>"
+        f"{settings.SELLER_ADDRESS}<br/>"
+        f"Support: {settings.SUPPORT_EMAIL} | {settings.SUPPORT_PHONE}<br/>"
+        f'<a href="{unsub_url}" style="color:#5b1422;">One-click unsubscribe</a> '
+        "from promotional emails at any time."
+        "</p>"
+    )
+
+
+async def send_marketing_email(
+    to_email: str,
+    subject: str,
+    body_html: str,
+) -> bool:
+    html = f"{body_html}{build_marketing_footer_html(to_email)}"
+    return await EmailService().send_email(to_email, subject, html)

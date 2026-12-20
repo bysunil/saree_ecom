@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { OrderDetailView, ParentOrderDetail } from "@/components/OrderDetailView";
 
@@ -28,14 +26,6 @@ export default function OrderDetailPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
-      <Link
-        href="/account/orders"
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-kanjeevaram-maroon hover:underline"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" />
-        Back to My Orders
-      </Link>
-
       {loading ? (
         <p className="text-sm text-charcoal-ink/70">Loading order details...</p>
       ) : error || !order ? (
