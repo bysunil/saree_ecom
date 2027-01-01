@@ -28,6 +28,7 @@ from app.models import (
 from app.services.delhivery_client import apply_delhivery_status_update
 from app.services.email_service import send_order_confirmation_email
 from app.services.inventory_lock import publish_inventory_event, release_product_lock
+from app.services.openwa_client import OpenWAClient, strip_chat_id_to_digits
 from app.services.invoice_service import generate_gst_invoice_pdf
 from app.services.razorpay_client import RazorpayService
 from app.services.wacrm_client import WacrmClient
@@ -170,6 +171,114 @@ async def razorpay_webhook(
     return {"status": "ignored", "event": event}
 
 
+async def _try_verify_reverse_otp(sender_phone: str, message_text: str) -> dict | None:
+    """Shared Reverse OTP verifier used by both wacrm and OpenWA inbound webhooks."""
+    if not message_text:
+        return None
+    code_match = re.search(r"\b(KLY-[A-F0-9]{6})\b", str(message_text).upper())
+    if not code_match:
+        return None
+    code = code_match.group(1)
+    redis = await get_redis()
+    challenge_id = await redis.get(f"reverse_otp:code:{code}")
+    if not challenge_id:
+        return None
+    ch_key = f"reverse_otp:challenge:{challenge_id}"
+    raw_ch = await redis.get(ch_key)
+    if not raw_ch:
+        return None
+
+    ch_data = json.loads(raw_ch)
+    expected_digits = ch_data.get("phone_digits", "")
+    sender_digits = strip_chat_id_to_digits(sender_phone)
+    if not expected_digits:
+        # Zero-input Reverse OTP: capture verified sender phone directly from WhatsApp
+        if not sender_digits or len(sender_digits) < 8:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Missing sender phone for WhatsApp verification",
+            )
+        ch_data["phone"] = f"+{sender_digits}"
+        ch_data["phone_digits"] = sender_digits
+        phone_ok = True
+    else:
+        phone_ok = bool(sender_digits) and (
+            sender_digits == expected_digits
+            or (
+                len(sender_digits) >= 10
+                and len(expected_digits) >= 10
+                and sender_digits[-10:] == expected_digits[-10:]
+            )
+        )
+    if not phone_ok:
+        return None
+
+    ch_data["verified"] = True
+    ttl = await redis.ttl(ch_key)
+    await redis.set(
+        ch_key,
+        json.dumps(ch_data),
+        ex=max(30, ttl if ttl and ttl > 0 else 300),
+    )
+    await redis.delete(f"reverse_otp:code:{code}")
+    return {
+        "status": "reverse_otp_verified",
+        "challenge_id": challenge_id,
+        "phone": ch_data.get("phone"),
+    }
+
+
+@router.post("/webhooks/openwa")
+async def openwa_webhook(
+    request: Request,
+    x_openwa_signature: str | None = Header(default=None),
+    x_webhook_signature: str | None = Header(default=None),
+    x_hub_signature_256: str | None = Header(default=None),
+):
+    """
+    Inbound webhook receiver for self-hosted OpenWA (https://openwa.dev) dev gateway.
+    Verifies HMAC-SHA256 signature and processes Reverse WhatsApp OTP codes (KLY-XXXXXX).
+    """
+    await enforce_rate_limit("webhook_openwa", limit=180, window_seconds=60, request=request)
+    raw_body = await request.body()
+    sig = x_openwa_signature or x_webhook_signature or x_hub_signature_256
+    client = OpenWAClient()
+    if not client.verify_inbound_signature(raw_body, sig):
+        logger.warning("SECURITY_EVENT invalid_webhook_signature provider=openwa")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid OpenWA signature"
+        )
+
+    payload = json.loads(raw_body.decode("utf-8"))
+    event = str(payload.get("event") or payload.get("type") or "").lower()
+    data = payload.get("data") if isinstance(payload.get("data"), dict) else payload
+
+    # Extract sender and text across OpenWA / whatsapp-web.js / Baileys event shapes
+    sender_phone = str(
+        data.get("from")
+        or data.get("sender")
+        or data.get("chatId")
+        or data.get("phone")
+        or payload.get("from")
+        or ""
+    ).strip()
+    message_text = str(
+        data.get("body")
+        or data.get("text")
+        or data.get("message")
+        or payload.get("body")
+        or payload.get("text")
+        or ""
+    )
+
+    if event in ("", "message", "message.received", "message_received"):
+        verified = await _try_verify_reverse_otp(sender_phone, message_text)
+        if verified:
+            return verified
+
+    return {"status": "received", "provider": "openwa", "event": event or "unknown"}
+
+
 @router.post("/webhooks/wacrm-inbound")
 async def wacrm_inbound_webhook(
     request: Request,
@@ -190,53 +299,9 @@ async def wacrm_inbound_webhook(
     sender_phone = str(payload.get("phone") or payload.get("from") or "").strip()
 
     # Reverse OTP inbound WhatsApp verification: match KLY-XXXXXX code
-    if message_text:
-        code_match = re.search(r"\b(KLY-[A-F0-9]{6})\b", str(message_text).upper())
-        if code_match:
-            code = code_match.group(1)
-            redis = await get_redis()
-            challenge_id = await redis.get(f"reverse_otp:code:{code}")
-            if challenge_id:
-                ch_key = f"reverse_otp:challenge:{challenge_id}"
-                raw_ch = await redis.get(ch_key)
-                if raw_ch:
-                    ch_data = json.loads(raw_ch)
-                    expected_digits = ch_data.get("phone_digits", "")
-                    sender_digits = "".join(ch for ch in sender_phone if ch.isdigit())
-                    if not expected_digits:
-                        # Zero-input Reverse OTP: capture verified sender phone directly from WhatsApp
-                        if not sender_digits or len(sender_digits) < 8:
-                            raise HTTPException(
-                                status_code=status.HTTP_400_BAD_REQUEST,
-                                detail="Missing sender phone for WhatsApp verification",
-                            )
-                        ch_data["phone"] = f"+{sender_digits}"
-                        ch_data["phone_digits"] = sender_digits
-                        phone_ok = True
-                    else:
-                        phone_ok = (
-                            not sender_digits
-                            or sender_digits == expected_digits
-                            or (
-                                len(sender_digits) >= 10
-                                and len(expected_digits) >= 10
-                                and sender_digits[-10:] == expected_digits[-10:]
-                            )
-                        )
-                    if phone_ok:
-                        ch_data["verified"] = True
-                        ttl = await redis.ttl(ch_key)
-                        await redis.set(
-                            ch_key,
-                            json.dumps(ch_data),
-                            ex=max(30, ttl if ttl and ttl > 0 else 300),
-                        )
-                        await redis.delete(f"reverse_otp:code:{code}")
-                        return {
-                            "status": "reverse_otp_verified",
-                            "challenge_id": challenge_id,
-                            "phone": ch_data.get("phone"),
-                        }
+    verified = await _try_verify_reverse_otp(sender_phone, message_text)
+    if verified:
+        return verified
 
     if deal_id:
         req = (

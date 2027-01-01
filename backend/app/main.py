@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 
-from app.api.v1 import admin, auth, banners, bespoke, cart, checkout, media, products, wacrm_admin, webhooks, wishlist
+from app.api.v1 import admin, auth, banners, bespoke, cart, checkout, media, openwa_admin, products, wacrm_admin, webhooks, wishlist
 from app.core.config import get_settings
 from app.core.error_monitor import record_server_error
 from app.core.redis_client import close_redis
@@ -135,6 +135,7 @@ app.include_router(admin.router, prefix=settings.API_V1_PREFIX)
 app.include_router(media.router, prefix=settings.API_V1_PREFIX)
 app.include_router(banners.router, prefix=settings.API_V1_PREFIX)
 app.include_router(wacrm_admin.router, prefix=settings.API_V1_PREFIX)
+app.include_router(openwa_admin.router, prefix=settings.API_V1_PREFIX)
 app.include_router(wishlist.router, prefix=settings.API_V1_PREFIX)
 
 

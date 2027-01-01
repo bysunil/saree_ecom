@@ -88,8 +88,29 @@ services:
     volumes:
       - wacrm_data:/data
 
+  openwa:
+    image: ghcr.io/rmyndharis/openwa:latest
+    container_name: saree_openwa
+    profiles: ["openwa"]
+    restart: unless-stopped
+    ports:
+      - "2785:2785"
+    environment:
+      NODE_ENV: production
+      PORT: 2785
+      HOME: /tmp
+      XDG_CONFIG_HOME: /tmp/.config
+      XDG_CACHE_HOME: /tmp/.cache
+    volumes:
+      - openwa_data:/app/data
+    security_opt:
+      - "no-new-privileges:true"
+    pids_limit: 2048
+    stop_grace_period: 75s
+
 volumes:
   postgres_data:
   redis_data:
   generated_invoices:
   wacrm_data:
+  openwa_data:

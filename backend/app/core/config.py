@@ -66,6 +66,13 @@ class Settings(BaseSettings):
     WACRM_WEBHOOK_SECRET: str = "dev-wacrm-webhook-secret"
     WHATSAPP_BUSINESS_NUMBER: str = "919820011223"
 
+    # OpenWA (dev self-hosted WhatsApp gateway — https://openwa.dev)
+    OPENWA_ENABLED: bool = False
+    OPENWA_BASE_URL: str = "http://localhost:2785"
+    OPENWA_API_KEY: str = ""
+    OPENWA_SESSION_ID: str = "default"
+    OPENWA_WEBHOOK_SECRET: str = "dev-openwa-webhook-secret"
+
     # Cloudflare R2
     R2_ACCOUNT_ID: str = ""
     R2_ACCESS_KEY_ID: str = ""
