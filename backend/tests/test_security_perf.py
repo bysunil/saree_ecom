@@ -218,3 +218,53 @@ def test_jwt_logout_all_bumps_token_version(sec_env):
     # Both devices' tokens are now rejected immediately
     assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token_device_a}"}).status_code == 401
     assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token_device_b}"}).status_code == 401
+
+
+def test_checkout_idempotency_prevents_double_charge(sec_env):
+    client, token, _, prod_id = sec_env
+    headers = {"Authorization": f"Bearer {token}"}
+
+    addr = client.post(
+        "/api/v1/addresses",
+        headers=headers,
+        json={
+            "full_name": "Test Buyer",
+            "phone": "+919999900001",
+            "line1": "10 Silk Street",
+            "city": "Bengaluru",
+            "state_code": "KA",
+            "pincode": "560001",
+            "is_default": True,
+        },
+    )
+    assert addr.status_code == 201
+    address_id = addr.json()["id"]
+
+    idem_headers = {**headers, "Idempotency-Key": "idem-double-tap-001"}
+    payload = {
+        "items": [{"product_id": str(prod_id), "quantity": 1}],
+        "address_id": address_id,
+        "payment_mode": "PREPAID",
+    }
+
+    first = client.post("/api/v1/checkout/create-order", headers=idem_headers, json=payload)
+    assert first.status_code == 201
+
+    # Simulate double tap with the exact same Idempotency-Key
+    second = client.post("/api/v1/checkout/create-order", headers=idem_headers, json=payload)
+    assert second.status_code == 201
+    assert second.json()["parent_order_id"] == first.json()["parent_order_id"]
+    assert second.json()["order_number"] == first.json()["order_number"]
+    assert second.json()["idempotent_replay"] is True
+
+
+def test_error_spike_monitor_logs_critical_alert(caplog):
+    from app.core.error_monitor import _error_timestamps, record_server_error
+    import app.core.error_monitor as em
+
+    _error_timestamps.clear()
+    em._last_alert_sent_at = 0.0
+    with caplog.at_level("CRITICAL"):
+        for _ in range(5):
+            record_server_error(500, "/api/v1/test-boom")
+    assert any("ERROR_SPIKE_ALERT" in rec.message for rec in caplog.records)

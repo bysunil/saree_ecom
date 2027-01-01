@@ -72,9 +72,24 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
 
             <div className="space-y-1.5">
               <p className="font-semibold text-gold-shimmer uppercase tracking-wider text-[11px]">
-                Policies &amp; Disclosures
+                Company &amp; Policies
               </p>
-              <ul className="space-y-1.5">
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5">
+                <li>
+                  <Link href="/about" className="hover:text-gold-shimmer transition-colors">
+                    About Us
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/contact" className="hover:text-gold-shimmer transition-colors">
+                    Contact Us
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/pricing" className="hover:text-gold-shimmer transition-colors">
+                    Pricing &amp; Shipping
+                  </Link>
+                </li>
                 <li>
                   <Link href="/legal/privacy" className="hover:text-gold-shimmer transition-colors">
                     Privacy Policy
@@ -132,16 +147,16 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
           href={isCallsList ? "/bespoke" : "/account/calls"}
           title={isCallsList ? "New Atelier Live Chat" : "Atelier Live Chat & Logs"}
           aria-label={isCallsList ? "New Atelier Live Chat" : "Atelier Live Chat & Logs"}
-          className={`t-press fixed right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded bg-kanjeevaram-maroon text-ivory-silk shadow-lg border border-outline-subtle hover:bg-deep-maroon hover:-translate-y-0.5 hover:shadow-xl ${chatBottomClass}`}
+          className={`group t-press fixed right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded bg-kanjeevaram-maroon text-ivory-silk shadow-lg border border-outline-subtle hover:bg-deep-maroon hover:-translate-y-0.5 hover:shadow-xl ${chatBottomClass}`}
         >
           {isCallsList ? (
             <>
-              <MessageSquarePlus className="w-5 h-5 text-gold-shimmer" />
+              <MessageSquarePlus className="ico-chat w-5 h-5 text-gold-shimmer" />
               <span className="text-xs font-semibold hidden sm:inline">New Chat</span>
             </>
           ) : (
             <>
-              <MessageCircle className="w-5 h-5 text-gold-shimmer" />
+              <MessageCircle className="ico-chat w-5 h-5 text-gold-shimmer" />
               <span className="text-xs font-semibold hidden sm:inline">Atelier Live</span>
             </>
           )}

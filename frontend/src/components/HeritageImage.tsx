@@ -119,9 +119,28 @@ export function HeritageImage({ src, alt, className = "" }: HeritageImageProps) 
     );
   }
 
+  const responsiveSrcSet = (() => {
+    if (!src || !src.includes("images.unsplash.com")) return undefined;
+    try {
+      const makeUrl = (width: number) => {
+        const u = new URL(src);
+        u.searchParams.set("auto", "format");
+        u.searchParams.set("fit", "crop");
+        u.searchParams.set("w", String(width));
+        u.searchParams.set("q", "75");
+        return u.toString();
+      };
+      return `${makeUrl(480)} 480w, ${makeUrl(800)} 800w, ${makeUrl(1200)} 1200w`;
+    } catch {
+      return undefined;
+    }
+  })();
+
   return (
     <img
       src={src}
+      srcSet={responsiveSrcSet}
+      sizes={responsiveSrcSet ? "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" : undefined}
       alt={alt}
       loading="lazy"
       decoding="async"

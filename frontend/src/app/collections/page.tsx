@@ -806,7 +806,7 @@ function CollectionsInner() {
                           className="absolute top-2 right-2 sm:top-3 sm:right-3 w-8 h-8 rounded-full bg-ivory-silk/90 border border-outline-subtle flex items-center justify-center text-kanjeevaram-maroon hover:bg-ivory-silk transition shadow-sm"
                         >
                           <Heart
-                            className={`w-4 h-4 ${wishlistIds.includes(p.id) ? "fill-kanjeevaram-maroon" : ""
+                            className={`ico-heart w-4 h-4 ${wishlistIds.includes(p.id) ? "fill-kanjeevaram-maroon" : ""
                               }`}
                           />
                         </button>
@@ -851,7 +851,7 @@ function CollectionsInner() {
                   type="button"
                   onClick={loadMore}
                   disabled={loadingMore}
-                  className="px-6 py-2.5 border border-antique-gold bg-sandstone-card text-kanjeevaram-maroon rounded text-xs font-semibold hover:bg-parchment-hover transition disabled:opacity-60"
+                  className="px-6 py-2.5 border border-antique-gold bg-sandstone-card text-kanjeevaram-maroon rounded text-xs font-semibold hover:bg-parchment-hover hover:border-kanjeevaram-maroon hover:shadow-sm transition disabled:opacity-60"
                 >
                   {loadingMore ? "Loading more weaves..." : "Load More Weaves"}
                 </button>

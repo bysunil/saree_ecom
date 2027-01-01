@@ -65,32 +65,48 @@ def validate_and_compute_coupon(
     if coupon is None:
         return Decimal("0.00"), False, Decimal("0.00")
 
+    if subtotal <= Decimal("0.00"):
+        raise ValueError("Cart subtotal must be greater than zero to apply a coupon")
+
     current_time = now or datetime.now(timezone.utc)
     if not coupon.is_active:
-        raise ValueError("Coupon is inactive")
+        raise ValueError(f"Coupon {coupon.code} is currently inactive")
 
     valid_from = coupon.valid_from if coupon.valid_from.tzinfo else coupon.valid_from.replace(tzinfo=timezone.utc)
     valid_until = coupon.valid_until if coupon.valid_until.tzinfo else coupon.valid_until.replace(tzinfo=timezone.utc)
-    if current_time < valid_from or current_time > valid_until:
-        raise ValueError("Coupon is expired or not yet valid")
+    if current_time < valid_from:
+        raise ValueError(f"Coupon {coupon.code} is not active yet")
+    if current_time > valid_until:
+        raise ValueError(f"Coupon {coupon.code} has expired")
 
     if coupon.usage_limit is not None and coupon.used_count >= coupon.usage_limit:
-        raise ValueError("Coupon usage limit reached")
+        raise ValueError(f"Coupon {coupon.code} usage limit has been reached")
 
-    min_order_val = Decimal(str(coupon.min_order_value or 0))
+    min_order_val = max(Decimal("0.00"), Decimal(str(coupon.min_order_value or 0)))
     if subtotal < min_order_val:
-        raise ValueError(f"Minimum order value of ₹{min_order_val} required for coupon {coupon.code}")
+        shortfall = round_money(min_order_val - subtotal)
+        raise ValueError(
+            f"Minimum order value of ₹{min_order_val:,.0f} required for {coupon.code} "
+            f"(add ₹{shortfall:,.0f} more)"
+        )
+
+    disc_value = Decimal(str(coupon.discount_value))
+    if disc_value <= Decimal("0.00"):
+        raise ValueError(f"Coupon {coupon.code} has an invalid discount value")
 
     if coupon.discount_type.upper() == "FLAT":
-        discount = Decimal(str(coupon.discount_value))
+        discount = disc_value
     elif coupon.discount_type.upper() == "PERCENT":
-        discount = round_money(subtotal * Decimal(str(coupon.discount_value)) / Decimal("100"))
+        if disc_value > Decimal("100"):
+            raise ValueError(f"Coupon {coupon.code} percentage exceeds 100%")
+        discount = round_money(subtotal * disc_value / Decimal("100"))
         if coupon.max_discount_cap is not None:
-            discount = min(discount, Decimal(str(coupon.max_discount_cap)))
+            cap = max(Decimal("0.00"), Decimal(str(coupon.max_discount_cap)))
+            discount = min(discount, cap)
     else:
         raise ValueError(f"Unsupported coupon discount_type: {coupon.discount_type}")
 
-    discount = min(round_money(discount), subtotal)
+    discount = max(Decimal("0.00"), min(round_money(discount), subtotal))
     return discount, bool(coupon.is_threshold_coupon), round_money(min_order_val)
 
 
@@ -144,15 +160,17 @@ def build_checkout_preview(
     remaining_discount = discount_amount
     for idx, wid in enumerate(weaver_ids):
         if idx == len(weaver_ids) - 1:
-            allocated_discounts[wid] = round_money(remaining_discount)
+            share = min(group_subtotals[wid], max(Decimal("0.00"), round_money(remaining_discount)))
+            allocated_discounts[wid] = share
         else:
-            share = (
+            raw_share = (
                 round_money(discount_amount * group_subtotals[wid] / subtotal)
                 if subtotal > 0
                 else Decimal("0.00")
             )
+            share = min(group_subtotals[wid], max(Decimal("0.00"), min(raw_share, remaining_discount)))
             allocated_discounts[wid] = share
-            remaining_discount -= share
+            remaining_discount = max(Decimal("0.00"), remaining_discount - share)
 
     sub_orders: list[SplitSubOrderPreview] = []
     tax_total = Decimal("0.00")

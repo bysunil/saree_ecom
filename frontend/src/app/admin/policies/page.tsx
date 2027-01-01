@@ -64,7 +64,7 @@ export default function AdminPoliciesPage() {
     <div className="grid lg:grid-cols-2 gap-8">
       <form
         onSubmit={handleSave}
-        className="bg-sandstone-card border border-outline-subtle rounded-sm p-6 space-y-4 h-fit"
+        className="min-w-0 bg-sandstone-card border border-outline-subtle rounded-sm p-6 space-y-4 h-fit"
       >
         <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
           4-Tier Policy Rule Matrix Editor

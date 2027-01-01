@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 
 from app.api.v1 import admin, auth, banners, bespoke, cart, checkout, media, products, wacrm_admin, webhooks, wishlist
 from app.core.config import get_settings
+from app.core.error_monitor import record_server_error
 from app.core.redis_client import close_redis
 
 logger = logging.getLogger(__name__)
@@ -46,6 +47,7 @@ app = FastAPI(
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+    record_server_error(500, request.url.path)
     if is_prod:
         return JSONResponse(
             status_code=500,
@@ -100,6 +102,8 @@ async def add_security_headers(request: Request, call_next):
             )
 
     response = await call_next(request)
+    if response.status_code >= 500:
+        record_server_error(response.status_code, request.url.path)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")

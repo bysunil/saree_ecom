@@ -70,9 +70,12 @@
   --motion-scale-pop: 0.97;
 }
 
+html,
 body {
   background-color: rgb(var(--bg-ivory));
   color: rgb(var(--text-ink));
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 a:focus-visible,
@@ -346,4 +349,125 @@ body::-webkit-scrollbar,
   display: none;
   width: 0;
   height: 0;
+}
+
+/* Reel-inspired Icon Micro-Animations (zero JS / zero extra packages) */
+@keyframes ico-heartbeat {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.24); }
+  65% { transform: scale(0.95); }
+}
+
+@keyframes ico-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-12deg); }
+  55% { transform: rotate(10deg); }
+  80% { transform: rotate(-4deg); }
+}
+
+@keyframes ico-bounce-y {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-3px); }
+}
+
+@keyframes ico-drop-y {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(2.5px); }
+}
+
+@keyframes ico-send-glide {
+  0% { transform: translate(0, 0); }
+  45% { transform: translate(2.5px, -2.5px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes ico-bag-tilt {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  35% { transform: rotate(-8deg) translateY(-1.5px); }
+  70% { transform: rotate(6deg) translateY(-1px); }
+}
+
+.ico-heart,
+.ico-bag,
+.ico-search,
+.ico-send,
+.ico-trash,
+.ico-upload,
+.ico-download,
+.ico-pin,
+.ico-spin,
+.ico-chat {
+  transition: transform var(--motion-duration-base) var(--motion-ease-spring);
+}
+
+.group:hover .ico-heart,
+button:hover > .ico-heart,
+a:hover > .ico-heart {
+  animation: ico-heartbeat 420ms var(--motion-ease-spring);
+}
+
+.group:hover .ico-bag,
+button:hover > .ico-bag,
+a:hover > .ico-bag {
+  animation: ico-bag-tilt 420ms var(--motion-ease-spring);
+}
+
+.group:hover .ico-search,
+button:hover > .ico-search,
+a:hover > .ico-search {
+  transform: scale(1.14) rotate(-8deg);
+}
+
+.group:hover .ico-send,
+button:hover > .ico-send {
+  animation: ico-send-glide 420ms var(--motion-ease-out);
+}
+
+.group:hover .ico-trash,
+button:hover > .ico-trash {
+  animation: ico-wiggle 380ms var(--motion-ease-out);
+}
+
+.group:hover .ico-upload,
+button:hover > .ico-upload {
+  animation: ico-bounce-y 380ms var(--motion-ease-out);
+}
+
+.group:hover .ico-download,
+button:hover > .ico-download {
+  animation: ico-drop-y 380ms var(--motion-ease-out);
+}
+
+.group:hover .ico-pin,
+button:hover > .ico-pin,
+a:hover > .ico-pin {
+  animation: ico-bounce-y 420ms var(--motion-ease-spring);
+}
+
+.group:hover .ico-spin,
+button:hover > .ico-spin {
+  transform: rotate(180deg);
+}
+
+.group:hover .ico-chat,
+button:hover > .ico-chat,
+a:hover > .ico-chat {
+  animation: ico-wiggle 440ms var(--motion-ease-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ico-heart,
+  .ico-bag,
+  .ico-search,
+  .ico-send,
+  .ico-trash,
+  .ico-upload,
+  .ico-download,
+  .ico-pin,
+  .ico-spin,
+  .ico-chat {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
 }

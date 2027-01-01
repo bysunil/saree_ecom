@@ -198,7 +198,7 @@ export function CookieConsentBanner() {
           <button
             type="button"
             onClick={() => setShowPrefs(true)}
-            className="px-3.5 py-2 rounded border border-antique-gold bg-sandstone-card text-charcoal-ink text-xs font-semibold hover:bg-parchment-hover transition"
+            className="px-3.5 py-2 rounded border border-antique-gold bg-sandstone-card text-charcoal-ink text-xs font-semibold hover:bg-parchment-hover hover:border-kanjeevaram-maroon hover:shadow-sm transition"
           >
             Preferences
           </button>

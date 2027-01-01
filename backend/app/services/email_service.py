@@ -4,6 +4,7 @@ from typing import Optional
 import httpx
 
 from app.core.config import get_settings
+from app.core.http_retry import request_with_retry
 
 logger = logging.getLogger(__name__)
 
@@ -39,44 +40,48 @@ class EmailService:
 
     async def _send_via_resend(self, to_email: str, subject: str, html_body: str) -> bool:
         try:
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                resp = await client.post(
-                    "https://api.resend.com/emails",
-                    headers={
-                        "Authorization": f"Bearer {self.api_key}",
-                        "Content-Type": "application/json",
-                    },
-                    json={
-                        "from": self.sender,
-                        "to": [to_email],
-                        "subject": subject,
-                        "html": html_body,
-                    },
-                )
-                return resp.status_code in (200, 201)
+            resp = await request_with_retry(
+                "POST",
+                "https://api.resend.com/emails",
+                timeout=10.0,
+                max_retries=3,
+                headers={
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "from": self.sender,
+                    "to": [to_email],
+                    "subject": subject,
+                    "html": html_body,
+                },
+            )
+            return resp.status_code in (200, 201)
         except Exception as exc:
-            logger.warning("Resend email failed: %s", exc)
+            logger.warning("Resend email failed after retries: %s", exc)
             return False
 
     async def _send_via_brevo(self, to_email: str, subject: str, html_body: str) -> bool:
         try:
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                resp = await client.post(
-                    "https://api.brevo.com/v3/smtp/email",
-                    headers={
-                        "api-key": self.api_key,
-                        "Content-Type": "application/json",
-                    },
-                    json={
-                        "sender": {"email": self.sender},
-                        "to": [{"email": to_email}],
-                        "subject": subject,
-                        "htmlContent": html_body,
-                    },
-                )
-                return resp.status_code in (200, 201)
+            resp = await request_with_retry(
+                "POST",
+                "https://api.brevo.com/v3/smtp/email",
+                timeout=10.0,
+                max_retries=3,
+                headers={
+                    "api-key": self.api_key,
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "sender": {"email": self.sender},
+                    "to": [{"email": to_email}],
+                    "subject": subject,
+                    "htmlContent": html_body,
+                },
+            )
+            return resp.status_code in (200, 201)
         except Exception as exc:
-            logger.warning("Brevo email failed: %s", exc)
+            logger.warning("Brevo email failed after retries: %s", exc)
             return False
 
 

@@ -322,6 +322,7 @@ class ParentOrder(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     order_number: Mapped[str] = mapped_column(String(30), unique=True, nullable=False)
+    idempotency_key: Mapped[Optional[str]] = mapped_column(String(100), unique=True, index=True, nullable=True)
     billing_invoice_number: Mapped[Optional[str]] = mapped_column(String(40), unique=True, nullable=True)
     user_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("users.id"), index=True, nullable=False

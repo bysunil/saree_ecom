@@ -190,7 +190,7 @@ export default function HomePage() {
                   <Link
                     href={current.secondary_cta_href}
                     className={`px-6 sm:px-7 py-3 sm:py-3.5 border font-medium text-xs sm:text-sm rounded transition flex items-center gap-2 ${isIvory
-                      ? "border-antique-gold text-kanjeevaram-maroon bg-sandstone-card hover:bg-parchment-hover"
+                      ? "border-antique-gold text-kanjeevaram-maroon bg-sandstone-card hover:bg-parchment-hover hover:border-kanjeevaram-maroon hover:shadow-sm"
                       : "border-antique-gold/70 text-ivory-silk hover:bg-ivory-silk/10"
                       }`}
                   >

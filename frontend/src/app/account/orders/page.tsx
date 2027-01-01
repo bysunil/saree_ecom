@@ -130,7 +130,7 @@ export default function MyOrdersPage() {
       ) : (
         <div className="lg:grid lg:grid-cols-12 lg:gap-6 lg:items-stretch">
           {/* Left Pane (Desktop) / Full List (Mobile): Minimal Order Cards */}
-          <div className="lg:col-span-5 space-y-3">
+          <div className="lg:col-span-5 min-w-0 space-y-3">
             {orders.map((order) => {
               const firstItem = order.sub_orders[0]?.items[0];
               const thumbUrl =
@@ -198,7 +198,7 @@ export default function MyOrdersPage() {
                   type="button"
                   disabled={loadingMore}
                   onClick={() => fetchBatch(orders.length, true)}
-                  className="px-5 py-2 rounded border border-outline-subtle bg-sandstone-card text-xs font-medium text-kanjeevaram-maroon hover:bg-parchment-hover disabled:opacity-50"
+                  className="px-5 py-2 rounded border border-outline-subtle bg-sandstone-card text-xs font-medium text-kanjeevaram-maroon hover:bg-parchment-hover hover:border-kanjeevaram-maroon/60 hover:shadow-sm transition disabled:opacity-50"
                 >
                   {loadingMore ? "Loading more orders..." : "Load More Orders"}
                 </button>

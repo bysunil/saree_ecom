@@ -42,6 +42,112 @@ class DelhiveryService:
             "Accept": "application/json",
         }
 
+    async def check_serviceability(self, pincode: str) -> dict[str, Any]:
+        """Check whether a 6-digit Indian pincode is serviceable via Delhivery."""
+        import re
+
+        clean_pin = (pincode or "").strip()
+        if not re.fullmatch(r"[1-9][0-9]{5}", clean_pin):
+            return {
+                "pincode": clean_pin,
+                "serviceable": False,
+                "cod_available": False,
+                "prepaid_available": False,
+                "city": None,
+                "state_code": None,
+                "estimated_days": None,
+                "estimated_delivery_date": None,
+                "message": "Please enter a valid 6-digit Indian pincode.",
+                "mode": "validation",
+            }
+
+        if not self.is_live:
+            # Deterministic dev-mode estimate from Bengaluru hub (560038)
+            if clean_pin.startswith("560"):
+                days_label = "2–3 business days"
+                days_offset = 3
+            elif clean_pin[0] in ("5", "6"):
+                days_label = "3–5 business days"
+                days_offset = 5
+            else:
+                days_label = "5–7 business days"
+                days_offset = 7
+            eta = (datetime.now(timezone.utc) + timedelta(days=days_offset)).strftime("%d %b %Y")
+            return {
+                "pincode": clean_pin,
+                "serviceable": True,
+                "cod_available": True,
+                "prepaid_available": True,
+                "city": None,
+                "state_code": None,
+                "estimated_days": days_label,
+                "estimated_delivery_date": eta,
+                "message": f"Deliverable to {clean_pin} in {days_label} (insured dispatch).",
+                "mode": "sandbox",
+            }
+
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                resp = await client.get(
+                    f"{self.base_url}/c/api/pin-codes/json/",
+                    headers=self._headers(),
+                    params={"filter_codes": clean_pin},
+                )
+                body = resp.json()
+                delivery_codes = body.get("delivery_codes") or []
+                if not delivery_codes:
+                    return {
+                        "pincode": clean_pin,
+                        "serviceable": False,
+                        "cod_available": False,
+                        "prepaid_available": False,
+                        "city": None,
+                        "state_code": None,
+                        "estimated_days": None,
+                        "estimated_delivery_date": None,
+                        "message": f"Sorry, delivery is currently unavailable to pincode {clean_pin}.",
+                        "mode": "live",
+                    }
+                pc = delivery_codes[0].get("postal_code") or {}
+                cod_ok = str(pc.get("cod", "N")).upper() == "Y"
+                prepaid_ok = str(pc.get("pre_paid", "N")).upper() == "Y"
+                serviceable = cod_ok or prepaid_ok
+                city = pc.get("city") or pc.get("district") or None
+                state_code = pc.get("state_code") or None
+                eta_days = "3–5 business days" if clean_pin[0] in ("5", "6") else "5–7 business days"
+                eta_offset = 5 if clean_pin[0] in ("5", "6") else 7
+                eta_date = (datetime.now(timezone.utc) + timedelta(days=eta_offset)).strftime("%d %b %Y")
+                return {
+                    "pincode": clean_pin,
+                    "serviceable": serviceable,
+                    "cod_available": cod_ok,
+                    "prepaid_available": prepaid_ok,
+                    "city": city,
+                    "state_code": state_code,
+                    "estimated_days": eta_days if serviceable else None,
+                    "estimated_delivery_date": eta_date if serviceable else None,
+                    "message": (
+                        f"Deliverable to {city or clean_pin} in {eta_days}."
+                        if serviceable
+                        else f"Sorry, delivery is currently unavailable to pincode {clean_pin}."
+                    ),
+                    "mode": "live",
+                }
+        except Exception as exc:
+            logger.warning("Delhivery check_serviceability failed: %s", exc)
+            return {
+                "pincode": clean_pin,
+                "serviceable": False,
+                "cod_available": False,
+                "prepaid_available": False,
+                "city": None,
+                "state_code": None,
+                "estimated_days": None,
+                "estimated_delivery_date": None,
+                "message": "Could not verify delivery availability right now. Please try again.",
+                "mode": "error",
+            }
+
     async def create_shipment(
         self, sub_order: SubOrder, parent_order: ParentOrder
     ) -> dict[str, Any]:

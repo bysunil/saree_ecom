@@ -6,8 +6,10 @@ import Link from "next/link";
 import { apiFetch, formatINR, API_BASE } from "@/lib/api";
 import { useStore } from "@/context/StoreContext";
 import { HeritageImage } from "@/components/HeritageImage";
+import { PincodeChecker } from "@/components/PincodeChecker";
 import {
   ShieldCheck,
+  Flame,
   MessageCircle,
   Sparkles,
   Clock,
@@ -94,7 +96,31 @@ export default function ProductDetailPage() {
   const [loading, setLoading] = useState(true);
   const [reserving, setReserving] = useState(false);
   const [inCartCount, setInCartCount] = useState(0);
+  const [defaultPincode, setDefaultPincode] = useState("");
+  const [defaultCity, setDefaultCity] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user) {
+      setDefaultPincode("");
+      setDefaultCity("");
+      return;
+    }
+    let active = true;
+    apiFetch<{ city: string; pincode: string; is_default?: boolean }[]>("/addresses")
+      .then((list) => {
+        if (!active || !list || list.length === 0) return;
+        const preferred = list.find((a) => a.is_default) || list[0];
+        if (preferred?.pincode) {
+          setDefaultPincode(preferred.pincode);
+          setDefaultCity(preferred.city || "");
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user]);
   const [liveStatus, setLiveStatus] = useState<string | null>(null);
   const [selectedMediaIdx, setSelectedMediaIdx] = useState(0);
   const [mediaDir, setMediaDir] = useState<1 | -1>(1);
@@ -535,14 +561,13 @@ export default function ProductDetailPage() {
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
               {product.stock_qty < 10 && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-kanjeevaram-maroon/10 border border-kanjeevaram-maroon/30 text-kanjeevaram-maroon font-semibold">
-                  {product.stock_qty === 1
-                    ? "Only 1 piece • 1 left"
-                    : `${product.stock_qty} left`}
+                  {product.stock_qty === 1 ? "Only 1 left" : `${product.stock_qty} left`}
                 </span>
               )}
               {displayInCartCount > 0 && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-warning/10 border border-warning/35 text-warning font-medium">
-                  In {displayInCartCount} {displayInCartCount === 1 ? "member's" : "members'"} cart — hurry before it sells out
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-warning/10 border border-warning/35 text-warning font-semibold">
+                  <Flame className="w-3.5 h-3.5 shrink-0" />
+                  In {displayInCartCount} {displayInCartCount === 1 ? "bag" : "bags"} • Going fast
                 </span>
               )}
             </div>
@@ -616,6 +641,17 @@ export default function ProductDetailPage() {
             {product.resolved_policy.return_type.replace("_", " ")} ({product.resolved_policy.return_window_days}d)
           </span>
         </div>
+
+        {/* Pincode Serviceability Checker */}
+        <PincodeChecker
+          initialPincode={defaultPincode}
+          autoCheck={Boolean(defaultPincode)}
+          label={
+            defaultPincode && defaultCity
+              ? `Delivery to ${defaultCity} (${defaultPincode})`
+              : "Check Delivery to Your Pincode"
+          }
+        />
 
         {/* Specs (above description, stretches to match image pane bottom) */}
         <div className="flex-1 p-4 bg-sandstone-card border border-outline-subtle rounded-lg flex flex-col justify-between text-sm">

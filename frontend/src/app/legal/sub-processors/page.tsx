@@ -1,5 +1,7 @@
 import { LegalLayout } from "@/components/LegalLayout";
 
+export const revalidate = 3600;
+
 export const metadata = {
   title: "Sub-Processor List | Kalyani Heritage Handlooms",
 };

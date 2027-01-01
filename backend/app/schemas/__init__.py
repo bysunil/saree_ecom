@@ -1,9 +1,10 @@
+import re
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Literal, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, model_validator
 
 from app.models import (
     BespokeStatus,
@@ -290,17 +291,31 @@ class ProductCreate(BaseModel):
 
 
 class CouponCreate(BaseModel):
-    code: str
+    code: str = Field(min_length=1, max_length=40)
     discount_type: str = Field(pattern="^(FLAT|PERCENT)$")
     discount_value: Decimal = Field(gt=0)
-    max_discount_cap: Optional[Decimal] = None
+    max_discount_cap: Optional[Decimal] = Field(default=None, ge=0)
     is_threshold_coupon: bool = False
-    min_order_value: Decimal = Decimal("0.00")
-    usage_limit: Optional[int] = None
+    min_order_value: Decimal = Field(default=Decimal("0.00"), ge=0)
+    usage_limit: Optional[int] = Field(default=None, ge=1)
     exclude_discounted_items: bool = False
     custom_note: Optional[str] = Field(default=None, max_length=255)
     valid_from: datetime
     valid_until: datetime
+
+    @model_validator(mode="after")
+    def validate_coupon_rules(self) -> "CouponCreate":
+        clean_code = self.code.strip().upper()
+        if not clean_code:
+            raise ValueError("Coupon code cannot be empty")
+        if re.search(r"[,+;|/\s]", clean_code):
+            raise ValueError("Coupon code cannot contain spaces or separator characters")
+        self.code = clean_code
+        if self.discount_type == "PERCENT" and self.discount_value > Decimal("100"):
+            raise ValueError("Percentage discount cannot exceed 100%")
+        if self.valid_until <= self.valid_from:
+            raise ValueError("Valid Until must be after Valid From")
+        return self
 
 
 class SubOrderAdminUpdate(BaseModel):

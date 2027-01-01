@@ -28,6 +28,7 @@ export interface CartItem {
   stockQty?: number;
   available?: boolean;
   inCartCount?: number;
+  quantity?: number;
 }
 
 interface StoreContextValue {
@@ -36,11 +37,16 @@ interface StoreContextValue {
   cart: CartItem[];
   drawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
+  openCouponsView: boolean;
+  setOpenCouponsView: (open: boolean) => void;
   refreshUser: () => Promise<void>;
   logout: () => Promise<void>;
   reserveAndAddToCart: (item: Omit<CartItem, "expiresAt">) => Promise<void>;
+  updateCartQuantity: (productId: string, quantity: number) => void;
   removeFromCart: (productId: string) => Promise<void>;
   clearCartLocal: () => void;
+  appliedCoupon: string | null;
+  setAppliedCoupon: (code: string | null) => void;
   wishlistIds: string[];
   toggleWishlist: (productId: string) => Promise<boolean>;
   toast: { id: number; message: string } | null;
@@ -54,9 +60,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loadingUser, setLoadingUser] = useState(true);
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [appliedCoupon, setAppliedCouponState] = useState<string | null>(null);
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [openCouponsView, setOpenCouponsView] = useState(false);
 
   const showToast = useCallback((message: string) => {
     const id = Date.now();
@@ -75,13 +83,31 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => clearInterval(id);
   }, []);
 
-  // Persist cart in localStorage across refreshes
+  // Persist cart & applied coupon in localStorage across refreshes
   useEffect(() => {
     try {
       const saved = localStorage.getItem("kalyani_cart");
       if (saved) {
         const parsed: CartItem[] = JSON.parse(saved);
         setCart(parsed);
+      }
+      const savedCoupon = localStorage.getItem("kalyani_coupon");
+      if (savedCoupon) {
+        setAppliedCouponState(savedCoupon);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const setAppliedCoupon = useCallback((code: string | null) => {
+    const clean = code ? code.trim().toUpperCase() : null;
+    setAppliedCouponState(clean);
+    try {
+      if (clean) {
+        localStorage.setItem("kalyani_coupon", clean);
+      } else {
+        localStorage.removeItem("kalyani_coupon");
       }
     } catch {
       // ignore
@@ -101,7 +127,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (!token) return;
     try {
       const serverCart = await apiFetch<CartItem[]>("/cart");
-      setCart(serverCart);
+      setCart((prev) => {
+        const qtyMap = new Map(prev.map((i) => [i.productId, i.quantity ?? 1]));
+        return serverCart.map((item) => {
+          const prevQty = qtyMap.get(item.productId) ?? 1;
+          const maxQty =
+            item.available === false
+              ? 1
+              : item.stockQty !== undefined && item.stockQty > 0
+              ? item.stockQty
+              : 1;
+          return {
+            ...item,
+            quantity: Math.min(Math.max(1, prevQty), maxQty),
+          };
+        });
+      });
     } catch {
       // ignore if offline
     }
@@ -155,6 +196,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setToken(null);
     setUser(null);
     setCart([]);
+    setAppliedCoupon(null);
     setWishlistIds([]);
   };
 
@@ -181,12 +223,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const reserveAndAddToCart = async (item: Omit<CartItem, "expiresAt">) => {
     const previousCart = cart;
+    const existing = cart.find((i) => i.productId === item.productId);
+    const maxQty =
+      item.stockQty !== undefined && item.stockQty > 0 ? item.stockQty : 1;
+    const nextQty = existing
+      ? Math.min((existing.quantity ?? 1) + 1, maxQty)
+      : 1;
+
     // Optimistic UI update
     setCart((prev) => [
       ...prev.filter((i) => i.productId !== item.productId),
-      { ...item, expiresAt: null, available: true },
+      { ...item, expiresAt: null, available: true, quantity: nextQty },
     ]);
-    showToast("Added to Cart");
+    showToast(
+      existing && (existing.quantity ?? 1) >= maxQty
+        ? `Only ${maxQty} available in stock`
+        : "Added to Cart"
+    );
 
     try {
       const res = await apiFetch<{ expires_at?: number | null; in_cart_count?: number }>(
@@ -214,6 +267,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const updateCartQuantity = (productId: string, nextQty: number) => {
+    const target = cart.find((i) => i.productId === productId);
+    if (!target) return;
+    if (target.available === false) {
+      showToast("This item is currently sold out.");
+      return;
+    }
+    const maxQty =
+      target.stockQty !== undefined && target.stockQty > 0 ? target.stockQty : 1;
+    if (nextQty > maxQty) {
+      showToast(
+        maxQty === 1 ? "Only 1 piece available in stock." : `Only ${maxQty} available in stock.`
+      );
+      return;
+    }
+    const clamped = Math.max(1, nextQty);
+    setCart((prev) =>
+      prev.map((i) => (i.productId === productId ? { ...i, quantity: clamped } : i))
+    );
+  };
+
   const removeFromCart = async (productId: string) => {
     const previousCart = cart;
     // Optimistic removal
@@ -228,6 +302,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const clearCartLocal = () => {
     setCart([]);
+    setAppliedCoupon(null);
   };
 
   return (
@@ -238,11 +313,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         cart,
         drawerOpen,
         setDrawerOpen,
+        openCouponsView,
+        setOpenCouponsView,
         refreshUser,
         logout,
         reserveAndAddToCart,
+        updateCartQuantity,
         removeFromCart,
         clearCartLocal,
+        appliedCoupon,
+        setAppliedCoupon,
         wishlistIds,
         toggleWishlist,
         toast,

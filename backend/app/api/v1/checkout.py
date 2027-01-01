@@ -1,12 +1,13 @@
+import re
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from fastapi.responses import FileResponse, HTMLResponse
-from sqlalchemy import select
+from sqlalchemy import or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -53,13 +54,50 @@ router = APIRouter(tags=["checkout"])
 settings = get_settings()
 
 
+@router.get("/delivery/check")
+async def check_delivery_pincode(pincode: str = Query(..., min_length=1, max_length=12)):
+    """Public endpoint to check whether an Indian pincode is deliverable."""
+    svc = DelhiveryService()
+    return await svc.check_serviceability(pincode)
+
+
+async def _resolve_coupon_for_checkout(
+    db: AsyncSession, raw_code: str | None, for_update: bool = False
+) -> Coupon | None:
+    if raw_code is None:
+        return None
+    trimmed = raw_code.strip()
+    if not trimmed:
+        return None
+    if re.search(r"[,+;|/]", trimmed) or len(trimmed.split()) > 1:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only 1 coupon can be applied per order. Coupons cannot be clubbed together.",
+        )
+    stmt = select(Coupon).where(Coupon.code == trimmed.upper())
+    if for_update:
+        stmt = stmt.with_for_update()
+    coupon = (await db.execute(stmt)).scalar_one_or_none()
+    if not coupon:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Invalid coupon code '{trimmed.upper()}'. Please check the code and try again.",
+        )
+    return coupon
+
+
 async def _load_checkout_lines(
     db: AsyncSession, items: list, for_update: bool = False
 ) -> list[CheckoutLineInput]:
     if not items:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cart is empty")
 
-    product_ids = [item.product_id for item in items]
+    # Aggregate quantities per product_id so duplicate lines cannot bypass stock limits
+    qty_by_product: dict[UUID, int] = {}
+    for item in items:
+        qty_by_product[item.product_id] = qty_by_product.get(item.product_id, 0) + item.quantity
+
+    product_ids = list(qty_by_product.keys())
     stmt = (
         select(Product)
         .options(selectinload(Product.weaver), selectinload(Product.category))
@@ -72,15 +110,15 @@ async def _load_checkout_lines(
     policies_by_product = await resolve_effective_policies_batch(db, products_list)
 
     lines: list[CheckoutLineInput] = []
-    for item in items:
-        product = products.get(item.product_id)
+    for product_id, total_qty in qty_by_product.items():
+        product = products.get(product_id)
         if not product or product.status != ProductStatus.ACTIVE or product.stock_qty <= 0:
             name = product.title if product else "Selected saree"
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=f"Product not available: '{name}' is sold out or archived.",
             )
-        if product.stock_qty < item.quantity:
+        if product.stock_qty < total_qty:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=f"Product not available: only {product.stock_qty} left for '{product.title}'.",
@@ -90,7 +128,7 @@ async def _load_checkout_lines(
         lines.append(
             CheckoutLineInput(
                 product=product,
-                quantity=item.quantity,
+                quantity=total_qty,
                 gst_rate=gst_rate,
                 resolved_policy=policy,
             )
@@ -193,17 +231,9 @@ async def checkout_preview(
     if not state_code:
         state_code = settings.SELLER_STATE_CODE
 
-    coupon = None
-    if payload.coupon_code:
-        coupon = (
-            await db.execute(
-                select(Coupon).where(Coupon.code == payload.coupon_code.strip().upper())
-            )
-        ).scalar_one_or_none()
-        if not coupon:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invalid coupon code")
+    coupon = await _resolve_coupon_for_checkout(db, payload.coupon_code, for_update=False)
 
-    lines = await _load_checkout_lines(db, payload.items, for_update=True)
+    lines = await _load_checkout_lines(db, payload.items, for_update=False)
     try:
         preview = build_checkout_preview(lines=lines, shipping_state_code=state_code, coupon=coupon)
     except ValueError as exc:
@@ -249,9 +279,38 @@ async def checkout_preview(
 @router.post("/checkout/create-order", status_code=status.HTTP_201_CREATED)
 async def create_order(
     payload: CheckoutCreateOrderRequest,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    clean_idem_key = idempotency_key.strip()[:100] if idempotency_key and idempotency_key.strip() else None
+    if clean_idem_key:
+        scoped_key = f"{user.id}:{clean_idem_key}"[:100]
+        existing_order = (
+            await db.execute(
+                select(ParentOrder).where(
+                    ParentOrder.user_id == user.id,
+                    ParentOrder.idempotency_key == scoped_key,
+                )
+            )
+        ).scalar_one_or_none()
+        if existing_order:
+            charge_existing = (
+                Decimal("0.00")
+                if existing_order.payment_mode == "COD" and not existing_order.razorpay_order_id
+                else existing_order.grand_total
+            )
+            return {
+                "parent_order_id": str(existing_order.id),
+                "order_number": existing_order.order_number,
+                "grand_total": float(existing_order.grand_total),
+                "amount_due_now": float(charge_existing),
+                "razorpay_order_id": existing_order.razorpay_order_id,
+                "razorpay_key_id": settings.RAZORPAY_KEY_ID,
+                "idempotent_replay": True,
+            }
+    else:
+        scoped_key = None
     addr = (
         await db.execute(
             select(Address).where(Address.id == payload.address_id, Address.user_id == user.id)
@@ -260,15 +319,7 @@ async def create_order(
     if not addr:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shipping address not found")
 
-    coupon = None
-    if payload.coupon_code:
-        coupon = (
-            await db.execute(
-                select(Coupon).where(Coupon.code == payload.coupon_code.strip().upper())
-            )
-        ).scalar_one_or_none()
-        if not coupon:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invalid coupon code")
+    coupon = await _resolve_coupon_for_checkout(db, payload.coupon_code, for_update=True)
 
     lines = await _load_checkout_lines(db, payload.items, for_update=True)
     try:
@@ -306,6 +357,7 @@ async def create_order(
 
     parent_order = ParentOrder(
         order_number=order_number,
+        idempotency_key=scoped_key,
         billing_invoice_number=invoice_number,
         user_id=user.id,
         shipping_address_snapshot={
@@ -361,7 +413,20 @@ async def create_order(
             )
 
     if coupon:
-        coupon.used_count += 1
+        usage_update = await db.execute(
+            update(Coupon)
+            .where(
+                Coupon.id == coupon.id,
+                or_(Coupon.usage_limit.is_(None), Coupon.used_count < Coupon.usage_limit),
+            )
+            .values(used_count=Coupon.used_count + 1)
+        )
+        if usage_update.rowcount == 0:
+            await db.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Coupon {coupon.code} usage limit has been reached. Please remove it and try again.",
+            )
 
     await db.commit()
 

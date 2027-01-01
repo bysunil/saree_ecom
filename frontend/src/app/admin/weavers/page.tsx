@@ -79,7 +79,7 @@ export default function AdminWeaversPage() {
 
   return (
     <div className="grid lg:grid-cols-2 gap-8">
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <form
           onSubmit={createWeaver}
           className="bg-sandstone-card border border-outline-subtle rounded-sm p-5 space-y-3"

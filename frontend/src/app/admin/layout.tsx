@@ -323,7 +323,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             ) : (
               <Link
                 href="/login"
-                className="flex items-center gap-1.5 h-8 px-3 rounded border border-outline-subtle bg-sandstone-card text-kanjeevaram-maroon text-xs font-medium hover:bg-parchment-hover transition"
+                className="flex items-center gap-1.5 h-8 px-3 rounded border border-outline-subtle bg-sandstone-card text-kanjeevaram-maroon text-xs font-medium hover:bg-parchment-hover hover:border-kanjeevaram-maroon/60 hover:shadow-sm transition"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 Sign In
@@ -381,7 +381,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     className={`flex items-center gap-2.5 px-3 py-2.5 rounded text-xs font-medium transition ${
                       isCurrent
                         ? "bg-kanjeevaram-maroon text-gold-shimmer"
-                        : "bg-sandstone-card text-charcoal-ink hover:bg-parchment-hover"
+                        : "bg-sandstone-card text-charcoal-ink hover:bg-parchment-hover hover:text-kanjeevaram-maroon transition"
                     }`}
                   >
                     <SubIcon className="w-4 h-4 shrink-0" />

@@ -190,7 +190,7 @@ export default function AdminDashboardPage() {
           <button
             type="button"
             onClick={() => setFiltersModalOpen(true)}
-            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-outline-subtle bg-sandstone-card text-kanjeevaram-maroon hover:bg-parchment-hover transition"
+            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-outline-subtle bg-sandstone-card text-kanjeevaram-maroon hover:bg-parchment-hover hover:border-kanjeevaram-maroon/60 hover:shadow-sm transition"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</span>

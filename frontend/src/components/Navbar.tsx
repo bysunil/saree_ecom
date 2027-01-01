@@ -161,7 +161,7 @@ export function Navbar() {
             }`}
           >
             <ShoppingBag
-              className={`w-4 h-4 ${
+              className={`ico-bag w-4 h-4 ${
                 drawerOpen || pathname === "/checkout" ? "text-gold-shimmer" : "text-charcoal-ink"
               }`}
             />

@@ -1,5 +1,7 @@
 import { LegalLayout } from "@/components/LegalLayout";
 
+export const revalidate = 3600;
+
 export const metadata = {
   title: "Privacy Policy | Kalyani Heritage Handlooms",
 };
@@ -91,6 +93,19 @@ export default function PrivacyPolicyPage() {
           HTTP-only authentication cookies, and validate all uploaded files. Non-essential cookies
           and trackers remain blocked until explicit consent is granted via our Cookie Preferences
           banner.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-serif text-2xl font-semibold text-kanjeevaram-maroon">
+          8. Governing Indian Laws
+        </h2>
+        <p>
+          This notice is structured to support compliance with the{" "}
+          <strong>Digital Personal Data Protection (DPDP) Act, 2023</strong>, the{" "}
+          <strong>Information Technology Act, 2000</strong> (and SPDI Rules), and the{" "}
+          <strong>Consumer Protection (E-Commerce) Rules, 2020</strong>. You may contact our
+          Grievance Officer below for consent withdrawal, data correction, or complaints.
         </p>
       </section>
     </LegalLayout>

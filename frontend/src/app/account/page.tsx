@@ -149,12 +149,12 @@ export default function AccountProfilePage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <Link
           href="/account/wishlist"
-          className="t-press px-4 py-4 sm:p-5 bg-sandstone-card rounded-lg hover:bg-parchment-hover/70 flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
+          className="t-press group px-4 py-4 sm:p-5 bg-sandstone-card border border-outline-subtle rounded-lg hover:bg-parchment-hover hover:border-kanjeevaram-maroon/60 hover:shadow-md transition flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
         >
           <div className="flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
-            <Heart className="w-5 h-5 text-kanjeevaram-maroon shrink-0" />
+            <Heart className="ico-heart w-5 h-5 text-kanjeevaram-maroon shrink-0" />
             <div>
-              <span className="font-serif text-lg sm:text-xl font-bold text-charcoal-ink block leading-tight">
+              <span className="font-serif text-lg sm:text-xl font-bold text-charcoal-ink group-hover:text-kanjeevaram-maroon transition block leading-tight">
                 My Wishlist
               </span>
               <span className="block text-xs text-muted-bronze mt-0.5">
@@ -162,17 +162,17 @@ export default function AccountProfilePage() {
               </span>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-bronze sm:hidden shrink-0" />
+          <ChevronRight className="w-4 h-4 text-muted-bronze group-hover:text-kanjeevaram-maroon transition sm:hidden shrink-0" />
         </Link>
 
         <Link
           href="/account/orders"
-          className="t-press px-4 py-4 sm:p-5 bg-sandstone-card rounded-lg hover:bg-parchment-hover/70 flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
+          className="t-press group px-4 py-4 sm:p-5 bg-sandstone-card border border-outline-subtle rounded-lg hover:bg-parchment-hover hover:border-kanjeevaram-maroon/60 hover:shadow-md transition flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
         >
           <div className="flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
-            <Package className="w-5 h-5 text-kanjeevaram-maroon shrink-0" />
+            <Package className="ico-bag w-5 h-5 text-kanjeevaram-maroon shrink-0" />
             <div>
-              <span className="font-serif text-lg sm:text-xl font-bold text-charcoal-ink block leading-tight">
+              <span className="font-serif text-lg sm:text-xl font-bold text-charcoal-ink group-hover:text-kanjeevaram-maroon transition block leading-tight">
                 My Orders
               </span>
               <span className="block text-xs text-muted-bronze mt-0.5">
@@ -180,17 +180,17 @@ export default function AccountProfilePage() {
               </span>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-bronze sm:hidden shrink-0" />
+          <ChevronRight className="w-4 h-4 text-muted-bronze group-hover:text-kanjeevaram-maroon transition sm:hidden shrink-0" />
         </Link>
 
         <Link
           href="/account/calls"
-          className="t-press px-4 py-4 sm:p-5 bg-sandstone-card rounded-lg hover:bg-parchment-hover/70 flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
+          className="t-press group px-4 py-4 sm:p-5 bg-sandstone-card border border-outline-subtle rounded-lg hover:bg-parchment-hover hover:border-kanjeevaram-maroon/60 hover:shadow-md transition flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
         >
           <div className="flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
-            <PhoneCall className="w-5 h-5 text-kanjeevaram-maroon shrink-0" />
+            <PhoneCall className="ico-chat w-5 h-5 text-kanjeevaram-maroon shrink-0" />
             <div>
-              <span className="font-serif text-lg sm:text-xl font-bold text-charcoal-ink block leading-tight">
+              <span className="font-serif text-lg sm:text-xl font-bold text-charcoal-ink group-hover:text-kanjeevaram-maroon transition block leading-tight">
                 Live Chat &amp; Calls
               </span>
               <span className="block text-xs text-muted-bronze mt-0.5">
@@ -198,17 +198,17 @@ export default function AccountProfilePage() {
               </span>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-bronze sm:hidden shrink-0" />
+          <ChevronRight className="w-4 h-4 text-muted-bronze group-hover:text-kanjeevaram-maroon transition sm:hidden shrink-0" />
         </Link>
 
         <Link
           href="/account/addresses"
-          className="t-press px-4 py-4 sm:p-5 bg-sandstone-card rounded-lg hover:bg-parchment-hover/70 flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
+          className="t-press group px-4 py-4 sm:p-5 bg-sandstone-card border border-outline-subtle rounded-lg hover:bg-parchment-hover hover:border-kanjeevaram-maroon/60 hover:shadow-md transition flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
         >
           <div className="flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
-            <MapPin className="w-5 h-5 text-kanjeevaram-maroon shrink-0" />
+            <MapPin className="ico-pin w-5 h-5 text-kanjeevaram-maroon shrink-0" />
             <div>
-              <span className="font-serif text-lg sm:text-xl font-bold text-charcoal-ink block leading-tight">
+              <span className="font-serif text-lg sm:text-xl font-bold text-charcoal-ink group-hover:text-kanjeevaram-maroon transition block leading-tight">
                 Saved Addresses
               </span>
               <span className="block text-xs text-muted-bronze mt-0.5">
@@ -216,7 +216,7 @@ export default function AccountProfilePage() {
               </span>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-bronze sm:hidden shrink-0" />
+          <ChevronRight className="w-4 h-4 text-muted-bronze group-hover:text-kanjeevaram-maroon transition sm:hidden shrink-0" />
         </Link>
 
         <button
@@ -268,9 +268,9 @@ export default function AccountProfilePage() {
             type="button"
             disabled={privacyBusy}
             onClick={handleExportData}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-kanjeevaram-maroon text-kanjeevaram-maroon text-xs font-semibold hover:bg-kanjeevaram-maroon/5 disabled:opacity-60 transition"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-kanjeevaram-maroon text-kanjeevaram-maroon text-xs font-semibold hover:bg-kanjeevaram-maroon hover:text-ivory-silk disabled:opacity-60 transition"
           >
-            <Download className="w-4 h-4" />
+            <Download className="ico-download w-4 h-4" />
             Download My Data (JSON)
           </button>
 
@@ -278,7 +278,7 @@ export default function AccountProfilePage() {
             type="button"
             disabled={privacyBusy}
             onClick={handleLogoutAllDevices}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-antique-gold bg-ivory-silk text-charcoal-ink text-xs font-semibold hover:bg-parchment-hover disabled:opacity-60 transition"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-antique-gold bg-ivory-silk text-charcoal-ink text-xs font-semibold hover:bg-parchment-hover hover:border-kanjeevaram-maroon/60 hover:shadow-sm disabled:opacity-60 transition"
           >
             <LogOut className="w-4 h-4" />
             Sign Out All Devices
@@ -289,7 +289,7 @@ export default function AccountProfilePage() {
               type="button"
               disabled={privacyBusy}
               onClick={handleCancelDeletion}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-antique-gold bg-ivory-silk text-charcoal-ink text-xs font-semibold hover:bg-parchment-hover disabled:opacity-60 transition"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-antique-gold bg-ivory-silk text-charcoal-ink text-xs font-semibold hover:bg-parchment-hover hover:border-kanjeevaram-maroon/60 hover:shadow-sm disabled:opacity-60 transition"
             >
               Withdraw Deletion Request
             </button>
@@ -301,7 +301,7 @@ export default function AccountProfilePage() {
                 onClick={handleRequestDeletion}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-error text-on-error text-xs font-semibold hover:opacity-90 disabled:opacity-60 transition"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="ico-trash w-4 h-4" />
                 Confirm Account Deletion
               </button>
               <button
@@ -319,7 +319,7 @@ export default function AccountProfilePage() {
               onClick={() => setConfirmDelete(true)}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-error/50 text-error text-xs font-semibold hover:bg-error/10 disabled:opacity-60 transition"
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="ico-trash w-4 h-4" />
               Request Account Deletion
             </button>
           )}

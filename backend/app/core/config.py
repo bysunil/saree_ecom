@@ -51,6 +51,10 @@ class Settings(BaseSettings):
     # Bot Protection (optional Cloudflare Turnstile)
     TURNSTILE_SECRET_KEY: str = ""
 
+    # Error-Spike Alerting (optional Slack/Discord webhook URL)
+    ALERT_WEBHOOK_URL: str = ""
+    ALERT_5XX_THRESHOLD: int = 5
+
     # Razorpay
     RAZORPAY_KEY_ID: str = "rzp_test_placeholder"
     RAZORPAY_KEY_SECRET: str = "rzp_test_secret_placeholder"

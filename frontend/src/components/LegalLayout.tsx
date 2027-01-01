@@ -51,13 +51,22 @@ export function LegalLayout({
 
       <div className="bg-sandstone-card border border-outline-subtle rounded-lg p-5 text-xs space-y-1">
         <p className="font-semibold text-kanjeevaram-maroon">
-          Business Contact &amp; Grievance Officer
+          Business Contact &amp; Grievance Officer (IT Act 2000 &amp; DPDP Act 2023)
         </p>
         <p>Kalyani Heritage Handlooms Pvt. Ltd.</p>
         <p>14, Weaver&apos;s Guild Lane, Indiranagar, Bengaluru, Karnataka - 560038, India</p>
         <p>
-          Email: <a href="mailto:concierge@kalyaniheritage.in" className="text-kanjeevaram-maroon underline">concierge@kalyaniheritage.in</a> • Phone: +91-80-4123-4567
+          Grievance Officer: [Replace with Appointed Name] •{" "}
+          <a href="mailto:grievance@kalyaniheritage.in" className="text-kanjeevaram-maroon underline">
+            grievance@kalyaniheritage.in
+          </a>{" "}
+          • Support:{" "}
+          <a href="mailto:concierge@kalyaniheritage.in" className="text-kanjeevaram-maroon underline">
+            concierge@kalyaniheritage.in
+          </a>{" "}
+          • +91-80-4123-4567
         </p>
+        <p>Hours: Mon – Sat, 10:00 AM – 6:00 PM IST • Acknowledgement: within 48 hrs • Resolution: within 30 days</p>
         <p>GSTIN: 29AABCK1234F1Z5</p>
         <p className="text-muted-bronze pt-2 italic">
           Draft engineering policy notice: Have qualified legal counsel review and finalize these

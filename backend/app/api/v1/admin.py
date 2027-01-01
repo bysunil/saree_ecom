@@ -443,8 +443,17 @@ async def admin_create_coupon(
     admin: User = Depends(require_roles(OPS_ROLES)),
     db: AsyncSession = Depends(get_db),
 ):
+    clean_code = payload.code.strip().upper()
+    exists = (
+        await db.execute(select(Coupon.id).where(Coupon.code == clean_code))
+    ).scalar_one_or_none()
+    if exists:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Coupon code '{clean_code}' already exists.",
+        )
     coupon = Coupon(**payload.model_dump())
-    coupon.code = coupon.code.strip().upper()
+    coupon.code = clean_code
     db.add(coupon)
     await db.commit()
     return {"id": str(coupon.id), "code": coupon.code}
@@ -460,9 +469,20 @@ async def admin_update_coupon(
     coupon = (await db.execute(select(Coupon).where(Coupon.id == coupon_id))).scalar_one_or_none()
     if not coupon:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Coupon not found")
+    clean_code = payload.code.strip().upper()
+    duplicate = (
+        await db.execute(
+            select(Coupon.id).where(Coupon.code == clean_code, Coupon.id != coupon_id)
+        )
+    ).scalar_one_or_none()
+    if duplicate:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Coupon code '{clean_code}' is already used by another coupon.",
+        )
     for field, val in payload.model_dump().items():
         setattr(coupon, field, val)
-    coupon.code = coupon.code.strip().upper()
+    coupon.code = clean_code
     await db.commit()
     return {"id": str(coupon.id), "code": coupon.code}
 

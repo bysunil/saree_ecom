@@ -1147,7 +1147,7 @@ export default function AtelierCallChatPage() {
               aria-label="Send message"
               className="inline-flex items-center justify-center gap-1.5 p-2.5 sm:px-4 sm:py-2.5 rounded bg-kanjeevaram-maroon text-ivory-silk text-xs font-semibold hover:bg-deep-maroon disabled:opacity-50 shrink-0"
             >
-              <Send className="w-4 h-4" />
+              <Send className="ico-send w-4 h-4" />
               <span className="hidden sm:inline">Send</span>
             </button>
           </form>

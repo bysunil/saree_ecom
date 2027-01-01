@@ -6,6 +6,7 @@ from typing import Any, Optional
 import httpx
 
 from app.core.config import get_settings
+from app.core.http_retry import request_with_retry
 
 logger = logging.getLogger(__name__)
 
@@ -28,14 +29,18 @@ class WacrmClient:
     ) -> Optional[str]:
         payload = {"name": full_name, "phone": phone, "email": email}
         try:
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                resp = await client.post(
-                    f"{self.base_url}/api/contacts", json=payload, headers=self._headers()
-                )
-                if resp.status_code in (200, 201):
-                    data = resp.json()
-                    return str(data.get("id") or data.get("contact_id") or "")
-                logger.warning("wacrm upsert_contact non-2xx: %s %s", resp.status_code, resp.text)
+            resp = await request_with_retry(
+                "POST",
+                f"{self.base_url}/api/contacts",
+                timeout=8.0,
+                max_retries=2,
+                json=payload,
+                headers=self._headers(),
+            )
+            if resp.status_code in (200, 201):
+                data = resp.json()
+                return str(data.get("id") or data.get("contact_id") or "")
+            logger.warning("wacrm upsert_contact non-2xx: %s %s", resp.status_code, resp.text)
         except Exception as exc:
             logger.warning("wacrm upsert_contact failed (offline/dev): %s", exc)
         return None
@@ -54,14 +59,18 @@ class WacrmClient:
             "metadata": metadata or {},
         }
         try:
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                resp = await client.post(
-                    f"{self.base_url}/api/deals", json=payload, headers=self._headers()
-                )
-                if resp.status_code in (200, 201):
-                    data = resp.json()
-                    return str(data.get("id") or data.get("deal_id") or "")
-                logger.warning("wacrm create_deal non-2xx: %s %s", resp.status_code, resp.text)
+            resp = await request_with_retry(
+                "POST",
+                f"{self.base_url}/api/deals",
+                timeout=8.0,
+                max_retries=2,
+                json=payload,
+                headers=self._headers(),
+            )
+            if resp.status_code in (200, 201):
+                data = resp.json()
+                return str(data.get("id") or data.get("deal_id") or "")
+            logger.warning("wacrm create_deal non-2xx: %s %s", resp.status_code, resp.text)
         except Exception as exc:
             logger.warning("wacrm create_deal failed (offline/dev): %s", exc)
         return None
@@ -78,13 +87,15 @@ class WacrmClient:
             "variables": variables,
         }
         try:
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                resp = await client.post(
-                    f"{self.base_url}/api/webhooks/send-template",
-                    json=payload,
-                    headers=self._headers(),
-                )
-                return resp.status_code in (200, 201, 202)
+            resp = await request_with_retry(
+                "POST",
+                f"{self.base_url}/api/webhooks/send-template",
+                timeout=8.0,
+                max_retries=2,
+                json=payload,
+                headers=self._headers(),
+            )
+            return resp.status_code in (200, 201, 202)
         except Exception as exc:
             logger.warning("wacrm send_template failed (offline/dev): %s", exc)
             return False

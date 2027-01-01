@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MapPin, Pencil, Trash2, Plus, CheckCircle2 } from "lucide-react";
+import { MapPin, Pencil, Trash2, Plus, CheckCircle2, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useStore } from "@/context/StoreContext";
 
@@ -165,22 +165,31 @@ export default function SavedAddressesPage() {
       </div>
 
       {showForm && (
-        <form
-          onSubmit={handleSave}
-          className="bg-sandstone-card border border-outline-subtle rounded-xl p-6 space-y-4 text-xs"
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={editingId ? "Edit Address" : "Add Delivery Address"}
+          onClick={() => setShowForm(false)}
+          className="fixed inset-0 z-[70] bg-charcoal-ink/60 backdrop-blur-sm flex items-center justify-center p-4"
         >
-          <div className="flex items-center justify-between border-b border-outline-subtle pb-2">
-            <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
-              {editingId ? "Edit Address" : "Add Delivery Address"}
-            </h2>
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              className="text-muted-bronze hover:text-charcoal-ink"
-            >
-              Cancel
-            </button>
-          </div>
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={handleSave}
+            className="bg-sandstone-card border border-outline-subtle rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 text-xs shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-outline-subtle pb-2.5">
+              <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
+                {editingId ? "Edit Address" : "Add Delivery Address"}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowForm(false)}
+                aria-label="Close address form"
+                className="h-8 w-8 flex items-center justify-center rounded-full hover:bg-ivory-silk text-charcoal-ink transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
           <p className="text-[11px] text-muted-bronze">
             Fields marked <span className="text-error font-semibold">*</span> are mandatory.
@@ -281,14 +290,24 @@ export default function SavedAddressesPage() {
 
           {error && <p className="text-kanjeevaram-maroon font-medium">{error}</p>}
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="px-5 py-2.5 bg-kanjeevaram-maroon text-ivory-silk rounded font-semibold hover:bg-deep-maroon disabled:opacity-60"
-          >
-            {saving ? "Saving..." : editingId ? "Update Address" : "Save Address"}
-          </button>
-        </form>
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-outline-subtle">
+            <button
+              type="button"
+              onClick={() => setShowForm(false)}
+              className="px-4 py-2 rounded border border-outline-strong text-charcoal-ink hover:bg-ivory-silk transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-5 py-2 bg-kanjeevaram-maroon text-ivory-silk rounded font-semibold hover:bg-deep-maroon disabled:opacity-60"
+            >
+              {saving ? "Saving..." : editingId ? "Update Address" : "Save Address"}
+            </button>
+          </div>
+          </form>
+        </div>
       )}
 
       {loading ? (

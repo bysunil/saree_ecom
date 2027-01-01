@@ -186,7 +186,7 @@ export default function AdminWacrmPage() {
         {/* Card 1: Initial Setup */}
         <form
           onSubmit={handleSaveSetup}
-          className="bg-sandstone-card border border-outline-subtle rounded-xl p-6 space-y-4 text-xs"
+          className="min-w-0 bg-sandstone-card border border-outline-subtle rounded-xl p-6 space-y-4 text-xs"
         >
           <div className="flex items-center gap-2 border-b border-outline-subtle pb-3">
             <MessageCircle className="w-5 h-5 text-kanjeevaram-maroon" />
