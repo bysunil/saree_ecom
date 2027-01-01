@@ -300,7 +300,7 @@ export default function CheckoutPage() {
         </h1>
 
         {/* Address Selection */}
-        <div className="bg-sandstone-card border border-outline-subtle rounded-lg p-6 space-y-4">
+        <div className="t-card-in bg-sandstone-card border border-outline-subtle rounded-lg p-6 space-y-4">
           <h2 className="font-serif text-xl font-semibold">1. Delivery Address</h2>
           {addresses.map((addr) => (
             <label
@@ -390,7 +390,10 @@ export default function CheckoutPage() {
       </div>
 
       {/* Right Summary */}
-      <div className="bg-sandstone-card border border-outline-subtle rounded-lg p-6 h-fit space-y-4">
+      <div
+        style={{ "--stagger-index": 1 } as React.CSSProperties}
+        className="t-card-in bg-sandstone-card border border-outline-subtle rounded-lg p-6 h-fit space-y-4"
+      >
         <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">Order Summary</h2>
 
         {cart.length > 0 && (

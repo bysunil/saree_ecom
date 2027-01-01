@@ -212,9 +212,9 @@ export default function AdminDashboardPage() {
       {filtersModalOpen && (
         <div
           style={{ marginTop: 0 }}
-          className="fixed inset-0 z-[70] bg-charcoal-ink/70 backdrop-blur-sm flex items-center justify-center p-4"
+          className="t-backdrop-in fixed inset-0 z-[70] bg-charcoal-ink/70 backdrop-blur-sm flex items-center justify-center p-4"
         >
-          <div className="bg-ivory-silk border border-antique-gold rounded-2xl max-w-2xl w-full p-6 space-y-5 text-xs max-h-[90vh] overflow-y-auto shadow-2xl">
+          <div className="t-sheet-up bg-ivory-silk border border-antique-gold rounded-2xl max-w-2xl w-full p-6 space-y-5 text-xs max-h-[90vh] overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between border-b border-outline-subtle pb-3">
               <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
                 Filter Business Insights

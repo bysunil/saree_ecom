@@ -4,36 +4,58 @@
 
 :root {
   /* Brand Palette */
-  --brand-maroon: 91 20 34;           /* #5B1422 */
-  --brand-maroon-deep: 62 11 21;      /* #3E0B15 */
-  --accent-gold: 197 155 39;          /* #C59B27 */
-  --accent-gold-shimmer: 223 190 111; /* #DFBE6F */
+  --brand-maroon: 91 20 34;
+  /* #5B1422 */
+  --brand-maroon-deep: 62 11 21;
+  /* #3E0B15 */
+  --accent-gold: 197 155 39;
+  /* #C59B27 */
+  --accent-gold-shimmer: 223 190 111;
+  /* #DFBE6F */
 
   /* Surfaces & Outlines */
-  --bg-ivory: 250 246 240;            /* #FAF6F0 */
-  --surface-sandstone: 239 229 213;   /* #EFE5D5 — refined light silk sandstone (5.02:1 muted-bronze) */
-  --surface-parchment: 232 220 201;   /* #E8DCC9 — WCAG AA+ hover/selected (4.62:1 muted-bronze, 3.05:1 outline-strong) */
-  --outline-subtle: 210 193 168;      /* #D2C1A8 — decorative dividers & soft cards */
-  --outline-strong: 140 122 102;      /* #8C7A66 — WCAG 3.83:1 ivory / 3.31:1 sandstone / 3.05:1 parchment */
+  --bg-ivory: 250 246 240;
+  /* #FAF6F0 */
+  --surface-sandstone: 239 229 213;
+  /* #EFE5D5 — refined light silk sandstone (5.02:1 muted-bronze) */
+  --surface-parchment: 232 220 201;
+  /* #E8DCC9 — WCAG AA+ hover/selected (4.62:1 muted-bronze, 3.05:1 outline-strong) */
+  --outline-subtle: 210 193 168;
+  /* #D2C1A8 — decorative dividers & soft cards */
+  --outline-strong: 140 122 102;
+  /* #8C7A66 — WCAG 3.83:1 ivory / 3.31:1 sandstone / 3.05:1 parchment */
 
   /* Typography & Neutral */
-  --text-ink: 31 26 24;               /* #1F1A18 — 16.0:1 on ivory */
-  --text-bronze: 107 94 85;           /* #6B5E55 — 5.81:1 on ivory / 4.63:1 on sandstone */
-  --archived-charcoal: 58 50 45;      /* #3A322D */
+  --text-ink: 31 26 24;
+  /* #1F1A18 — 16.0:1 on ivory */
+  --text-bronze: 107 94 85;
+  /* #6B5E55 — 5.81:1 on ivory / 4.63:1 on sandstone */
+  --archived-charcoal: 58 50 45;
+  /* #3A322D */
 
   /* Independent Foreground Aliases (decoupled so each role can evolve safely) */
-  --on-primary: 250 246 240;          /* #FAF6F0 */
-  --on-accent: 31 26 24;              /* #1F1A18 */
-  --on-error: 250 246 240;            /* #FAF6F0 */
-  --on-success: 250 246 240;          /* #FAF6F0 */
-  --on-warning: 250 246 240;          /* #FAF6F0 */
-  --on-info: 250 246 240;             /* #FAF6F0 */
+  --on-primary: 250 246 240;
+  /* #FAF6F0 */
+  --on-accent: 31 26 24;
+  /* #1F1A18 */
+  --on-error: 250 246 240;
+  /* #FAF6F0 */
+  --on-success: 250 246 240;
+  /* #FAF6F0 */
+  --on-warning: 250 246 240;
+  /* #FAF6F0 */
+  --on-info: 250 246 240;
+  /* #FAF6F0 */
 
   /* Centralized Semantic Colors (WCAG AA+ on #FAF6F0) */
-  --color-success: 27 94 60;          /* #1B5E3C — 7.19:1 on ivory */
-  --color-warning: 138 83 0;          /* #8A5300 — 5.88:1 on ivory */
-  --color-error: 147 0 10;            /* #93000A — 8.69:1 on ivory */
-  --color-info: 30 77 107;            /* #1E4D6B — 8.37:1 on ivory */
+  --color-success: 27 94 60;
+  /* #1B5E3C — 7.19:1 on ivory */
+  --color-warning: 138 83 0;
+  /* #8A5300 — 5.88:1 on ivory */
+  --color-error: 147 0 10;
+  /* #93000A — 8.69:1 on ivory */
+  --color-info: 30 77 107;
+  /* #1E4D6B — 8.37:1 on ivory */
   --radius-ui: 0.75rem;
 
   /* transitions.dev-aligned motion tokens */
@@ -61,12 +83,19 @@ button:focus-visible,
   border-radius: var(--radius-ui);
 }
 
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
+input:not(.bg-transparent):focus-visible,
+textarea:not(.bg-transparent):focus-visible,
+select:not(.bg-transparent):focus-visible {
   outline: none;
   border-color: rgb(var(--brand-maroon));
   box-shadow: 0 0 0 2px rgb(var(--brand-maroon) / 0.20);
+}
+
+input.bg-transparent:focus-visible,
+textarea.bg-transparent:focus-visible,
+select.bg-transparent:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .tabular-nums {
@@ -81,6 +110,7 @@ select:focus-visible {
   0% {
     transform: translateX(0%);
   }
+
   100% {
     transform: translateX(-50%);
   }
@@ -100,6 +130,7 @@ select:focus-visible {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -111,6 +142,7 @@ select:focus-visible {
     transform: translateX(24px);
     filter: blur(var(--motion-blur-subtle));
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -124,6 +156,7 @@ select:focus-visible {
     transform: translateY(20px) scale(0.99);
     filter: blur(var(--motion-blur-subtle));
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -137,6 +170,7 @@ select:focus-visible {
     transform: translateY(-6px) scale(var(--motion-scale-pop));
     filter: blur(var(--motion-blur-subtle));
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -150,6 +184,7 @@ select:focus-visible {
     transform: translateY(10px) scale(0.96);
     filter: blur(var(--motion-blur-subtle));
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -163,6 +198,7 @@ select:focus-visible {
     transform: translateY(10px) scale(0.99);
     filter: blur(var(--motion-blur-enter));
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -176,6 +212,7 @@ select:focus-visible {
     transform: translateX(28px);
     filter: blur(var(--motion-blur-enter));
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -189,6 +226,7 @@ select:focus-visible {
     transform: translateX(-28px);
     filter: blur(var(--motion-blur-enter));
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -202,6 +240,7 @@ select:focus-visible {
     transform: translateY(10px);
     filter: blur(var(--motion-blur-subtle));
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -266,6 +305,7 @@ select:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .animate-heritage-marquee,
   .t-backdrop-in,
   .t-drawer-right,
@@ -290,4 +330,20 @@ select:focus-visible {
   .t-press:active {
     transform: none !important;
   }
+}
+
+/* Hide native scrollbars while preserving scrollability */
+html,
+body,
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }

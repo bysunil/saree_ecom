@@ -150,8 +150,8 @@ export function ImageCropModal({
   const dispH = natSize.h * cover * zoom;
 
   return (
-    <div className="fixed inset-0 !mt-0 z-[90] bg-charcoal-ink/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-sandstone-card border border-antique-gold rounded-xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+    <div className="t-backdrop-in fixed inset-0 !mt-0 z-[90] bg-charcoal-ink/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="t-sheet-up bg-sandstone-card border border-antique-gold rounded-xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-outline-subtle pb-3">
           <div className="flex items-center gap-2">
             <Crop className="w-5 h-5 text-kanjeevaram-maroon" />

@@ -236,7 +236,7 @@ export default function LoginPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-16">
-      <div className="bg-sandstone-card rounded-xl p-8 shadow-sm">
+      <div className="t-card-in bg-sandstone-card rounded-xl p-8 shadow-sm">
         <h1 className="font-serif text-3xl font-bold text-kanjeevaram-maroon text-center">
           {mode === "login" ? "Customer Sign In" : "Create Customer Account"}
         </h1>
@@ -337,7 +337,7 @@ export default function LoginPage() {
                     type="button"
                     onClick={handleStartReverseOtp}
                     disabled={reverseBusy || reverseVerified}
-                    className="w-full py-2.5 px-4 rounded border border-[#00A884] bg-[#00A884] text-white text-sm font-semibold hover:bg-[#008F6F] disabled:opacity-75 transition inline-flex items-center justify-center gap-2"
+                    className="w-full py-2.5 px-4 rounded border border-[#21C063] bg-[#21C063] text-[#0B141A] text-sm font-semibold hover:brightness-95 disabled:opacity-75 transition inline-flex items-center justify-center gap-2"
                   >
                     <WhatsAppIcon className="w-4 h-4 shrink-0" />
                     {reverseVerified
@@ -361,8 +361,8 @@ export default function LoginPage() {
               {verifyMode === "reverse" && reverseChallenge && (
                 <div className="p-3 rounded border border-outline-subtle bg-ivory-silk space-y-2 text-xs">
                   {reverseVerified ? (
-                    <p className="text-[#128C7E] font-semibold inline-flex items-center gap-1.5">
-                      <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
+                    <p className="text-success font-semibold inline-flex items-center gap-1.5">
+                      <WhatsAppIcon className="w-4 h-4 text-[#21C063] shrink-0" />
                       WhatsApp verified ✓{phone ? ` (${phone})` : ""}{" "}
                       {mode === "login" ? "Signing you in..." : "Complete registration below."}
                     </p>
@@ -380,7 +380,7 @@ export default function LoginPage() {
                           href={reverseChallenge.whatsapp_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#00A884] text-white font-semibold hover:bg-[#008F6F] transition"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#21C063] text-[#0B141A] font-semibold hover:brightness-95 transition"
                         >
                           <WhatsAppIcon className="w-4 h-4 shrink-0" />
                           Open WhatsApp &amp; Send

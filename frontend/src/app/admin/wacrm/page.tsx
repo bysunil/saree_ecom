@@ -210,7 +210,7 @@ export default function AdminWacrmPage() {
 
           <div>
             <label className="flex items-center gap-1.5 font-medium mb-1">
-              <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
+              <WhatsAppIcon className="w-3.5 h-3.5 text-[#21C063]" />
               Business WhatsApp Number (+91)
             </label>
             <input
@@ -379,7 +379,7 @@ export default function AdminWacrmPage() {
 
           <div className="bg-ivory-silk rounded-lg p-4 border border-outline-subtle space-y-2">
             <h3 className="font-semibold text-kanjeevaram-maroon flex items-center gap-1.5">
-              <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+              <WhatsAppIcon className="w-4 h-4 text-[#21C063]" />
               WhatsApp Templates ({activity?.messages.length ?? 0})
             </h3>
             {activity?.messages.length ? (

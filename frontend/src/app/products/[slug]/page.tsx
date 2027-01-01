@@ -97,6 +97,7 @@ export default function ProductDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [liveStatus, setLiveStatus] = useState<string | null>(null);
   const [selectedMediaIdx, setSelectedMediaIdx] = useState(0);
+  const [mediaDir, setMediaDir] = useState<1 | -1>(1);
   const [zoomed, setZoomed] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
@@ -410,8 +411,9 @@ export default function ProductDetailPage() {
             />
           ) : (
             <div
+              key={`pdp-media-${selectedMediaIdx}`}
               style={{ transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%` }}
-              className={`w-full h-full transition-transform duration-200 ${
+              className={`${mediaDir === 1 ? "t-slide-from-right" : "t-slide-from-left"} w-full h-full transition-transform duration-200 ${
                 zoomed ? "scale-[2.2]" : "scale-100"
               }`}
             >
@@ -483,6 +485,7 @@ export default function ProductDetailPage() {
                 onClick={(e) => {
                   e.stopPropagation();
                   setZoomed(false);
+                  setMediaDir(-1);
                   setSelectedMediaIdx((idx) => (idx - 1 + mediaList.length) % mediaList.length);
                 }}
                 className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-ivory-silk/90 border border-outline-subtle text-kanjeevaram-maroon flex items-center justify-center hover:bg-ivory-silk transition"
@@ -495,6 +498,7 @@ export default function ProductDetailPage() {
                 onClick={(e) => {
                   e.stopPropagation();
                   setZoomed(false);
+                  setMediaDir(1);
                   setSelectedMediaIdx((idx) => (idx + 1) % mediaList.length);
                 }}
                 className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-ivory-silk/90 border border-outline-subtle text-kanjeevaram-maroon flex items-center justify-center hover:bg-ivory-silk transition"

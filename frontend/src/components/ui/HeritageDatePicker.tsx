@@ -161,7 +161,7 @@ export function HeritageDatePicker({
       {open && (
         <div
           style={{ top: `${pos.top}px`, left: `${pos.left}px` }}
-          className="fixed z-[95] w-64 bg-ivory-silk border border-antique-gold rounded-xl shadow-xl p-3 space-y-2.5"
+          className="t-popover-in fixed z-[95] w-64 bg-ivory-silk border border-antique-gold rounded-xl shadow-xl p-3 space-y-2.5"
         >
           {/* Month / Year Header */}
           <div className="flex items-center justify-between">

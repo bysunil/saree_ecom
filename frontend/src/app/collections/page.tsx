@@ -725,17 +725,19 @@ function CollectionsInner() {
           </div>
         )}
 
-        {/* Main Grid: Desktop Filter Sidebar + Product Grid */}
-        <div className="grid lg:grid-cols-[260px_1fr] gap-8 items-start">
-          <aside className="hidden lg:block">{FilterPanel}</aside>
+        {/* Main Grid: Sticky Desktop Filter Sidebar + Product Grid */}
+        <div className="grid lg:grid-cols-[240px_1fr] gap-6 items-start">
+          <aside className="hidden lg:block lg:sticky lg:top-[68px] lg:self-start bg-ivory-silk border border-outline-subtle rounded-lg p-4 max-h-[calc(100vh-84px)] overflow-y-auto">
+            {FilterPanel}
+          </aside>
 
           <div>
             {loading ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
-                {[1, 2, 3, 4].map((n) => (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-4 lg:gap-5">
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                   <div
                     key={n}
-                    className="h-64 sm:h-96 bg-sandstone-card animate-pulse rounded-lg"
+                    className="h-64 sm:h-80 bg-sandstone-card animate-pulse rounded-lg"
                   />
                 ))}
               </div>
@@ -755,8 +757,8 @@ function CollectionsInner() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
-                {filteredProducts.map((p) => {
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-4 lg:gap-5">
+                {filteredProducts.map((p, idx) => {
                   const img =
                     p.media?.[0]?.url ||
                     "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80";
@@ -765,24 +767,23 @@ function CollectionsInner() {
                     <Link
                       key={p.id}
                       href={`/products/${p.slug}`}
-                      className="group bg-ivory-silk border border-outline-subtle rounded-lg overflow-hidden hover:border-kanjeevaram-maroon transition flex flex-col"
+                      style={{ "--stagger-index": Math.min(idx, 10) } as React.CSSProperties}
+                      className="t-card-in t-press group bg-ivory-silk border border-outline-subtle rounded-lg overflow-hidden hover:border-kanjeevaram-maroon flex flex-col"
                     >
                       <div className="relative aspect-[4/5] overflow-hidden bg-sandstone-card">
                         <HeritageImage
                           src={p.media?.[0]?.url || null}
                           alt={p.title}
                           label={p.weave_type}
-                          className={`w-full h-full object-cover group-hover:scale-105 transition duration-500 ${
-                            isArchived ? "opacity-80 grayscale-[20%]" : ""
-                          }`}
+                          className={`w-full h-full object-cover group-hover:scale-105 transition duration-500 ${isArchived ? "opacity-80 grayscale-[20%]" : ""
+                            }`}
                         />
                         {(isArchived || p.stock_qty < 10) && (
                           <span
-                            className={`absolute top-2 left-2 sm:top-3 sm:left-3 px-1.5 sm:px-2.5 py-0.5 sm:py-1 text-[9px] sm:text-[11px] font-semibold tracking-wider rounded border ${
-                              isArchived
-                                ? "bg-charcoal-ink/90 text-antique-gold border-antique-gold"
-                                : "bg-ivory-silk/95 text-kanjeevaram-maroon border-antique-gold"
-                            }`}
+                            className={`absolute top-2 left-2 sm:top-3 sm:left-3 px-1.5 sm:px-2.5 py-0.5 sm:py-1 text-[9px] sm:text-[11px] font-semibold tracking-wider rounded border ${isArchived
+                              ? "bg-charcoal-ink/90 text-antique-gold border-antique-gold"
+                              : "bg-ivory-silk/95 text-kanjeevaram-maroon border-antique-gold"
+                              }`}
                           >
                             {isArchived ? "Archived" : `${p.stock_qty} left`}
                           </span>
@@ -805,9 +806,8 @@ function CollectionsInner() {
                           className="absolute top-2 right-2 sm:top-3 sm:right-3 w-8 h-8 rounded-full bg-ivory-silk/90 border border-outline-subtle flex items-center justify-center text-kanjeevaram-maroon hover:bg-ivory-silk transition shadow-sm"
                         >
                           <Heart
-                            className={`w-4 h-4 ${
-                              wishlistIds.includes(p.id) ? "fill-kanjeevaram-maroon" : ""
-                            }`}
+                            className={`w-4 h-4 ${wishlistIds.includes(p.id) ? "fill-kanjeevaram-maroon" : ""
+                              }`}
                           />
                         </button>
                       </div>
@@ -889,11 +889,10 @@ function CollectionsInner() {
                   setSortBy(opt.id as typeof sortBy);
                   setMobileSortOpen(false);
                 }}
-                className={`w-full text-left px-3 py-2.5 rounded text-xs font-medium ${
-                  sortBy === opt.id
-                    ? "bg-kanjeevaram-maroon text-gold-shimmer"
-                    : "bg-sandstone-card text-charcoal-ink"
-                }`}
+                className={`w-full text-left px-3 py-2.5 rounded text-xs font-medium ${sortBy === opt.id
+                  ? "bg-kanjeevaram-maroon text-gold-shimmer"
+                  : "bg-sandstone-card text-charcoal-ink"
+                  }`}
               >
                 {opt.label}
               </button>
@@ -951,11 +950,10 @@ function CollectionsInner() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveFilterTab(tab.id as typeof activeFilterTab)}
-                    className={`w-full text-left px-3 py-4 text-xs font-medium border-b border-outline-subtle transition flex items-center justify-between gap-1 ${
-                      isSelected
-                        ? "bg-ivory-silk text-kanjeevaram-maroon font-semibold border-l-2 border-l-kanjeevaram-maroon"
-                        : "text-muted-bronze"
-                    }`}
+                    className={`w-full text-left px-3 py-4 text-xs font-medium border-b border-outline-subtle transition flex items-center justify-between gap-1 ${isSelected
+                      ? "bg-ivory-silk text-kanjeevaram-maroon font-semibold border-l-2 border-l-kanjeevaram-maroon"
+                      : "text-muted-bronze"
+                      }`}
                   >
                     <span className="truncate">{tab.label}</span>
                     {tab.count > 0 && (

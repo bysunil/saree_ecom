@@ -81,7 +81,7 @@ export function HeritageSelect({
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 mt-1 z-[80] bg-ivory-silk border border-antique-gold rounded-lg shadow-xl py-1 max-h-60 overflow-y-auto">
+        <div className="t-popover-in absolute left-0 right-0 mt-1 z-[80] bg-ivory-silk border border-antique-gold rounded-lg shadow-xl py-1 max-h-60 overflow-y-auto">
           {options.map((opt) => {
             const isActive = opt.value === value;
             return (
