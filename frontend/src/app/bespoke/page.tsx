@@ -145,7 +145,7 @@ function BespokeWizardInner() {
           <h1 className="font-serif text-3xl font-bold text-kanjeevaram-maroon">
             Commission Logged: {createdReq.request_number}
           </h1>
-          <p className="text-sm text-charcoal-ink/80">
+          <p className="text-sm text-muted-bronze">
             Your request is now live in Atelier Live. Chat with our textile designer or join
             your scheduled video consultation to finalize motifs, add-ons (Fall/Pico, Kuchu,
             Custom Blouse), and your custom advance quote.
@@ -190,7 +190,7 @@ function BespokeWizardInner() {
             className={`flex-1 text-center py-2 border-b-2 ${
               step >= s
                 ? "border-kanjeevaram-maroon text-kanjeevaram-maroon"
-                : "border-outline-subtle text-charcoal-ink/50"
+                : "border-outline-subtle text-muted-bronze"
             }`}
           >
             Step {s}: {s === 1 ? "Occasion & Budget" : s === 2 ? "Weave & Palette" : "Timeline & Notes"}
@@ -234,7 +234,7 @@ function BespokeWizardInner() {
                     setError(null);
                   }}
                   placeholder="Enter your custom occasion *"
-                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm"
+                  className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk text-sm"
                 />
               )}
             </div>
@@ -282,7 +282,7 @@ function BespokeWizardInner() {
                   value={customFabric}
                   onChange={(e) => setCustomFabric(e.target.value)}
                   placeholder="Specify preferred fabric or weave..."
-                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm"
+                  className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk text-sm"
                 />
               )}
             </div>
@@ -298,7 +298,7 @@ function BespokeWizardInner() {
                   value={customPalette}
                   onChange={(e) => setCustomPalette(e.target.value)}
                   placeholder="Specify preferred colors & zari tone..."
-                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm"
+                  className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk text-sm"
                 />
               )}
             </div>
@@ -368,7 +368,7 @@ function BespokeWizardInner() {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Mention border width, pallu preference, or blouse measurements..."
-                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm"
+                className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk text-sm"
               />
             </div>
             <div>

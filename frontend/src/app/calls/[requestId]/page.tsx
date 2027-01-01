@@ -840,14 +840,14 @@ export default function AtelierCallChatPage() {
           </p>
           <p>
             <span className="text-muted-bronze">Stage:</span>{" "}
-            <span className="px-2 py-0.5 rounded bg-ivory-silk border border-antique-gold/40 font-medium">
+            <span className="px-2 py-0.5 rounded bg-ivory-silk border border-outline-subtle font-medium">
               {detail.status}
             </span>
           </p>
         </div>
       )}
 
-      <div className="space-y-2 pt-2 border-t border-antique-gold/30">
+      <div className="space-y-2 pt-2 border-t border-outline-subtle">
         <label className="block font-semibold text-kanjeevaram-maroon">
           Shared Consultation Notes
         </label>
@@ -856,7 +856,7 @@ export default function AtelierCallChatPage() {
           value={notesDraft}
           onChange={(e) => setNotesDraft(e.target.value)}
           placeholder="Capture motif preferences, pallu length, fall/pico, or blouse specs..."
-          className="w-full p-2.5 rounded border border-antique-gold/40 bg-ivory-silk text-xs"
+          className="w-full p-2.5 rounded border border-outline-subtle bg-ivory-silk text-xs"
         />
 
         {/* Reference Design Photos / Videos Upload (Max 6) */}
@@ -901,7 +901,7 @@ export default function AtelierCallChatPage() {
                 return (
                   <div
                     key={`${url}-${idx}`}
-                    className="relative rounded border border-antique-gold/40 bg-ivory-silk p-1"
+                    className="relative rounded border border-outline-subtle bg-ivory-silk p-1"
                   >
                     <button
                       type="button"
@@ -957,7 +957,7 @@ export default function AtelierCallChatPage() {
   return (
     <div className="max-w-[1440px] mx-auto lg:px-5 lg:py-5 h-[calc(100dvh-68px)] lg:h-auto flex flex-col">
       {/* Additional Chat Top Navbar (Title + Schedule Details + Video & Notes Icons) */}
-      <div className="bg-sandstone-card border-b lg:border border-antique-gold/50 lg:rounded-t-xl px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+      <div className="bg-sandstone-card border-b lg:border border-outline-subtle lg:rounded-t-xl px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-kanjeevaram-maroon shrink-0" />
@@ -1041,7 +1041,7 @@ export default function AtelierCallChatPage() {
             onClick={() => setNotesDrawerOpen(true)}
             title="Notes & Requirements"
             aria-label="Notes & Requirements"
-            className="lg:hidden p-2 rounded-full border border-antique-gold/60 bg-ivory-silk text-kanjeevaram-maroon hover:bg-antique-gold/20 transition"
+            className="lg:hidden p-2 rounded-full border border-outline-subtle bg-ivory-silk text-kanjeevaram-maroon hover:bg-antique-gold/20 transition"
           >
             <FileText className="w-4 h-4" />
           </button>
@@ -1075,7 +1075,7 @@ export default function AtelierCallChatPage() {
 
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-3 lg:gap-5 lg:mt-4">
         {/* Main Chat + Video Column */}
-        <div className="lg:col-span-2 bg-sandstone-card lg:border border-antique-gold/50 lg:rounded-xl overflow-hidden flex flex-col min-h-0 lg:h-[72vh]">
+        <div className="lg:col-span-2 bg-sandstone-card lg:border border-outline-subtle lg:rounded-xl overflow-hidden flex flex-col min-h-0 lg:h-[72vh]">
           {/* Chat Message Thread */}
           <div className="flex-1 min-h-0 overflow-y-auto p-3.5 pb-20 sm:p-4 sm:pb-20 lg:pb-4 space-y-3 bg-ivory-silk/70">
             {messages.length === 0 ? (
@@ -1118,7 +1118,7 @@ export default function AtelierCallChatPage() {
                       className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
                         isMe
                           ? "bg-kanjeevaram-maroon text-ivory-silk rounded-br-sm"
-                          : "bg-sandstone-card border border-antique-gold/40 text-charcoal-ink rounded-bl-sm"
+                          : "bg-sandstone-card border border-outline-subtle text-charcoal-ink rounded-bl-sm"
                       }`}
                     >
                       {m.content}
@@ -1133,13 +1133,13 @@ export default function AtelierCallChatPage() {
           {/* Sticky Bottom Chat Input & Send */}
           <form
             onSubmit={handleSendMessage}
-            className="fixed bottom-0 inset-x-0 z-30 lg:static p-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:p-3 lg:pb-3 bg-sandstone-card border-t border-antique-gold/40 flex items-center gap-2 shrink-0"
+            className="fixed bottom-0 inset-x-0 z-30 lg:static p-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:p-3 lg:pb-3 bg-sandstone-card border-t border-outline-subtle flex items-center gap-2 shrink-0"
           >
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Message Atelier Live..."
-              className="flex-1 px-3.5 py-2.5 rounded border border-antique-gold/50 bg-ivory-silk text-sm focus:outline-none focus:border-kanjeevaram-maroon"
+              className="flex-1 px-3.5 py-2.5 rounded border border-outline-subtle bg-ivory-silk text-sm focus:outline-none focus:border-kanjeevaram-maroon"
             />
             <button
               type="submit"
@@ -1154,8 +1154,8 @@ export default function AtelierCallChatPage() {
         </div>
 
         {/* Desktop Sidebar: Requirements & Shared Notes */}
-        <div className="hidden lg:block bg-sandstone-card border border-antique-gold/50 rounded-xl p-5 space-y-4 h-fit">
-          <div className="flex items-center gap-2 border-b border-antique-gold/30 pb-3">
+        <div className="hidden lg:block bg-sandstone-card border border-outline-subtle rounded-xl p-5 space-y-4 h-fit">
+          <div className="flex items-center gap-2 border-b border-outline-subtle pb-3">
             <FileText className="w-4 h-4 text-kanjeevaram-maroon" />
             <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
               Requirements Brief
@@ -1168,8 +1168,8 @@ export default function AtelierCallChatPage() {
       {/* Mobile Notes & Requirements Drawer (Opened from Notes Icon in Top Navbar) */}
       {notesDrawerOpen && (
         <div className="lg:hidden fixed inset-0 z-[70] bg-black/40 flex items-end sm:items-center justify-center">
-          <div className="w-full max-w-md bg-sandstone-card rounded-t-2xl sm:rounded-2xl border border-antique-gold/60 p-5 space-y-4 max-h-[85dvh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-antique-gold/30 pb-3">
+          <div className="w-full max-w-md bg-sandstone-card rounded-t-2xl sm:rounded-2xl border border-outline-subtle p-5 space-y-4 max-h-[85dvh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-outline-subtle pb-3">
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-kanjeevaram-maroon" />
                 <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
@@ -1214,22 +1214,22 @@ export default function AtelierCallChatPage() {
             title={videoMinimized ? "Drag to move • Click to expand video call" : undefined}
             className={
               videoMinimized
-                ? `fixed w-44 sm:w-56 aspect-video bg-black text-ivory-silk rounded-2xl border-2 border-antique-gold/70 shadow-2xl overflow-hidden cursor-grab active:cursor-grabbing select-none touch-none pointer-events-auto ${
+                ? `fixed w-44 sm:w-56 aspect-video bg-black text-ivory-silk rounded-2xl border-2 border-outline-subtle shadow-2xl overflow-hidden cursor-grab active:cursor-grabbing select-none touch-none pointer-events-auto ${
                     pipPos ? "" : "bottom-4 right-4"
                   }`
-                : "relative w-full h-full max-w-6xl max-h-[92dvh] bg-black text-ivory-silk rounded-2xl border border-antique-gold/50 shadow-2xl overflow-hidden flex flex-col"
+                : "relative w-full h-full max-w-6xl max-h-[92dvh] bg-black text-ivory-silk rounded-2xl border border-outline-subtle shadow-2xl overflow-hidden flex flex-col"
             }
           >
             {/* Top Bar — Full Window Only */}
             {!videoMinimized && (
-              <div className="flex items-center justify-between px-4 py-2.5 bg-charcoal-ink/85 border-b border-antique-gold/30 shrink-0">
+              <div className="flex items-center justify-between px-4 py-2.5 bg-charcoal-ink/85 border-b border-outline-subtle shrink-0">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                   <span className="font-serif text-sm sm:text-base font-semibold text-ivory-silk truncate">
                     {detail ? `Atelier Live Video • ${detail.request_number}` : "Atelier Live Video"}
                   </span>
                   {incomingCallFrom && (
-                    <span className="hidden sm:inline-block text-xs text-ivory-silk/70 truncate">
+                    <span className="hidden sm:inline-block text-xs text-ivory-silk/80 truncate">
                       • {incomingCallFrom}
                     </span>
                   )}
@@ -1285,7 +1285,7 @@ export default function AtelierCallChatPage() {
                     className={
                       videoMinimized
                         ? "text-[11px] text-ivory-silk/80 px-3 text-center line-clamp-2"
-                        : "text-xs sm:text-sm text-ivory-silk/75"
+                        : "text-xs sm:text-sm text-ivory-silk/80"
                     }
                   >
                     {callStateText ||
@@ -1311,10 +1311,10 @@ export default function AtelierCallChatPage() {
                   videoMinimized
                     ? `absolute bottom-1.5 right-1.5 ${
                         localIsPortrait ? "w-10 sm:w-12" : "w-14 sm:w-16"
-                      } rounded-lg overflow-hidden border border-antique-gold/70 bg-charcoal-ink shadow pointer-events-none`
+                      } rounded-lg overflow-hidden border border-outline-subtle bg-charcoal-ink shadow pointer-events-none`
                     : `absolute bottom-3 right-3 sm:bottom-4 sm:right-4 ${
                         localIsPortrait ? "w-20 sm:w-28" : "w-28 sm:w-44"
-                      } max-h-[38%] rounded-xl overflow-hidden bg-charcoal-ink border-2 border-antique-gold/70 shadow-xl`
+                      } max-h-[38%] rounded-xl overflow-hidden bg-charcoal-ink border-2 border-outline-subtle shadow-xl`
                 }
               >
                 <video
@@ -1335,7 +1335,7 @@ export default function AtelierCallChatPage() {
 
             {/* Bottom Control Dock — Full Window Only (Mute, Camera, End Call) */}
             {!videoMinimized && (
-              <div className="px-4 py-3.5 bg-charcoal-ink/90 border-t border-antique-gold/25 flex items-center justify-center gap-3 sm:gap-4 shrink-0">
+              <div className="px-4 py-3.5 bg-charcoal-ink/90 border-t border-outline-subtle flex items-center justify-center gap-3 sm:gap-4 shrink-0">
                 <button
                   type="button"
                   onClick={toggleMic}

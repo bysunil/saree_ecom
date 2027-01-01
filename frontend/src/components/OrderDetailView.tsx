@@ -164,7 +164,7 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
           <p className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
             {order.order_number}
           </p>
-          <p className="text-xs text-charcoal-ink/70 mt-1">
+          <p className="text-xs text-muted-bronze mt-1">
             Placed {new Date(order.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
             {order.payment_mode ? ` • ${order.payment_mode}` : ""} • Payment:{" "}
             <strong>{order.payment_status}</strong>
@@ -201,19 +201,19 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
             Order Summary
           </p>
           {order.subtotal !== undefined && (
-            <div className="flex justify-between text-charcoal-ink/80">
+            <div className="flex justify-between text-muted-bronze">
               <span>Subtotal</span>
               <span className="tabular-nums">{formatINR(order.subtotal)}</span>
             </div>
           )}
           {order.coupon_discount_amount !== undefined && order.coupon_discount_amount > 0 && (
-            <div className="flex justify-between text-emerald-800">
+            <div className="flex justify-between text-success font-medium">
               <span>Coupon Discount</span>
               <span className="tabular-nums">-{formatINR(order.coupon_discount_amount)}</span>
             </div>
           )}
           {order.tax_total !== undefined && (
-            <div className="flex justify-between text-charcoal-ink/80">
+            <div className="flex justify-between text-muted-bronze">
               <span>GST (Handloom 5%)</span>
               <span className="tabular-nums">{formatINR(order.tax_total)}</span>
             </div>
@@ -231,11 +231,11 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
               Delivery Address
             </p>
             <p className="font-semibold text-charcoal-ink">{order.shipping_address.full_name}</p>
-            <p className="text-charcoal-ink/80">
+            <p className="text-muted-bronze">
               {order.shipping_address.line1}
               {order.shipping_address.line2 ? `, ${order.shipping_address.line2}` : ""}
             </p>
-            <p className="text-charcoal-ink/80">
+            <p className="text-muted-bronze">
               {order.shipping_address.city}, {order.shipping_address.state_code} -{" "}
               {order.shipping_address.pincode}
             </p>
@@ -304,7 +304,7 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
                         {it.title} ({formatINR(it.unit_price)})
                       </p>
                     ))}
-                    <p className="text-xs text-charcoal-ink/70 mt-1">
+                    <p className="text-xs text-muted-bronze mt-1">
                       Status: <strong>{so.status.replaceAll("_", " ")}</strong>
                       {so.courier_name && ` • ${so.courier_name}`}
                       {so.awb_tracking_number && ` • AWB: ${so.awb_tracking_number}`}
@@ -361,7 +361,7 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
                 ((so.status !== "CANCELLED" && so.status !== "REFUNDED") ||
                   so.awb_tracking_number ||
                   so.tracking_details) && (
-                <div className="border-t border-outline-subtle bg-sandstone-card/60 p-4 space-y-4 text-xs">
+                <div className="border-t border-outline-subtle bg-sandstone-card p-4 space-y-4 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-3">
                       <span className="font-semibold text-kanjeevaram-maroon">
@@ -473,7 +473,7 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
                               {new Date(scan.timestamp).toLocaleString()}
                             </span>
                           </div>
-                          <p className="text-[11px] text-charcoal-ink/80 mt-0.5">{scan.instructions}</p>
+                          <p className="text-[11px] text-muted-bronze mt-0.5">{scan.instructions}</p>
                           {scan.location && (
                             <p className="text-[10px] text-muted-bronze mt-0.5">Location: {scan.location}</p>
                           )}
@@ -515,10 +515,10 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
                 <p className="font-semibold text-kanjeevaram-maroon">
                   {confirmCancelTarget.subOrderNumber}
                 </p>
-                <p className="text-charcoal-ink/80">{confirmCancelTarget.title}</p>
+                <p className="text-muted-bronze">{confirmCancelTarget.title}</p>
               </div>
             </div>
-            <p className="text-xs text-charcoal-ink/80 leading-relaxed">
+            <p className="text-xs text-muted-bronze leading-relaxed">
               Are you sure you want to cancel shipment{" "}
               <strong>{confirmCancelTarget.subOrderNumber}</strong>? You will select your
               cancellation reason and review the full refund breakup on the next step.

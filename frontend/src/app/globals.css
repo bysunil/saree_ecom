@@ -11,10 +11,10 @@
 
   /* Surfaces & Outlines */
   --bg-ivory: 250 246 240;            /* #FAF6F0 */
-  --surface-sandstone: 233 220 200;   /* #E9DCC8 */
-  --surface-parchment: 226 211 188;   /* #E2D3BC */
+  --surface-sandstone: 239 229 213;   /* #EFE5D5 — refined light silk sandstone (5.02:1 muted-bronze) */
+  --surface-parchment: 232 220 201;   /* #E8DCC9 — WCAG AA+ hover/selected (4.62:1 muted-bronze, 3.05:1 outline-strong) */
   --outline-subtle: 210 193 168;      /* #D2C1A8 — decorative dividers & soft cards */
-  --outline-strong: 140 122 102;      /* #8C7A66 — WCAG 3.83:1 on ivory / 3.05:1 on sandstone */
+  --outline-strong: 140 122 102;      /* #8C7A66 — WCAG 3.83:1 ivory / 3.31:1 sandstone / 3.05:1 parchment */
 
   /* Typography & Neutral */
   --text-ink: 31 26 24;               /* #1F1A18 — 16.0:1 on ivory */
@@ -66,7 +66,7 @@ textarea:focus-visible,
 select:focus-visible {
   outline: none;
   border-color: rgb(var(--brand-maroon));
-  box-shadow: 0 0 0 2px rgb(var(--brand-maroon) / 0.12);
+  box-shadow: 0 0 0 2px rgb(var(--brand-maroon) / 0.20);
 }
 
 .tabular-nums {

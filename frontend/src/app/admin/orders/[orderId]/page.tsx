@@ -192,7 +192,7 @@ export default function AdminOrderDetailPage() {
   if (error || !order) {
     return (
       <div className="space-y-4">
-        <div className="p-6 bg-sandstone-card border border-antique-gold/50 rounded-lg text-sm text-error">
+        <div className="p-6 bg-sandstone-card border border-outline-subtle rounded-lg text-sm text-error">
           {error || "Order not found."}
         </div>
         <Link
@@ -230,17 +230,17 @@ export default function AdminOrderDetailPage() {
       )}
 
       {/* Order Summary Header */}
-      <div className="bg-sandstone-card border border-antique-gold/50 rounded-lg p-5 space-y-5">
-        <div className="flex flex-wrap justify-between items-center gap-3 border-b border-antique-gold/30 pb-3">
+      <div className="bg-sandstone-card border border-outline-subtle rounded-lg p-5 space-y-5">
+        <div className="flex flex-wrap justify-between items-center gap-3 border-b border-outline-subtle pb-3">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
               {order.order_number}
             </h1>
-            <span className="px-2.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider bg-antique-gold/20 text-kanjeevaram-maroon border border-antique-gold/50">
+            <span className="px-2.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider bg-antique-gold/20 text-kanjeevaram-maroon border border-outline-subtle">
               {order.payment_status}
             </span>
             {order.payment_mode && (
-              <span className="px-2.5 py-0.5 rounded text-[11px] font-medium bg-ivory-silk text-charcoal-ink border border-antique-gold/40">
+              <span className="px-2.5 py-0.5 rounded text-[11px] font-medium bg-ivory-silk text-charcoal-ink border border-outline-subtle">
                 {order.payment_mode}
               </span>
             )}
@@ -252,7 +252,7 @@ export default function AdminOrderDetailPage() {
 
         {/* Customer, Address & Payment Breakdown */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div className="bg-ivory-silk/90 border border-antique-gold/35 rounded-lg p-4 space-y-1.5">
+          <div className="bg-ivory-silk/90 border border-outline-subtle rounded-lg p-4 space-y-1.5">
             <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-bronze">
               Order &amp; Customer
             </p>
@@ -278,7 +278,7 @@ export default function AdminOrderDetailPage() {
             )}
           </div>
 
-          <div className="bg-ivory-silk/90 border border-antique-gold/35 rounded-lg p-4 space-y-1.5">
+          <div className="bg-ivory-silk/90 border border-outline-subtle rounded-lg p-4 space-y-1.5">
             <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-bronze flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5" /> Shipping Address
             </p>
@@ -297,7 +297,7 @@ export default function AdminOrderDetailPage() {
             )}
           </div>
 
-          <div className="bg-ivory-silk/90 border border-antique-gold/35 rounded-lg p-4 space-y-1.5">
+          <div className="bg-ivory-silk/90 border border-outline-subtle rounded-lg p-4 space-y-1.5">
             <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-bronze">
               Payment &amp; Totals
             </p>
@@ -312,7 +312,7 @@ export default function AdminOrderDetailPage() {
               </p>
             )}
             {typeof order.coupon_discount_amount === "number" && order.coupon_discount_amount > 0 && (
-              <p className="text-emerald-800">
+              <p className="text-success font-medium">
                 Discount: -{formatINR(order.coupon_discount_amount)}
               </p>
             )}
@@ -351,7 +351,7 @@ export default function AdminOrderDetailPage() {
           return (
             <div
               key={so.id}
-              className="bg-sandstone-card rounded-lg border border-antique-gold/50 text-xs overflow-hidden"
+              className="bg-sandstone-card rounded-lg border border-outline-subtle text-xs overflow-hidden"
             >
               <div className="p-4 grid md:grid-cols-5 gap-3 items-center bg-ivory-silk/70">
                 <div>
@@ -364,7 +364,7 @@ export default function AdminOrderDetailPage() {
                       </span>
                     )}
                     {so.delhivery_pickup_id && (
-                      <span className="px-1.5 py-0.5 rounded bg-emerald-900/10 text-emerald-900 text-[10px] font-medium">
+                      <span className="px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/25 text-[10px] font-medium">
                         Pickup: {so.delhivery_pickup_id}
                       </span>
                     )}
@@ -380,7 +380,7 @@ export default function AdminOrderDetailPage() {
                   placeholder="Enter AWB Tracking #"
                   value={awbMap[so.id] || ""}
                   onChange={(e) => setAwbMap({ ...awbMap, [so.id]: e.target.value })}
-                  className="px-2.5 py-2 rounded border border-antique-gold/40 bg-ivory-silk font-mono text-[11px]"
+                  className="px-2.5 py-2 rounded border border-outline-subtle bg-ivory-silk font-mono text-[11px]"
                 />
                 <button
                   onClick={() => updateSubOrder(so.id)}
@@ -393,7 +393,7 @@ export default function AdminOrderDetailPage() {
                     type="button"
                     onClick={() => syncDelhivery(so.id)}
                     disabled={syncingId === so.id}
-                    className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded border border-antique-gold/60 text-kanjeevaram-maroon hover:bg-antique-gold/15 transition disabled:opacity-50"
+                    className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded border border-outline-subtle text-kanjeevaram-maroon hover:bg-antique-gold/15 transition disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${syncingId === so.id ? "animate-spin" : ""}`} />
                     Sync
@@ -401,7 +401,7 @@ export default function AdminOrderDetailPage() {
                   <button
                     type="button"
                     onClick={() => toggleExpanded(so.id)}
-                    className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded border border-antique-gold/60 text-kanjeevaram-maroon hover:bg-antique-gold/15 transition"
+                    className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded border border-outline-subtle text-kanjeevaram-maroon hover:bg-antique-gold/15 transition"
                     title="Show Delhivery Shipment Details"
                   >
                     <Truck className="w-3.5 h-3.5" />
@@ -411,7 +411,7 @@ export default function AdminOrderDetailPage() {
               </div>
 
               {/* Ordered Items & Tax Breakdown */}
-              <div className="p-4 border-t border-antique-gold/30 space-y-2 bg-ivory-silk/40">
+              <div className="p-4 border-t border-outline-subtle space-y-2 bg-ivory-silk/40">
                 <div className="flex flex-wrap justify-between gap-2 text-[11px] font-medium text-kanjeevaram-maroon">
                   <span>Items in this shipment</span>
                   <span className="tabular-nums">
@@ -449,9 +449,9 @@ export default function AdminOrderDetailPage() {
 
               {/* Delhivery Details & Scans */}
               {isExpanded && (
-                <div className="border-t border-antique-gold/30 p-4 bg-sandstone-card/60 space-y-4">
+                <div className="border-t border-outline-subtle p-4 bg-sandstone-card space-y-4">
                   <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div className="p-2.5 bg-ivory-silk rounded border border-antique-gold/30">
+                    <div className="p-2.5 bg-ivory-silk rounded border border-outline-subtle">
                       <p className="text-[10px] uppercase tracking-wider text-muted-bronze">Waybill / AWB</p>
                       <p className="font-mono font-semibold text-kanjeevaram-maroon mt-0.5">
                         {td?.waybill || so.awb_tracking_number || "Not assigned"}
@@ -460,7 +460,7 @@ export default function AdminOrderDetailPage() {
                         <p className="text-[10px] text-muted-bronze mt-0.5">Manifest: {td.upload_wbn}</p>
                       )}
                     </div>
-                    <div className="p-2.5 bg-ivory-silk rounded border border-antique-gold/30">
+                    <div className="p-2.5 bg-ivory-silk rounded border border-outline-subtle">
                       <p className="text-[10px] uppercase tracking-wider text-muted-bronze">Delhivery Status</p>
                       <p className="font-semibold text-kanjeevaram-maroon mt-0.5">
                         {td?.current_status || so.status}
@@ -471,7 +471,7 @@ export default function AdminOrderDetailPage() {
                         </p>
                       )}
                     </div>
-                    <div className="p-2.5 bg-ivory-silk rounded border border-antique-gold/30">
+                    <div className="p-2.5 bg-ivory-silk rounded border border-outline-subtle">
                       <p className="text-[10px] uppercase tracking-wider text-muted-bronze">Pickup Schedule</p>
                       <p className="font-semibold text-charcoal-ink mt-0.5">
                         {td?.pickup_id || so.delhivery_pickup_id || "Pending READY_FOR_PICKUP"}
@@ -482,7 +482,7 @@ export default function AdminOrderDetailPage() {
                         </p>
                       )}
                     </div>
-                    <div className="p-2.5 bg-ivory-silk rounded border border-antique-gold/30">
+                    <div className="p-2.5 bg-ivory-silk rounded border border-outline-subtle">
                       <p className="text-[10px] uppercase tracking-wider text-muted-bronze">Route &amp; ETA</p>
                       <p className="font-semibold text-charcoal-ink mt-0.5">
                         {td?.origin || "Hub"} → {td?.destination || order.shipping_address?.city || "Customer"}
@@ -508,16 +508,16 @@ export default function AdminOrderDetailPage() {
                       )}
                     </div>
                     {td?.scans && td.scans.length > 0 ? (
-                      <div className="space-y-2 border-l-2 border-antique-gold/60 pl-3 ml-1">
+                      <div className="space-y-2 border-l-2 border-outline-subtle pl-3 ml-1">
                         {td.scans.map((scan, idx) => (
-                          <div key={idx} className="bg-ivory-silk rounded p-2.5 border border-antique-gold/25">
+                          <div key={idx} className="bg-ivory-silk rounded p-2.5 border border-outline-subtle">
                             <div className="flex flex-wrap justify-between gap-2">
                               <span className="font-semibold text-kanjeevaram-maroon">{scan.status}</span>
                               <span className="text-[10px] text-muted-bronze">
                                 {new Date(scan.timestamp).toLocaleString()}
                               </span>
                             </div>
-                            <p className="text-[11px] text-charcoal-ink/80 mt-0.5">{scan.instructions}</p>
+                            <p className="text-[11px] text-muted-bronze mt-0.5">{scan.instructions}</p>
                             {scan.location && (
                               <p className="text-[10px] text-muted-bronze mt-0.5">Hub: {scan.location}</p>
                             )}

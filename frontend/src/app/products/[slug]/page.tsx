@@ -468,7 +468,7 @@ export default function ProductDetailPage() {
               className="p-2 rounded-full bg-ivory-silk/90 border border-outline-subtle text-kanjeevaram-maroon flex items-center justify-center hover:bg-ivory-silk transition shadow-sm"
             >
               {copiedShare ? (
-                <Check className="w-3.5 h-3.5 text-emerald-700" />
+                <Check className="w-3.5 h-3.5 text-success" />
               ) : (
                 <Share2 className="w-3.5 h-3.5" />
               )}
@@ -517,12 +517,12 @@ export default function ProductDetailPage() {
             <span>•</span>
             <span>Edition {product.sku}</span>
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-kanjeevaram-maroon mt-2">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-charcoal-ink mt-2">
             {product.title}
           </h1>
-          <p className="text-2xl font-semibold text-charcoal-ink tabular-nums mt-3">
+          <p className="text-2xl font-semibold text-kanjeevaram-maroon tabular-nums mt-3">
             {formatINR(product.base_price)}{" "}
-            <span className="text-xs font-normal text-charcoal-ink/65">
+            <span className="text-xs font-normal text-muted-bronze">
               (+ {product.category.gst_rate}% Handloom GST, HSN {product.category.hsn_code})
             </span>
           </p>
@@ -537,7 +537,7 @@ export default function ProductDetailPage() {
                 </span>
               )}
               {displayInCartCount > 0 && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-50 border border-amber-300 text-amber-900 font-medium">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-warning/10 border border-warning/35 text-warning font-medium">
                   In {displayInCartCount} {displayInCartCount === 1 ? "member's" : "members'"} cart — hurry before it sells out
                 </span>
               )}
@@ -546,7 +546,7 @@ export default function ProductDetailPage() {
         </div>
 
         {error && (
-          <div className="p-3 rounded bg-kanjeevaram-maroon/10 border border-kanjeevaram-maroon text-kanjeevaram-maroon text-sm">
+          <div className="p-3 rounded bg-error/10 border border-error text-error text-sm">
             {error}
           </div>
         )}
@@ -621,40 +621,40 @@ export default function ProductDetailPage() {
             </p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 [&>div]:min-w-0 [&>div]:break-words">
             <div>
-              <span className="text-xs text-charcoal-ink/60 block">Weave Technique</span>
+              <span className="text-xs text-muted-bronze block">Weave Technique</span>
               <span className="font-medium">{product.weave_type}</span>
             </div>
             <div>
-              <span className="text-xs text-charcoal-ink/60 block">Fabric</span>
+              <span className="text-xs text-muted-bronze block">Fabric</span>
               <span className="font-medium">{product.fabric}</span>
             </div>
             {product.color_primary && (
               <div>
-                <span className="text-xs text-charcoal-ink/60 block">Color &amp; Tone</span>
+                <span className="text-xs text-muted-bronze block">Color &amp; Tone</span>
                 <span className="font-medium">{product.color_primary}</span>
               </div>
             )}
             {product.zari_grade && (
               <div>
-                <span className="text-xs text-charcoal-ink/60 block">Zari Grade</span>
+                <span className="text-xs text-muted-bronze block">Zari Grade</span>
                 <span className="font-medium">{product.zari_grade}</span>
               </div>
             )}
             {product.border_type && (
               <div>
-                <span className="text-xs text-charcoal-ink/60 block">Border Style</span>
+                <span className="text-xs text-muted-bronze block">Border Style</span>
                 <span className="font-medium">{product.border_type}</span>
               </div>
             )}
             {product.pallu_details && (
               <div>
-                <span className="text-xs text-charcoal-ink/60 block">Pallu Craft</span>
+                <span className="text-xs text-muted-bronze block">Pallu Craft</span>
                 <span className="font-medium">{product.pallu_details}</span>
               </div>
             )}
             {(product.length_meters || product.width_inches) && (
               <div>
-                <span className="text-xs text-charcoal-ink/60 block">Dimensions</span>
+                <span className="text-xs text-muted-bronze block">Dimensions</span>
                 <span className="font-medium tabular-nums">
                   {product.length_meters || 6.2}m &times; {product.width_inches || 46}&quot;
                 </span>
@@ -662,20 +662,20 @@ export default function ProductDetailPage() {
             )}
             {product.loom_hours && (
               <div>
-                <span className="text-xs text-charcoal-ink/60 block">Loom Hours</span>
+                <span className="text-xs text-muted-bronze block">Loom Hours</span>
                 <span className="font-medium tabular-nums">{product.loom_hours} hrs</span>
               </div>
             )}
             {product.blouse_details && (
               <div className="col-span-2">
-                <span className="text-xs text-charcoal-ink/60 block">Blouse Piece</span>
+                <span className="text-xs text-muted-bronze block">Blouse Piece</span>
                 <span className="font-medium">{product.blouse_details}</span>
               </div>
             )}
             {product.care_instructions && (
               <div className="col-span-2 pt-2 border-t border-outline-subtle">
-                <span className="text-xs text-charcoal-ink/60 block">Care Instructions</span>
-                <span className="text-xs text-charcoal-ink/80">{product.care_instructions}</span>
+                <span className="text-xs text-muted-bronze block">Care Instructions</span>
+                <span className="text-xs text-muted-bronze">{product.care_instructions}</span>
               </div>
             )}
           </div>
@@ -691,17 +691,17 @@ export default function ProductDetailPage() {
             <p className="text-xs tracking-wide text-kanjeevaram-maroon font-semibold">
               Editorial Description
             </p>
-            <p className="text-sm text-charcoal-ink/85 leading-relaxed">
+            <p className="text-sm text-charcoal-ink leading-relaxed">
               {product.description}
             </p>
           </div>
         )}
 
-        <div className="p-4 border-l-2 border-antique-gold bg-sandstone-card/50">
+        <div className="p-4 border-l-2 border-antique-gold bg-sandstone-card">
           <p className="text-xs uppercase tracking-wider text-kanjeevaram-maroon font-semibold">
             Master Weaver Provenance • {product.weaver.name} ({product.weaver.cluster_region})
           </p>
-          <p className="text-sm text-charcoal-ink/85 mt-1 leading-relaxed">
+          <p className="text-sm text-charcoal-ink mt-1 leading-relaxed">
             {product.weaver_story ||
               "Handcrafted on a traditional pit loom by our invite-only master weaver guild."}
           </p>
@@ -757,7 +757,7 @@ export default function ProductDetailPage() {
                     <p className="font-serif text-lg font-bold text-charcoal-ink">{rev.title}</p>
                   )}
                   {rev.comment && (
-                    <p className="text-sm text-charcoal-ink/85 leading-relaxed">{rev.comment}</p>
+                    <p className="text-sm text-charcoal-ink leading-relaxed">{rev.comment}</p>
                   )}
                   <p className="text-[11px] font-medium text-kanjeevaram-maroon pt-1">
                     &mdash; {rev.reviewer_name}
@@ -805,7 +805,7 @@ export default function ProductDetailPage() {
                 placeholder="e.g. Exquisite zari & drape"
                 value={reviewTitle}
                 onChange={(e) => setReviewTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
             </div>
             <div>
@@ -818,7 +818,7 @@ export default function ProductDetailPage() {
                 placeholder="Share your thoughts on the silk texture, border, or craftsmanship..."
                 value={reviewComment}
                 onChange={(e) => setReviewComment(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
             </div>
             <button
@@ -1053,7 +1053,7 @@ export default function ProductDetailPage() {
             )}
           </div>
 
-          <p className="py-2 text-center text-[11px] text-ivory-silk/70 shrink-0">
+          <p className="py-2 text-center text-[11px] text-ivory-silk/80 shrink-0">
             Pinch, scroll, or double-tap to zoom • Drag to pan weave details
           </p>
         </div>

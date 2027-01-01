@@ -44,7 +44,7 @@ export function CartDrawer() {
         onClick={(e) => e.stopPropagation()}
         className="t-drawer-right w-full max-w-md bg-ivory-silk h-full flex flex-col border-l border-outline-subtle shadow-2xl"
       >
-        <div className="p-5 border-b border-outline-subtle flex items-center justify-between bg-sandstone-card/60">
+        <div className="p-5 border-b border-outline-subtle flex items-center justify-between bg-sandstone-card">
           <div>
             <h2 className="font-serif text-2xl font-semibold text-kanjeevaram-maroon">
               Your Heritage Bag
@@ -66,7 +66,7 @@ export function CartDrawer() {
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {cart.length === 0 ? (
             <div className="text-center py-16">
-              <p className="font-serif text-xl text-charcoal-ink/80 mb-2">
+              <p className="font-serif text-xl text-muted-bronze mb-2">
                 Your bag is currently empty
               </p>
               <p className="text-sm text-muted-bronze mb-6">
@@ -133,7 +133,7 @@ export function CartDrawer() {
         </div>
 
         {cart.length > 0 && (
-          <div className="p-5 border-t border-outline-subtle bg-sandstone-card/60 space-y-3">
+          <div className="p-5 border-t border-outline-subtle bg-sandstone-card space-y-3">
             <div className="flex justify-between text-sm">
               <span className="text-muted-bronze">Estimated Subtotal (excl. GST)</span>
               <span className="font-semibold text-charcoal-ink tabular-nums">

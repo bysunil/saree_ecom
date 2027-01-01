@@ -121,7 +121,7 @@ export function CookieConsentBanner() {
         )}
       </div>
 
-      <p className="text-xs text-charcoal-ink/80 mt-2 leading-relaxed">
+      <p className="text-xs text-muted-bronze mt-2 leading-relaxed">
         We use strictly necessary cookies for authentication, cart reservations, and checkout
         security. Non-essential analytics and marketing trackers stay{" "}
         <strong>blocked</strong> unless you explicitly opt in. Session replay is disabled by
@@ -141,7 +141,7 @@ export function CookieConsentBanner() {
           <label className="flex items-start justify-between gap-3 p-2.5 rounded bg-sandstone-card border border-outline-subtle">
             <div>
               <span className="font-semibold block">Essential Cookies</span>
-              <span className="text-charcoal-ink/70">
+              <span className="text-muted-bronze">
                 Required for sign-in, bag holds, CSRF/session security, and checkout.
               </span>
             </div>
@@ -150,7 +150,7 @@ export function CookieConsentBanner() {
           <label className="flex items-start justify-between gap-3 p-2.5 rounded bg-sandstone-card border border-outline-subtle cursor-pointer">
             <div>
               <span className="font-semibold block">Analytics Cookies (Optional)</span>
-              <span className="text-charcoal-ink/70">
+              <span className="text-muted-bronze">
                 Aggregate performance metrics. No third-party ad profiling.
               </span>
             </div>
@@ -164,7 +164,7 @@ export function CookieConsentBanner() {
           <label className="flex items-start justify-between gap-3 p-2.5 rounded bg-sandstone-card border border-outline-subtle cursor-pointer">
             <div>
               <span className="font-semibold block">Marketing Cookies (Optional)</span>
-              <span className="text-charcoal-ink/70">
+              <span className="text-muted-bronze">
                 Used only if promotional pixels are enabled in the future.
               </span>
             </div>

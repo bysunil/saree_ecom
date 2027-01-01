@@ -30,7 +30,7 @@ export default function CookiePolicyPage() {
                 <th className="p-3 font-semibold">Consent Required</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-antique-gold/30">
+            <tbody className="divide-y divide-outline-subtle">
               <tr>
                 <td className="p-3 font-medium">Essential</td>
                 <td className="p-3">

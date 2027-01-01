@@ -217,7 +217,7 @@ export default function AccountCallsPage() {
                 </p>
               )}
               {log.notes && (
-                <p className="p-3 bg-ivory-silk border border-outline-subtle rounded text-charcoal-ink/85 whitespace-pre-line">
+                <p className="p-3 bg-ivory-silk border border-outline-subtle rounded text-charcoal-ink whitespace-pre-line">
                   {log.notes}
                 </p>
               )}

@@ -245,14 +245,14 @@ export default function CheckoutPage() {
           </div>
 
           <div className="space-y-2">
-            <p className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+            <p className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-success/10 border border-success/35 text-success text-xs font-semibold">
               <CheckCircle2 className="w-3.5 h-3.5" />
               Order Confirmed &amp; Loom Reserved
             </p>
             <h1 className="font-serif text-3xl sm:text-4xl font-bold text-kanjeevaram-maroon">
               Thank You for Celebrating Handloom Heritage!
             </h1>
-            <p className="text-sm text-charcoal-ink/80 max-w-md mx-auto">
+            <p className="text-sm text-muted-bronze max-w-md mx-auto">
               Your 1-of-1 heirloom saree order has been placed and our master weaver guild has
               been notified to prepare your insured dispatch.
             </p>
@@ -300,7 +300,7 @@ export default function CheckoutPage() {
         </h1>
 
         {/* Address Selection */}
-        <div className="bg-sandstone-card/55 border border-outline-subtle rounded-lg p-6 space-y-4">
+        <div className="bg-sandstone-card border border-outline-subtle rounded-lg p-6 space-y-4">
           <h2 className="font-serif text-xl font-semibold">1. Delivery Address</h2>
           {addresses.map((addr) => (
             <label
@@ -366,7 +366,7 @@ export default function CheckoutPage() {
 
         {/* Split Sub-Orders Preview */}
         {preview && preview.sub_orders.length > 0 && (
-          <div className="bg-sandstone-card/55 border border-outline-subtle rounded-lg p-6 space-y-3">
+          <div className="bg-sandstone-card border border-outline-subtle rounded-lg p-6 space-y-3">
             <h2 className="font-serif text-xl font-semibold">
               2. Atelier Dispatch Packages ({preview.sub_orders.length})
             </h2>
@@ -377,7 +377,7 @@ export default function CheckoutPage() {
               >
                 <div>
                   <p className="font-semibold text-sm text-kanjeevaram-maroon">{so.weaver_name}</p>
-                  <p className="text-charcoal-ink/70 mt-0.5">
+                  <p className="text-muted-bronze mt-0.5">
                     CGST: {formatINR(so.cgst)} • SGST: {formatINR(so.sgst)} • IGST:{" "}
                     {formatINR(so.igst)}
                   </p>
@@ -390,7 +390,7 @@ export default function CheckoutPage() {
       </div>
 
       {/* Right Summary */}
-      <div className="bg-sandstone-card/55 border border-outline-subtle rounded-lg p-6 h-fit space-y-4">
+      <div className="bg-sandstone-card border border-outline-subtle rounded-lg p-6 h-fit space-y-4">
         <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">Order Summary</h2>
 
         {cart.length > 0 && (
@@ -420,7 +420,7 @@ export default function CheckoutPage() {
         )}
 
         <div className="flex gap-2">
-          <div className="flex-1 flex items-center gap-1.5 bg-ivory-silk border border-outline-strong rounded px-2.5 focus-within:border-kanjeevaram-maroon focus-within:ring-2 focus-within:ring-kanjeevaram-maroon/12">
+          <div className="flex-1 flex items-center gap-1.5 bg-ivory-silk border border-outline-strong rounded px-2.5 focus-within:border-kanjeevaram-maroon focus-within:ring-2 focus-within:ring-kanjeevaram-maroon/20">
             <Tag className="w-3.5 h-3.5 text-antique-gold" />
             <input
               placeholder="Coupon (e.g. FESTIVE2000)"
@@ -543,7 +543,7 @@ export default function CheckoutPage() {
                   <span>Advance Due Now (Online)</span>
                   <span className="tabular-nums">{formatINR(preview.cod_advance_amount)}</span>
                 </div>
-                <div className="flex justify-between text-charcoal-ink/75">
+                <div className="flex justify-between text-muted-bronze">
                   <span>Balance on Delivery (COD)</span>
                   <span className="tabular-nums">{formatINR(preview.cod_balance_due)}</span>
                 </div>

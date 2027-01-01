@@ -222,7 +222,7 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => setFiltersModalOpen(false)}
-                className="text-charcoal-ink/70 hover:text-kanjeevaram-maroon"
+                className="text-muted-bronze hover:text-kanjeevaram-maroon"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -344,14 +344,14 @@ export default function AdminDashboardPage() {
       )}
 
       {loading || !kpis ? (
-        <div className="p-12 bg-sandstone-card/60 rounded-lg text-center text-sm text-muted-bronze">
+        <div className="p-12 bg-sandstone-card rounded-lg text-center text-sm text-muted-bronze">
           {loading ? "Loading business insights..." : "Could not load dashboard insights."}
         </div>
       ) : (
         <>
           {/* KPI Grid */}
           <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-4">
-            <div className="bg-sandstone-card/75 rounded-lg p-3 sm:p-4">
+            <div className="bg-sandstone-card rounded-lg p-3 sm:p-4">
               <p className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold flex items-center justify-between gap-1">
                 <span className="truncate">Net Revenue</span>
                 <IndianRupee className="w-3.5 h-3.5 text-antique-gold shrink-0" />
@@ -364,7 +364,7 @@ export default function AdminDashboardPage() {
               </p>
             </div>
 
-            <div className="bg-sandstone-card/75 rounded-lg p-3 sm:p-4">
+            <div className="bg-sandstone-card rounded-lg p-3 sm:p-4">
               <p className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold flex items-center justify-between gap-1">
                 <span className="truncate">Orders &amp; AOV</span>
                 <TrendingUp className="w-3.5 h-3.5 text-antique-gold shrink-0" />
@@ -377,7 +377,7 @@ export default function AdminDashboardPage() {
               </p>
             </div>
 
-            <div className="bg-sandstone-card/75 rounded-lg p-3 sm:p-4">
+            <div className="bg-sandstone-card rounded-lg p-3 sm:p-4">
               <p className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold flex items-center justify-between gap-1">
                 <span className="truncate">Sub-Orders</span>
                 <PackageCheck className="w-3.5 h-3.5 text-antique-gold shrink-0" />
@@ -392,7 +392,7 @@ export default function AdminDashboardPage() {
               </p>
             </div>
 
-            <div className="bg-sandstone-card/75 rounded-lg p-3 sm:p-4">
+            <div className="bg-sandstone-card rounded-lg p-3 sm:p-4">
               <p className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold flex items-center justify-between gap-1">
                 <span className="truncate">Cancellations</span>
                 <AlertCircle className="w-3.5 h-3.5 text-antique-gold shrink-0" />
@@ -405,7 +405,7 @@ export default function AdminDashboardPage() {
               </p>
             </div>
 
-            <div className="bg-sandstone-card/75 rounded-lg p-3 sm:p-4">
+            <div className="bg-sandstone-card rounded-lg p-3 sm:p-4">
               <p className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold truncate">
                 GST &amp; Coupons
               </p>
@@ -417,7 +417,7 @@ export default function AdminDashboardPage() {
               </p>
             </div>
 
-            <div className="bg-sandstone-card/75 rounded-lg p-3 sm:p-4">
+            <div className="bg-sandstone-card rounded-lg p-3 sm:p-4">
               <p className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold flex items-center justify-between gap-1">
                 <span className="truncate">Store &amp; Bespoke</span>
                 <Store className="w-3.5 h-3.5 text-antique-gold shrink-0" />
@@ -433,7 +433,7 @@ export default function AdminDashboardPage() {
 
           {/* Trend + Fulfillment Pipeline */}
           <div className="grid lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 bg-sandstone-card/55 border border-outline-subtle rounded-lg p-5 space-y-4">
+            <div className="lg:col-span-7 bg-sandstone-card border border-outline-subtle rounded-lg p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
                   Daily Revenue Trend
@@ -490,7 +490,7 @@ export default function AdminDashboardPage() {
 
             {/* Fulfillment & Payment Mix */}
             <div className="lg:col-span-5 space-y-6">
-              <div className="bg-sandstone-card/55 border border-outline-subtle rounded-lg p-5 space-y-3">
+              <div className="bg-sandstone-card border border-outline-subtle rounded-lg p-5 space-y-3">
                 <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
                   Fulfillment Pipeline
                 </h2>
@@ -531,7 +531,7 @@ export default function AdminDashboardPage() {
                 )}
               </div>
 
-              <div className="bg-sandstone-card/55 border border-outline-subtle rounded-lg p-5 space-y-3">
+              <div className="bg-sandstone-card border border-outline-subtle rounded-lg p-5 space-y-3">
                 <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
                   Payment Mix
                 </h2>
@@ -567,7 +567,7 @@ export default function AdminDashboardPage() {
 
           {/* Top Weaver Guilds & Top Sarees */}
           <div className="grid lg:grid-cols-2 gap-6">
-            <div className="bg-sandstone-card/55 border border-outline-subtle rounded-lg p-5 space-y-3">
+            <div className="bg-sandstone-card border border-outline-subtle rounded-lg p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
                   Weaver Guild Performance
@@ -608,7 +608,7 @@ export default function AdminDashboardPage() {
               )}
             </div>
 
-            <div className="bg-sandstone-card/55 border border-outline-subtle rounded-lg p-5 space-y-3">
+            <div className="bg-sandstone-card border border-outline-subtle rounded-lg p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-antique-gold" />

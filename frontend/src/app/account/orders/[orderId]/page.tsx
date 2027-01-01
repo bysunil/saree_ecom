@@ -27,9 +27,9 @@ export default function OrderDetailPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
       {loading ? (
-        <p className="text-sm text-charcoal-ink/70">Loading order details...</p>
+        <p className="text-sm text-muted-bronze">Loading order details...</p>
       ) : error || !order ? (
-        <div className="p-8 bg-sandstone-card border border-antique-gold/40 rounded-sm text-center text-sm text-charcoal-ink/80">
+        <div className="p-8 bg-sandstone-card border border-outline-subtle rounded-sm text-center text-sm text-muted-bronze">
           {error || "Order not found."}
         </div>
       ) : (

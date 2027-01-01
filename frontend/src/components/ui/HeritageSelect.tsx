@@ -68,7 +68,7 @@ export function HeritageSelect({
         type="button"
         disabled={disabled}
         onClick={() => setOpen((prev) => !prev)}
-        className={`w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-charcoal-ink text-xs flex items-center justify-between gap-2 hover:border-kanjeevaram-maroon/70 focus:outline-none focus:border-kanjeevaram-maroon transition disabled:opacity-50 ${buttonClassName}`}
+        className={`w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk text-charcoal-ink text-xs flex items-center justify-between gap-2 hover:border-kanjeevaram-maroon/70 focus:outline-none focus:border-kanjeevaram-maroon transition disabled:opacity-50 ${buttonClassName}`}
       >
         <span className={`truncate ${selected ? "" : "text-muted-bronze"}`}>
           {selected ? selected.label : placeholder}

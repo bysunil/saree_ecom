@@ -100,11 +100,14 @@ export function Navbar() {
               setDrawerOpen(false);
               handleSearch(e);
             }}
-            className="hidden sm:flex items-center gap-1.5 h-8 bg-ivory-silk border border-outline-subtle rounded px-3 w-48 lg:w-64 focus-within:border-kanjeevaram-maroon focus-within:ring-2 focus-within:ring-kanjeevaram-maroon/15 transition"
+            className="hidden sm:flex items-center gap-1.5 h-8 bg-ivory-silk border border-outline-subtle rounded px-3 w-48 lg:w-64 focus-within:border-kanjeevaram-maroon focus-within:ring-2 focus-within:ring-kanjeevaram-maroon/20 transition"
           >
             <Search className="w-3.5 h-3.5 text-muted-bronze shrink-0" />
             <input
+              id="header-search-desktop"
+              name="q"
               type="text"
+              aria-label="Search sarees"
               placeholder="Search sarees, silk..."
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
@@ -211,11 +214,14 @@ export function Navbar() {
             setDrawerOpen(false);
             handleSearch(e);
           }}
-          className="t-popover-top-right fixed top-[4.25rem] left-3 right-3 z-50 flex items-center gap-2 bg-ivory-silk border border-outline-subtle rounded p-3 shadow-2xl focus-within:border-kanjeevaram-maroon focus-within:ring-2 focus-within:ring-kanjeevaram-maroon/15 transition"
+          className="t-popover-top-right fixed top-[4.25rem] left-3 right-3 z-50 flex items-center gap-2 bg-ivory-silk border border-outline-subtle rounded p-3 shadow-2xl focus-within:border-kanjeevaram-maroon focus-within:ring-2 focus-within:ring-kanjeevaram-maroon/20 transition"
         >
           <Search className="w-4 h-4 text-muted-bronze shrink-0" />
           <input
+            id="header-search-mobile"
+            name="q"
             type="text"
+            aria-label="Search sarees"
             autoFocus
             placeholder="Search sarees, silk, zari..."
             value={searchText}

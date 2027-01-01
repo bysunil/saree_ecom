@@ -354,7 +354,7 @@ export default function AdminProductsPage() {
               <button
                 type="button"
                 onClick={() => setFiltersModalOpen(false)}
-                className="text-charcoal-ink/70 hover:text-kanjeevaram-maroon"
+                className="text-muted-bronze hover:text-kanjeevaram-maroon"
               >
                 <X className="w-5 h-5" />
               </button>

@@ -93,7 +93,7 @@ export default function AdminOrdersPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by Order ID (e.g. KLY-...), Sub-Order ID, AWB #, or Customer..."
-            className="w-full pl-9 pr-9 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm text-charcoal-ink placeholder:text-muted-bronze/70 focus:outline-none focus:border-kanjeevaram-maroon"
+            className="w-full pl-9 pr-9 py-2 rounded border border-outline-strong bg-ivory-silk text-sm text-charcoal-ink placeholder:text-muted-bronze focus:outline-none focus:border-kanjeevaram-maroon focus:ring-2 focus:ring-kanjeevaram-maroon/20"
           />
           {searchQuery && (
             <button
@@ -262,7 +262,7 @@ export default function AdminOrdersPage() {
                     </span>
                   )}
                   {uniqueStatuses.length > 0 && (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-ivory-silk text-kanjeevaram-maroon border border-outline-subtle truncate max-w-full">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-ivory-silk text-kanjeevaram-maroon border border-outline-strong truncate max-w-full">
                       {order.sub_orders.length}{" "}
                       {order.sub_orders.length === 1 ? "shipment" : "shipments"} •{" "}
                       {uniqueStatuses.join(", ")}

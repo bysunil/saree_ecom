@@ -195,7 +195,7 @@ export default function SavedAddressesPage() {
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
             </div>
             <div>
@@ -206,7 +206,7 @@ export default function SavedAddressesPage() {
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
             </div>
             <div className="sm:col-span-2">
@@ -218,7 +218,7 @@ export default function SavedAddressesPage() {
                 value={line1}
                 onChange={(e) => setLine1(e.target.value)}
                 placeholder="House / Flat, Street, Landmark"
-                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
             </div>
             <div className="sm:col-span-2">
@@ -226,7 +226,7 @@ export default function SavedAddressesPage() {
               <input
                 value={line2}
                 onChange={(e) => setLine2(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
             </div>
             <div>
@@ -237,7 +237,7 @@ export default function SavedAddressesPage() {
                 required
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -251,7 +251,7 @@ export default function SavedAddressesPage() {
                   value={stateCode}
                   onChange={(e) => setStateCode(e.target.value.toUpperCase())}
                   placeholder="KA"
-                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk uppercase"
+                  className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk uppercase"
                 />
               </div>
               <div>
@@ -263,7 +263,7 @@ export default function SavedAddressesPage() {
                   value={pincode}
                   onChange={(e) => setPincode(e.target.value)}
                   placeholder="560001"
-                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                  className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
                 />
               </div>
             </div>
@@ -327,7 +327,7 @@ export default function SavedAddressesPage() {
                 )}
               </div>
 
-              <div className="text-charcoal-ink/85 leading-relaxed">
+              <div className="text-charcoal-ink leading-relaxed">
                 <p>{addr.line1}</p>
                 {addr.line2 && <p>{addr.line2}</p>}
                 <p>

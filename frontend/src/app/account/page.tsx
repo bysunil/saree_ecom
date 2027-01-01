@@ -126,7 +126,7 @@ export default function AccountProfilePage() {
         </div>
         <div>
           <h1 className="font-serif text-3xl font-bold text-kanjeevaram-maroon">{user.full_name}</h1>
-          <p className="text-xs text-charcoal-ink/75 mt-0.5">
+          <p className="text-xs text-muted-bronze mt-0.5">
             {user.email} &bull; {user.phone}
           </p>
         </div>
@@ -136,7 +136,7 @@ export default function AccountProfilePage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <Link
           href="/account/wishlist"
-          className="t-press px-4 py-4 sm:p-5 bg-sandstone-card/70 rounded-lg hover:bg-parchment-hover/70 flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
+          className="t-press px-4 py-4 sm:p-5 bg-sandstone-card rounded-lg hover:bg-parchment-hover/70 flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
         >
           <div className="flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
             <Heart className="w-5 h-5 text-kanjeevaram-maroon shrink-0" />
@@ -154,7 +154,7 @@ export default function AccountProfilePage() {
 
         <Link
           href="/account/orders"
-          className="t-press px-4 py-4 sm:p-5 bg-sandstone-card/70 rounded-lg hover:bg-parchment-hover/70 flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
+          className="t-press px-4 py-4 sm:p-5 bg-sandstone-card rounded-lg hover:bg-parchment-hover/70 flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
         >
           <div className="flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
             <Package className="w-5 h-5 text-kanjeevaram-maroon shrink-0" />
@@ -172,7 +172,7 @@ export default function AccountProfilePage() {
 
         <Link
           href="/account/calls"
-          className="t-press px-4 py-4 sm:p-5 bg-sandstone-card/70 rounded-lg hover:bg-parchment-hover/70 flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
+          className="t-press px-4 py-4 sm:p-5 bg-sandstone-card rounded-lg hover:bg-parchment-hover/70 flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
         >
           <div className="flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
             <PhoneCall className="w-5 h-5 text-kanjeevaram-maroon shrink-0" />
@@ -190,7 +190,7 @@ export default function AccountProfilePage() {
 
         <Link
           href="/account/addresses"
-          className="t-press px-4 py-4 sm:p-5 bg-sandstone-card/70 rounded-lg hover:bg-parchment-hover/70 flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
+          className="t-press px-4 py-4 sm:p-5 bg-sandstone-card rounded-lg hover:bg-parchment-hover/70 flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
         >
           <div className="flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
             <MapPin className="w-5 h-5 text-kanjeevaram-maroon shrink-0" />
@@ -226,7 +226,7 @@ export default function AccountProfilePage() {
       </div>
 
       {/* Privacy & Data Rights */}
-      <section className="bg-sandstone-card/60 rounded-xl p-6 space-y-4">
+      <section className="bg-sandstone-card rounded-xl p-6 space-y-4">
         <div className="flex items-center gap-2 text-kanjeevaram-maroon">
           <ShieldCheck className="w-5 h-5" />
           <h2 className="font-serif text-2xl font-bold">Privacy &amp; Your Data</h2>
@@ -237,7 +237,7 @@ export default function AccountProfilePage() {
             <span className="font-semibold block text-charcoal-ink">
               Promotional &amp; New Release Emails
             </span>
-            <span className="text-charcoal-ink/70">
+            <span className="text-muted-bronze">
               Optional. Transactional order and dispatch alerts are sent separately.
             </span>
           </div>

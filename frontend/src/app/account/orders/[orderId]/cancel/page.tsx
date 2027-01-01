@@ -179,10 +179,10 @@ function CancelOrderWizardInner() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10 space-y-6">
-      <div className="border-b border-antique-gold/30 pb-4 flex items-center gap-3.5">
+      <div className="border-b border-outline-subtle pb-4 flex items-center gap-3.5">
         <Link
           href={firstProductSlug ? `/products/${firstProductSlug}` : "/collections"}
-          className="shrink-0 w-14 h-18 rounded border border-antique-gold/40 overflow-hidden bg-sandstone-card"
+          className="shrink-0 w-14 h-18 rounded border border-outline-subtle overflow-hidden bg-sandstone-card"
         >
           <img
             src={firstImageUrl}
@@ -208,7 +208,7 @@ function CancelOrderWizardInner() {
           className={`px-3 py-1 rounded ${
             step === "reason"
               ? "bg-kanjeevaram-maroon text-ivory-silk"
-              : "bg-sandstone-card text-charcoal-ink/70 border border-antique-gold/40"
+              : "bg-sandstone-card text-muted-bronze border border-outline-subtle"
           }`}
         >
           1. Reason
@@ -218,7 +218,7 @@ function CancelOrderWizardInner() {
           className={`px-3 py-1 rounded ${
             step === "breakup"
               ? "bg-kanjeevaram-maroon text-ivory-silk"
-              : "bg-sandstone-card text-charcoal-ink/70 border border-antique-gold/40"
+              : "bg-sandstone-card text-muted-bronze border border-outline-subtle"
           }`}
         >
           2. Refund Breakup &amp; Confirm
@@ -232,7 +232,7 @@ function CancelOrderWizardInner() {
       )}
 
       {step === "reason" && preview && (
-        <div className="bg-sandstone-card border border-antique-gold/50 rounded-xl p-6 space-y-5">
+        <div className="bg-sandstone-card border border-outline-subtle rounded-xl p-6 space-y-5">
           <div>
             <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
               Why are you cancelling this shipment?
@@ -249,7 +249,7 @@ function CancelOrderWizardInner() {
                 className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition ${
                   reason === r
                     ? "bg-ivory-silk border-kanjeevaram-maroon font-medium"
-                    : "bg-ivory-silk/60 border-antique-gold/30"
+                    : "bg-ivory-silk/60 border-outline-subtle"
                 }`}
               >
                 <input
@@ -273,7 +273,7 @@ function CancelOrderWizardInner() {
               value={otherNotes}
               onChange={(e) => setOtherNotes(e.target.value)}
               placeholder="Share any details to help our atelier team..."
-              className="w-full p-3 rounded-lg border border-antique-gold/40 bg-ivory-silk text-xs"
+              className="w-full p-3 rounded-lg border border-outline-subtle bg-ivory-silk text-xs"
             />
           </div>
 
@@ -296,7 +296,7 @@ function CancelOrderWizardInner() {
       )}
 
       {step === "breakup" && preview && br && chosenOpt && (
-        <div className="bg-sandstone-card border border-antique-gold/50 rounded-xl p-6 space-y-5">
+        <div className="bg-sandstone-card border border-outline-subtle rounded-xl p-6 space-y-5">
           <div>
             <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
               Confirm Cancellation &amp; Refund Breakup
@@ -307,7 +307,7 @@ function CancelOrderWizardInner() {
           </div>
 
           {/* Items Being Cancelled */}
-          <div className="p-3.5 bg-ivory-silk rounded-lg border border-antique-gold/30 space-y-1.5 text-xs">
+          <div className="p-3.5 bg-ivory-silk rounded-lg border border-outline-subtle space-y-1.5 text-xs">
             {br.items.map((it, idx) => (
               <div key={idx} className="flex justify-between">
                 <span>
@@ -331,7 +331,7 @@ function CancelOrderWizardInner() {
                   className={`block p-3.5 rounded-lg border cursor-pointer text-xs space-y-1 ${
                     selectedOption === opt.option_code
                       ? "bg-ivory-silk border-kanjeevaram-maroon"
-                      : "bg-ivory-silk/60 border-antique-gold/30"
+                      : "bg-ivory-silk/60 border-outline-subtle"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -349,15 +349,15 @@ function CancelOrderWizardInner() {
                       {formatINR(opt.refund_amount)}
                     </span>
                   </div>
-                  <p className="text-charcoal-ink/75 pl-5">{opt.description}</p>
+                  <p className="text-muted-bronze pl-5">{opt.description}</p>
                 </label>
               ))}
             </div>
           )}
 
           {/* Itemized Refund Breakup */}
-          <div className="p-4 bg-ivory-silk rounded-lg border border-antique-gold/40 space-y-2 text-xs">
-            <p className="font-semibold text-kanjeevaram-maroon uppercase tracking-wider text-[11px] pb-1 border-b border-antique-gold/25">
+          <div className="p-4 bg-ivory-silk rounded-lg border border-outline-subtle space-y-2 text-xs">
+            <p className="font-semibold text-kanjeevaram-maroon uppercase tracking-wider text-[11px] pb-1 border-b border-outline-subtle">
               Refund Breakup
             </p>
             <div className="flex justify-between">
@@ -400,7 +400,7 @@ function CancelOrderWizardInner() {
               </span>
             </div>
 
-            <div className="flex justify-between pt-2 border-t border-antique-gold/40 text-sm font-bold text-kanjeevaram-maroon">
+            <div className="flex justify-between pt-2 border-t border-outline-subtle text-sm font-bold text-kanjeevaram-maroon">
               <span>Net Refund Amount</span>
               <span className="tabular-nums">{formatINR(chosenOpt.refund_amount)}</span>
             </div>
@@ -427,7 +427,7 @@ function CancelOrderWizardInner() {
           <h2 className="font-serif text-3xl font-bold text-kanjeevaram-maroon">
             Shipment Cancelled
           </h2>
-          <p className="text-sm text-charcoal-ink/80">
+          <p className="text-sm text-muted-bronze">
             Shipment <strong>{preview.sub_order_number}</strong> has been cancelled. Net refund
             of <strong className="tabular-nums">{formatINR(finalRefund)}</strong> has been
             initiated, and your Credit Note / Cancelled Invoice is updated.

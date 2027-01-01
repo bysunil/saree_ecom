@@ -54,15 +54,15 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
       {!isActiveChatRoom && (
         <footer className="mt-14 bg-deep-maroon text-ivory-silk">
           <div className="max-w-[1440px] mx-auto px-3 sm:px-5 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-xs text-ivory-silk/85">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-xs text-ivory-silk/80">
             <div className="space-y-1.5">
               <p className="font-serif text-xl font-bold text-ivory-silk">
                 Kalyani Heritage Handlooms
               </p>
               <p className="text-ivory-silk/80">Kalyani Heritage Handlooms Pvt. Ltd.</p>
-              <p className="text-ivory-silk/75">14, Weaver&apos;s Guild Lane, Indiranagar, Bengaluru, Karnataka - 560038</p>
-              <p className="text-ivory-silk/75">GSTIN: 29AABCK1234F1Z5</p>
-              <p className="text-ivory-silk/85">
+              <p className="text-ivory-silk/80">14, Weaver&apos;s Guild Lane, Indiranagar, Bengaluru, Karnataka - 560038</p>
+              <p className="text-ivory-silk/80">GSTIN: 29AABCK1234F1Z5</p>
+              <p className="text-ivory-silk/80">
                 <a href="mailto:concierge@kalyaniheritage.in" className="text-gold-shimmer hover:text-ivory-silk underline transition-colors">
                   concierge@kalyaniheritage.in
                 </a>{" "}
@@ -118,7 +118,7 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
               </p>
               <p className="text-ivory-silk/80">Direct from Master Weavers • 5% Handloom GST</p>
               <p className="text-ivory-silk/80">Bespoke Co-Creation via Atelier Live Chat &amp; Video Salon</p>
-              <p className="text-ivory-silk/65">
+              <p className="text-ivory-silk/80">
                 Service availability is provided on a best-effort basis.
               </p>
             </div>

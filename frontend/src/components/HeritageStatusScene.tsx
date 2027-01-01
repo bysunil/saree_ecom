@@ -233,7 +233,7 @@ export function HeritageStatusScene({
             {title || meta.title}
           </h1>
 
-          <p className="text-sm text-charcoal-ink/80 leading-relaxed max-w-md mx-auto">
+          <p className="text-sm text-muted-bronze leading-relaxed max-w-md mx-auto">
             {description || meta.description}
           </p>
 

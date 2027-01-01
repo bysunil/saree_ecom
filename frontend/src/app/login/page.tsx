@@ -236,11 +236,11 @@ export default function LoginPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-16">
-      <div className="bg-sandstone-card/85 rounded-xl p-8 shadow-sm">
+      <div className="bg-sandstone-card rounded-xl p-8 shadow-sm">
         <h1 className="font-serif text-3xl font-bold text-kanjeevaram-maroon text-center">
           {mode === "login" ? "Customer Sign In" : "Create Customer Account"}
         </h1>
-        <p className="text-xs text-center text-charcoal-ink/70 mt-1">
+        <p className="text-xs text-center text-muted-bronze mt-1">
           Mandatory for 5-minute 1-of-1 bag reservations &amp; bespoke commissions
         </p>
 
@@ -255,7 +255,7 @@ export default function LoginPage() {
               className={`py-1.5 rounded transition ${
                 loginMethod === "password"
                   ? "bg-kanjeevaram-maroon text-ivory-silk"
-                  : "text-charcoal-ink/70 hover:text-kanjeevaram-maroon"
+                  : "text-muted-bronze hover:text-kanjeevaram-maroon"
               }`}
             >
               Password
@@ -273,7 +273,7 @@ export default function LoginPage() {
               className={`py-1.5 rounded transition inline-flex items-center justify-center gap-1.5 ${
                 loginMethod === "otp"
                   ? "bg-kanjeevaram-maroon text-ivory-silk"
-                  : "text-charcoal-ink/70 hover:text-kanjeevaram-maroon"
+                  : "text-muted-bronze hover:text-kanjeevaram-maroon"
               }`}
             >
               <WhatsAppIcon className="w-3.5 h-3.5" />
@@ -295,7 +295,7 @@ export default function LoginPage() {
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm"
+                className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk text-sm"
               />
             </div>
           )}
@@ -313,7 +313,7 @@ export default function LoginPage() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+919820011223"
-                      className="flex-1 px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm"
+                      className="flex-1 px-3 py-2 rounded border border-outline-strong bg-ivory-silk text-sm"
                     />
                     <button
                       type="button"
@@ -325,7 +325,7 @@ export default function LoginPage() {
                     </button>
                   </div>
                   {otpMessage && (
-                    <p className="text-xs text-emerald-700 mt-1">{otpMessage}</p>
+                    <p className="text-xs text-success mt-1">{otpMessage}</p>
                   )}
                 </div>
               ) : (
@@ -368,7 +368,7 @@ export default function LoginPage() {
                     </p>
                   ) : (
                     <>
-                      <p className="text-charcoal-ink/85 leading-relaxed">
+                      <p className="text-charcoal-ink leading-relaxed">
                         Send the pre-filled WhatsApp message containing code{" "}
                         <strong className="font-mono text-kanjeevaram-maroon">
                           {reverseChallenge.verify_code}
@@ -414,7 +414,7 @@ export default function LoginPage() {
                     onChange={(e) => setOtp(e.target.value)}
                     placeholder="Enter 6-digit OTP"
                     maxLength={8}
-                    className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm tracking-widest"
+                    className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk text-sm tracking-widest"
                   />
                 </div>
               )}
@@ -442,28 +442,34 @@ export default function LoginPage() {
           {(mode === "register" || loginMethod === "password") && (
             <>
               <div>
-                <label className="block text-xs font-medium mb-1">
+                <label htmlFor="login-email" className="block text-xs font-medium mb-1">
                   Email <span className="text-error">*</span>
                 </label>
                 <input
+                  id="login-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm"
+                  className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">
+                <label htmlFor="login-password" className="block text-xs font-medium mb-1">
                   Password <span className="text-error">*</span>
                 </label>
                 <input
+                  id="login-password"
+                  name="password"
                   type="password"
+                  autoComplete={mode === "register" ? "new-password" : "current-password"}
                   required
                   minLength={mode === "register" ? 8 : undefined}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm"
+                  className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk text-sm"
                 />
                 {mode === "register" && (
                   <p className="text-[11px] text-muted-bronze mt-1">Minimum 8 characters.</p>
@@ -473,7 +479,7 @@ export default function LoginPage() {
           )}
 
           {mode === "register" && (
-            <div className="space-y-2.5 pt-2 border-t border-outline-subtle text-xs text-charcoal-ink/85">
+            <div className="space-y-2.5 pt-2 border-t border-outline-subtle text-xs text-charcoal-ink">
               <label className="flex items-start gap-2 cursor-pointer">
                 <input
                   type="checkbox"

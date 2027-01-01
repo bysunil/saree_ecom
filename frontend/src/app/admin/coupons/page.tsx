@@ -178,7 +178,7 @@ export default function AdminCouponsPage() {
                       {c.is_active ? "Active" : "Paused"}
                     </span>
                   </div>
-                  <p className="text-charcoal-ink/85">
+                  <p className="text-charcoal-ink">
                     {c.discount_type === "PERCENT"
                       ? `${c.discount_value}% off${c.max_discount_cap ? ` (up to ${formatINR(c.max_discount_cap)})` : ""}`
                       : `${formatINR(c.discount_value)} off`}
@@ -285,7 +285,7 @@ export default function AdminCouponsPage() {
                   placeholder="FESTIVE2000"
                   value={cCode}
                   onChange={(e) => setCCode(e.target.value.toUpperCase())}
-                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                  className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
                 />
               </div>
               <div>
@@ -310,7 +310,7 @@ export default function AdminCouponsPage() {
                   min={1}
                   value={cVal}
                   onChange={(e) => setCVal(e.target.value)}
-                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                  className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
                 />
               </div>
               {cType === "PERCENT" ? (
@@ -322,7 +322,7 @@ export default function AdminCouponsPage() {
                     placeholder="Optional cap"
                     value={cCap}
                     onChange={(e) => setCCap(e.target.value)}
-                    className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                    className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
                   />
                 </div>
               ) : (
@@ -336,7 +336,7 @@ export default function AdminCouponsPage() {
                     min={0}
                     value={cMin}
                     onChange={(e) => setCMin(e.target.value)}
-                    className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                    className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
                   />
                 </div>
               )}
@@ -351,7 +351,7 @@ export default function AdminCouponsPage() {
                     min={0}
                     value={cMin}
                     onChange={(e) => setCMin(e.target.value)}
-                    className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                    className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
                   />
                 </div>
               )}
@@ -363,7 +363,7 @@ export default function AdminCouponsPage() {
                   placeholder="Unlimited"
                   value={cLimit}
                   onChange={(e) => setCLimit(e.target.value)}
-                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                  className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
                 />
               </div>
               <div>
@@ -394,7 +394,7 @@ export default function AdminCouponsPage() {
                 placeholder="e.g. Valid on non-discounted bridal weaves"
                 value={cNote}
                 onChange={(e) => setCNote(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
             </div>
 

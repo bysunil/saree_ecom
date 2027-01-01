@@ -69,7 +69,7 @@ export default function AdminPoliciesPage() {
         <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
           4-Tier Policy Rule Matrix Editor
         </h2>
-        <p className="text-xs text-charcoal-ink/75">
+        <p className="text-xs text-muted-bronze">
           Precedence: <strong>Product &triangleright; Category &triangleright; Weaver &triangleright; Global</strong>. Fields marked <span className="text-error font-semibold">*</span> are mandatory.
         </p>
 
@@ -99,7 +99,7 @@ export default function AdminPoliciesPage() {
                 value={scopeId}
                 onChange={(e) => setScopeId(e.target.value)}
                 placeholder="Weaver / Category / Product UUID"
-                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
             </div>
           )}
@@ -151,7 +151,7 @@ export default function AdminPoliciesPage() {
               type="number"
               value={returnDays}
               onChange={(e) => setReturnDays(e.target.value)}
-              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
             />
           </div>
           <div>
@@ -186,7 +186,7 @@ export default function AdminPoliciesPage() {
               step="1"
               value={deliveryFeeAmount}
               onChange={(e) => setDeliveryFeeAmount(e.target.value)}
-              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
             />
           </div>
         </div>
@@ -211,12 +211,12 @@ export default function AdminPoliciesPage() {
             <p className="font-semibold text-kanjeevaram-maroon">
               {r.scope_type} {r.scope_id ? `• ${r.scope_id}` : ""}
             </p>
-            <p className="text-charcoal-ink/80">
+            <p className="text-muted-bronze">
               COD: {r.allow_cod === null ? "Inherit" : r.allow_cod ? "Yes" : "No"} • Courier:{" "}
               {r.courier_partner || "Inherit"} • Returns: {r.return_type || "Inherit"} (
               {r.return_window_days ?? "Inherit"}d)
             </p>
-            <p className="text-charcoal-ink/75">
+            <p className="text-muted-bronze">
               Cancel Delivery Fee:{" "}
               {r.refund_delivery_fee_on_cancel === null
                 ? "Inherit"

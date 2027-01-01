@@ -122,7 +122,7 @@ export default function MyOrdersPage() {
       </div>
 
       {loading ? (
-        <p className="text-sm text-charcoal-ink/70">Loading your orders...</p>
+        <p className="text-sm text-muted-bronze">Loading your orders...</p>
       ) : orders.length === 0 ? (
         <div className="p-12 bg-sandstone-card border border-outline-subtle rounded-sm text-center">
           <p className="font-serif text-2xl text-kanjeevaram-maroon">No orders placed yet</p>
@@ -152,8 +152,8 @@ export default function MyOrdersPage() {
                   onClick={() => handleSelectOrder(order.id)}
                   className={`w-full text-left p-4 rounded-sm border transition flex items-center justify-between gap-3 ${
                     isSelected
-                      ? "bg-sandstone-card border-kanjeevaram-maroon ring-1 ring-kanjeevaram-maroon/25"
-                      : "bg-sandstone-card/70 border-outline-subtle hover:border-kanjeevaram-maroon/60 hover:bg-sandstone-card"
+                      ? "bg-sandstone-card border-kanjeevaram-maroon ring-1 ring-kanjeevaram-maroon/20"
+                      : "bg-sandstone-card border-outline-subtle hover:border-kanjeevaram-maroon/60 hover:bg-sandstone-card"
                   }`}
                 >
                   <div className="flex items-center gap-3.5 min-w-0">

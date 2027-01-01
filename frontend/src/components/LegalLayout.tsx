@@ -45,7 +45,7 @@ export function LegalLayout({
         </nav>
       </div>
 
-      <article className="space-y-6 text-sm text-charcoal-ink/90 leading-relaxed">
+      <article className="space-y-6 text-sm text-charcoal-ink leading-relaxed">
         {children}
       </article>
 

@@ -322,7 +322,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 placeholder="SKU (KLY-KAN-009)"
                 value={sku}
                 onChange={(e) => setSku(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
             </div>
             <div>
@@ -334,7 +334,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 placeholder="Saree Title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
             </div>
             <div>
@@ -371,7 +371,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 type="number"
                 value={basePrice}
                 onChange={(e) => setBasePrice(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
             </div>
             <div>
@@ -384,7 +384,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 type="number"
                 value={costPrice}
                 onChange={(e) => setCostPrice(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
             </div>
             <div>
@@ -397,7 +397,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 min="0"
                 value={stockQty}
                 onChange={(e) => setStockQty(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
             </div>
             <div>
@@ -424,14 +424,14 @@ export function AdminProductForm({ productId }: { productId?: string }) {
               placeholder="Detailed Saree Description (drape feel, motifs, occasion suitability...)"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
             />
             <textarea
               rows={2}
               placeholder="Master Weaver Story & Loom Provenance..."
               value={weaverStory}
               onChange={(e) => setWeaverStory(e.target.value)}
-              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
             />
           </div>
 
@@ -446,38 +446,38 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 placeholder="Weave Technique * (e.g. Korvai)"
                 value={weaveType}
                 onChange={(e) => setWeaveType(e.target.value)}
-                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
               <input
                 required
                 placeholder="Fabric * (e.g. Pure Mulberry Silk)"
                 value={fabric}
                 onChange={(e) => setFabric(e.target.value)}
-                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
               <input
                 placeholder="Primary Color & Tone (e.g. Crimson & Gold)"
                 value={colorPrimary}
                 onChange={(e) => setColorPrimary(e.target.value)}
-                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
               <input
                 placeholder="Zari Grade (e.g. 2G Tested Pure Silver Zari)"
                 value={zariGrade}
                 onChange={(e) => setZariGrade(e.target.value)}
-                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
               <input
                 placeholder="Border Style (e.g. Temple Spire & Rudraksham)"
                 value={borderType}
                 onChange={(e) => setBorderType(e.target.value)}
-                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
               <input
                 placeholder="Pallu Details (e.g. Rich Peacock Zari Pallu)"
                 value={palluDetails}
                 onChange={(e) => setPalluDetails(e.target.value)}
-                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
               <input
                 type="number"
@@ -485,7 +485,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 placeholder="Length in Meters (e.g. 6.2)"
                 value={lengthMeters}
                 onChange={(e) => setLengthMeters(e.target.value)}
-                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
               <input
                 type="number"
@@ -493,27 +493,27 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 placeholder="Width in Inches (e.g. 46)"
                 value={widthInches}
                 onChange={(e) => setWidthInches(e.target.value)}
-                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
               <input
                 type="number"
                 placeholder="Loom Hours (e.g. 180)"
                 value={loomHours}
                 onChange={(e) => setLoomHours(e.target.value)}
-                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
               <input
                 placeholder="Blouse Piece Details"
                 value={blouseDetails}
                 onChange={(e) => setBlouseDetails(e.target.value)}
-                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
               />
             </div>
             <input
               placeholder="Care Instructions"
               value={careInstructions}
               onChange={(e) => setCareInstructions(e.target.value)}
-              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
             />
             <label className="flex items-center gap-2 pt-1">
               <input
@@ -551,7 +551,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 placeholder="Or paste Image / Video URL..."
                 value={manualUrl}
                 onChange={(e) => setManualUrl(e.target.value)}
-                className="flex-1 px-3 py-1.5 rounded border border-outline-subtle bg-ivory-silk"
+                className="flex-1 px-3 py-1.5 rounded border border-outline-strong bg-ivory-silk"
               />
               <button
                 type="button"

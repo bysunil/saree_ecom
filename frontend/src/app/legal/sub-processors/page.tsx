@@ -68,7 +68,7 @@ export default function SubProcessorsPage() {
               <th className="p-3 font-semibold">Primary Region</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-antique-gold/30">
+          <tbody className="divide-y divide-outline-subtle">
             {SUB_PROCESSORS.map((sp) => (
               <tr key={sp.vendor}>
                 <td className="p-3 font-medium text-kanjeevaram-maroon">{sp.vendor}</td>

@@ -527,12 +527,15 @@ function CollectionsInner() {
         {/* Top Search Bar on Collections Page */}
         <form
           onSubmit={handleTopSearch}
-          className="mb-6 flex items-center gap-2 bg-ivory-silk border border-outline-subtle rounded-lg px-3.5 py-2.5 focus-within:border-kanjeevaram-maroon focus-within:ring-2 focus-within:ring-kanjeevaram-maroon/15 transition"
+          className="mb-6 flex items-center gap-2 bg-ivory-silk border border-outline-subtle rounded-lg px-3.5 py-2.5 focus-within:border-kanjeevaram-maroon focus-within:ring-2 focus-within:ring-kanjeevaram-maroon/20 transition"
         >
           <Search className="w-4 h-4 text-kanjeevaram-maroon shrink-0" />
           <input
+            id="collections-search"
+            name="q"
             type="text"
-            placeholder="Search products by name, silk, color, or craft..."
+            aria-label="Search sarees"
+            placeholder="Search sarees, silk, or color..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             className="w-full bg-transparent outline-none text-xs sm:text-sm text-charcoal-ink placeholder:text-muted-bronze"
@@ -732,16 +735,16 @@ function CollectionsInner() {
                 {[1, 2, 3, 4].map((n) => (
                   <div
                     key={n}
-                    className="h-64 sm:h-96 bg-sandstone-card/60 animate-pulse rounded-lg"
+                    className="h-64 sm:h-96 bg-sandstone-card animate-pulse rounded-lg"
                   />
                 ))}
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="text-center py-20 bg-sandstone-card/55 rounded-lg px-4">
+              <div className="text-center py-20 bg-sandstone-card rounded-lg px-4">
                 <p className="font-serif text-2xl text-kanjeevaram-maroon">
                   No sarees match your current filters
                 </p>
-                <p className="text-sm text-charcoal-ink/70 mt-2">
+                <p className="text-sm text-muted-bronze mt-2">
                   Try clearing some filters or commissioning a bespoke weave.
                 </p>
                 <button
@@ -829,7 +832,7 @@ function CollectionsInner() {
                               Request Similar
                             </span>
                           ) : (
-                            <span className="hidden sm:inline text-xs text-charcoal-ink/70 truncate max-w-[50%]">
+                            <span className="hidden sm:inline text-xs text-muted-bronze truncate max-w-[50%]">
                               {p.fabric}
                             </span>
                           )}
@@ -951,7 +954,7 @@ function CollectionsInner() {
                     className={`w-full text-left px-3 py-4 text-xs font-medium border-b border-outline-subtle transition flex items-center justify-between gap-1 ${
                       isSelected
                         ? "bg-ivory-silk text-kanjeevaram-maroon font-semibold border-l-2 border-l-kanjeevaram-maroon"
-                        : "text-charcoal-ink/80"
+                        : "text-muted-bronze"
                     }`}
                   >
                     <span className="truncate">{tab.label}</span>
@@ -1176,7 +1179,7 @@ function CollectionsInner() {
       )}
 
       {/* Fixed Mobile Bottom Sort & Filter Bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory-silk border-t border-outline-subtle grid grid-cols-2 divide-x divide-antique-gold/40">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory-silk border-t border-outline-subtle grid grid-cols-2 divide-x divide-outline-subtle">
         <button
           type="button"
           onClick={() => {

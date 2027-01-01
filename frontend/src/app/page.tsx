@@ -169,7 +169,7 @@ export default function HomePage() {
               </h1>
               {current.subheadline && (
                 <p
-                  className={`mt-4 sm:mt-5 text-sm sm:text-lg max-w-xl leading-relaxed ${isIvory ? "text-muted-bronze" : "text-ivory-silk/85"
+                  className={`mt-4 sm:mt-5 text-sm sm:text-lg max-w-xl leading-relaxed ${isIvory ? "text-muted-bronze" : "text-ivory-silk/80"
                     }`}
                 >
                   {current.subheadline}
@@ -260,7 +260,7 @@ export default function HomePage() {
                     <img
                       src={current.media_url}
                       alt={current.headline || "Kalyani Heritage Banner"}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover object-top"
                     />
                   )}
                 </div>
@@ -271,7 +271,7 @@ export default function HomePage() {
                     {current.callout_title}
                   </p>
                   {current.callout_subtitle && (
-                    <p className="text-xs text-charcoal-ink/75 mt-0.5">{current.callout_subtitle}</p>
+                    <p className="text-xs text-muted-bronze mt-0.5">{current.callout_subtitle}</p>
                   )}
                 </div>
               )}
@@ -352,7 +352,7 @@ export default function HomePage() {
               key={label}
               href={href}
               style={{ "--stagger-index": idx } as React.CSSProperties}
-              className="t-card-in t-press group flex items-center gap-2.5 sm:gap-3 p-3 rounded-lg bg-sandstone-card/70 hover:bg-kanjeevaram-maroon"
+              className="t-card-in t-press group flex items-center gap-2.5 sm:gap-3 p-3 rounded-lg bg-sandstone-card hover:bg-kanjeevaram-maroon"
             >
               <Icon className="w-4 h-4 shrink-0 text-kanjeevaram-maroon group-hover:text-gold-shimmer transition-colors" />
               <span className="min-w-0 text-left leading-tight">
@@ -564,7 +564,7 @@ export default function HomePage() {
                   {item.cluster}
                 </p>
                 <h3 className="font-serif text-2xl font-bold">{item.weave}</h3>
-                <p className="text-xs text-ivory-silk/85 leading-relaxed">{item.desc}</p>
+                <p className="text-xs text-ivory-silk/80 leading-relaxed">{item.desc}</p>
                 <span className="inline-flex items-center gap-1 pt-2 text-xs font-semibold text-antique-gold group-hover:translate-x-1 transition">
                   Explore Collection <ArrowRight className="w-3.5 h-3.5" />
                 </span>
@@ -577,7 +577,7 @@ export default function HomePage() {
       {/* Bespoke Commission Split Editorial Feature */}
       <section className="max-w-[1440px] mx-auto px-3 sm:px-5 pb-12">
         <OrnateDivider label="Bespoke Atelier" />
-        <div className="bg-sandstone-card/70 rounded-2xl overflow-hidden grid lg:grid-cols-12 items-stretch">
+        <div className="bg-sandstone-card rounded-2xl overflow-hidden grid lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-5 relative min-h-[260px] lg:min-h-full">
             <img
               src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=80"
@@ -600,7 +600,7 @@ export default function HomePage() {
               <h2 className="font-serif text-3xl sm:text-4xl font-bold text-kanjeevaram-maroon leading-tight">
                 Commission a Saree Woven Exclusively for Your Story
               </h2>
-              <p className="mt-3 text-sm text-charcoal-ink/80 leading-relaxed">
+              <p className="mt-3 text-sm text-muted-bronze leading-relaxed">
                 Share your occasion, color palette, and design inspiration photos. Connect with our
                 textile designers in Atelier Live to finalize motifs, fall/pico/kuchu, and a custom
                 loom timeline.

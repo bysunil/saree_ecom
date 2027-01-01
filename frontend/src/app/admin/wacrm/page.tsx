@@ -204,7 +204,7 @@ export default function AdminWacrmPage() {
               value={baseUrl}
               onChange={(e) => setBaseUrl(e.target.value)}
               placeholder="http://localhost:3001"
-              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
             />
           </div>
 
@@ -217,7 +217,7 @@ export default function AdminWacrmPage() {
               value={whatsappPhone}
               onChange={(e) => setWhatsappPhone(e.target.value)}
               placeholder="+919845000001"
-              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
             />
           </div>
 
@@ -230,7 +230,7 @@ export default function AdminWacrmPage() {
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
               placeholder="Leave blank to keep existing key"
-              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
             />
           </div>
 
@@ -244,7 +244,7 @@ export default function AdminWacrmPage() {
               value={webhookSecret}
               onChange={(e) => setWebhookSecret(e.target.value)}
               placeholder="Leave blank to keep existing secret"
-              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
             />
           </div>
 
@@ -293,7 +293,7 @@ export default function AdminWacrmPage() {
               value={loginEmail}
               onChange={(e) => setLoginEmail(e.target.value)}
               placeholder="atelier@kalyaniheritage.in"
-              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
             />
           </div>
 
@@ -306,7 +306,7 @@ export default function AdminWacrmPage() {
               required
               value={loginPassword}
               onChange={(e) => setLoginPassword(e.target.value)}
-              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
             />
           </div>
 
