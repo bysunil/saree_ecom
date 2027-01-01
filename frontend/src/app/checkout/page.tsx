@@ -258,7 +258,7 @@ export default function CheckoutPage() {
             </p>
           </div>
 
-          <div className="bg-ivory-silk border border-antique-gold/50 rounded-xl p-4 max-w-md mx-auto text-xs space-y-2">
+          <div className="bg-ivory-silk border border-outline-subtle rounded-xl p-4 max-w-md mx-auto text-xs space-y-2">
             <div className="flex justify-between">
               <span className="text-muted-bronze">Order Number</span>
               <strong className="text-kanjeevaram-maroon">{placedOrder.order_number}</strong>
@@ -267,7 +267,7 @@ export default function CheckoutPage() {
               <span className="text-muted-bronze">Payment Mode</span>
               <strong className="text-charcoal-ink">{placedOrder.payment_mode}</strong>
             </div>
-            <div className="flex justify-between pt-2 border-t border-antique-gold/30 text-sm font-bold text-kanjeevaram-maroon">
+            <div className="flex justify-between pt-2 border-t border-outline-subtle text-sm font-bold text-kanjeevaram-maroon">
               <span>Order Total</span>
               <span className="tabular-nums">{formatINR(placedOrder.grand_total)}</span>
             </div>
@@ -293,14 +293,14 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid lg:grid-cols-3 gap-8">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-5 py-10 grid lg:grid-cols-3 gap-8">
       <div className="lg:col-span-2 min-w-0 space-y-6">
         <h1 className="font-serif text-3xl font-bold text-kanjeevaram-maroon">
           Checkout &amp; Order Summary
         </h1>
 
         {/* Address Selection */}
-        <div className="bg-sandstone-card border border-antique-gold/40 rounded-sm p-6 space-y-4">
+        <div className="bg-sandstone-card/55 border border-outline-subtle rounded-lg p-6 space-y-4">
           <h2 className="font-serif text-xl font-semibold">1. Delivery Address</h2>
           {addresses.map((addr) => (
             <label
@@ -308,7 +308,7 @@ export default function CheckoutPage() {
               className={`block p-3 rounded border cursor-pointer text-sm ${
                 selectedAddressId === addr.id
                   ? "border-kanjeevaram-maroon bg-ivory-silk"
-                  : "border-antique-gold/30"
+                  : "border-outline-subtle"
               }`}
             >
               <input
@@ -332,32 +332,32 @@ export default function CheckoutPage() {
               placeholder="Address line 1 *"
               value={newLine1}
               onChange={(e) => setNewLine1(e.target.value)}
-              className="col-span-2 sm:col-span-3 min-w-0 px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk text-xs"
+              className="col-span-2 sm:col-span-3 min-w-0 px-3 py-2 rounded border border-outline-strong bg-ivory-silk text-xs"
             />
             <input
               required
               placeholder="City *"
               value={newCity}
               onChange={(e) => setNewCity(e.target.value)}
-              className="col-span-2 sm:col-span-1 min-w-0 px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk text-xs"
+              className="col-span-2 sm:col-span-1 min-w-0 px-3 py-2 rounded border border-outline-strong bg-ivory-silk text-xs"
             />
             <input
               required
               placeholder="State (KA) *"
               value={newState}
               onChange={(e) => setNewState(e.target.value)}
-              className="col-span-1 min-w-0 px-2.5 py-2 rounded border border-antique-gold/40 bg-ivory-silk text-xs uppercase"
+              className="col-span-1 min-w-0 px-2.5 py-2 rounded border border-outline-strong bg-ivory-silk text-xs uppercase"
             />
             <input
               required
               placeholder="PIN *"
               value={newPin}
               onChange={(e) => setNewPin(e.target.value)}
-              className="col-span-1 min-w-0 px-2.5 py-2 rounded border border-antique-gold/40 bg-ivory-silk text-xs"
+              className="col-span-1 min-w-0 px-2.5 py-2 rounded border border-outline-strong bg-ivory-silk text-xs"
             />
             <button
               type="submit"
-              className="col-span-2 sm:col-span-6 py-2 border border-kanjeevaram-maroon text-kanjeevaram-maroon rounded text-xs font-medium hover:bg-kanjeevaram-maroon/5"
+              className="col-span-2 sm:col-span-6 py-2 border border-kanjeevaram-maroon text-kanjeevaram-maroon rounded text-xs font-medium hover:bg-parchment-hover transition"
             >
               + Save New Delivery Address
             </button>
@@ -366,14 +366,14 @@ export default function CheckoutPage() {
 
         {/* Split Sub-Orders Preview */}
         {preview && preview.sub_orders.length > 0 && (
-          <div className="bg-sandstone-card border border-antique-gold/40 rounded-sm p-6 space-y-3">
+          <div className="bg-sandstone-card/55 border border-outline-subtle rounded-lg p-6 space-y-3">
             <h2 className="font-serif text-xl font-semibold">
               2. Atelier Dispatch Packages ({preview.sub_orders.length})
             </h2>
             {preview.sub_orders.map((so, idx) => (
               <div
                 key={idx}
-                className="p-3 bg-ivory-silk rounded border border-antique-gold/30 text-xs flex justify-between items-center"
+                className="p-3 bg-ivory-silk rounded border border-outline-subtle text-xs flex justify-between items-center"
               >
                 <div>
                   <p className="font-semibold text-sm text-kanjeevaram-maroon">{so.weaver_name}</p>
@@ -390,11 +390,11 @@ export default function CheckoutPage() {
       </div>
 
       {/* Right Summary */}
-      <div className="bg-sandstone-card border border-antique-gold rounded-sm p-6 h-fit space-y-4">
+      <div className="bg-sandstone-card/55 border border-outline-subtle rounded-lg p-6 h-fit space-y-4">
         <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">Order Summary</h2>
 
         {cart.length > 0 && (
-          <div className="space-y-2.5 border-b border-antique-gold/30 pb-3">
+          <div className="space-y-2.5 border-b border-outline-subtle pb-3">
             {cart.map((item) => (
               <div key={item.productId} className="flex items-center gap-3 text-xs">
                 <img
@@ -403,7 +403,7 @@ export default function CheckoutPage() {
                     "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=200&q=80"
                   }
                   alt={item.title}
-                  className="w-12 h-14 rounded object-cover border border-antique-gold/40 shrink-0"
+                  className="w-12 h-14 rounded object-cover border border-outline-subtle shrink-0"
                 />
                 <div className="min-w-0 flex-1">
                   <p className="font-serif font-semibold text-sm text-charcoal-ink truncate">
@@ -420,7 +420,7 @@ export default function CheckoutPage() {
         )}
 
         <div className="flex gap-2">
-          <div className="flex-1 flex items-center gap-1.5 bg-ivory-silk border border-antique-gold/40 rounded px-2.5">
+          <div className="flex-1 flex items-center gap-1.5 bg-ivory-silk border border-outline-strong rounded px-2.5 focus-within:border-kanjeevaram-maroon focus-within:ring-2 focus-within:ring-kanjeevaram-maroon/12">
             <Tag className="w-3.5 h-3.5 text-antique-gold" />
             <input
               placeholder="Coupon (e.g. FESTIVE2000)"
@@ -452,13 +452,13 @@ export default function CheckoutPage() {
                       key={c.id}
                       className={`p-2.5 rounded border flex items-center justify-between gap-2 ${
                         isApplied
-                          ? "bg-emerald-50 border-emerald-300"
-                          : "bg-ivory-silk border-antique-gold/40"
+                          ? "bg-success/10 border-success/40"
+                          : "bg-ivory-silk border-outline-subtle"
                       }`}
                     >
                       <div className="min-w-0">
                         <p className="font-semibold text-kanjeevaram-maroon">{c.code}</p>
-                        <p className="text-[11px] text-emerald-700">{c.reason}</p>
+                        <p className="text-[11px] text-success">{c.reason}</p>
                       </div>
                       {isApplied ? (
                         <button
@@ -497,7 +497,7 @@ export default function CheckoutPage() {
                 {couponOptions.not_applicable.map((c) => (
                   <div
                     key={c.id}
-                    className="p-2.5 rounded border border-antique-gold/25 bg-ivory-silk/50 flex items-center justify-between gap-2 opacity-80"
+                    className="p-2.5 rounded border border-outline-subtle bg-ivory-silk/50 flex items-center justify-between gap-2 opacity-80"
                   >
                     <div className="min-w-0">
                       <p className="font-semibold text-charcoal-ink">{c.code}</p>
@@ -514,7 +514,7 @@ export default function CheckoutPage() {
         )}
 
         {preview && (
-          <div className="space-y-2 text-sm border-t border-antique-gold/30 pt-4">
+          <div className="space-y-2 text-sm border-t border-outline-subtle pt-4">
             <div className="flex justify-between">
               <span>Subtotal</span>
               <span className="tabular-nums">{formatINR(preview.subtotal)}</span>
@@ -531,14 +531,14 @@ export default function CheckoutPage() {
             </div>
             <div className="flex justify-between">
               <span>Shipping (Insured)</span>
-              <span className="text-emerald-700 font-medium">Complimentary (₹0)</span>
+              <span className="text-success font-medium">Complimentary (₹0)</span>
             </div>
-            <div className="flex justify-between font-bold text-base text-kanjeevaram-maroon border-t border-antique-gold/30 pt-2">
+            <div className="flex justify-between font-bold text-base text-kanjeevaram-maroon border-t border-outline-subtle pt-2">
               <span>Total Payable</span>
               <span className="tabular-nums">{formatINR(preview.grand_total)}</span>
             </div>
             {paymentMode === "COD" && preview.cod_eligible && preview.cod_advance_amount > 0 && (
-              <div className="p-2.5 bg-ivory-silk rounded border border-antique-gold/40 text-xs space-y-1">
+              <div className="p-2.5 bg-ivory-silk rounded border border-outline-subtle text-xs space-y-1">
                 <div className="flex justify-between font-semibold text-kanjeevaram-maroon">
                   <span>Advance Due Now (Online)</span>
                   <span className="tabular-nums">{formatINR(preview.cod_advance_amount)}</span>
@@ -574,12 +574,12 @@ export default function CheckoutPage() {
           </label>
         </div>
 
-        {error && <p className="text-xs text-kanjeevaram-maroon font-medium">{error}</p>}
+        {error && <p className="text-xs text-error font-medium">{error}</p>}
 
         <button
           onClick={handlePlaceOrder}
           disabled={placing || !selectedAddressId || cart.length === 0}
-          className="w-full py-3 bg-kanjeevaram-maroon text-ivory-silk rounded font-medium text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+          className="w-full py-3 bg-kanjeevaram-maroon text-ivory-silk rounded font-medium text-sm flex items-center justify-center gap-2 hover:bg-deep-maroon transition disabled:opacity-50"
         >
           <ShieldCheck className="w-4 h-4 text-antique-gold" />
           {placing ? "Securing Order..." : "Create Order & Pay"}

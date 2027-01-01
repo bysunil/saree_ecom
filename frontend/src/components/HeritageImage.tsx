@@ -20,7 +20,7 @@ export function HeritageImage({ src, alt, className = "" }: HeritageImageProps) 
         className={`w-full h-full flex flex-col items-center justify-center p-5 text-center bg-gradient-to-br from-sandstone-card via-ivory-silk to-sandstone-card relative overflow-hidden ${className}`}
       >
         {/* Heritage Gold Inner Frame */}
-        <div className="absolute inset-3 border border-antique-gold/35 rounded-md pointer-events-none" />
+        <div className="absolute inset-3 border border-outline-subtle rounded-md pointer-events-none" />
 
         {/* Cross-Folded Rhombus Silk Saree Illustration */}
         <svg
@@ -112,7 +112,7 @@ export function HeritageImage({ src, alt, className = "" }: HeritageImageProps) 
           />
         </svg>
 
-        <span className="mt-1 px-3 py-1 rounded bg-kanjeevaram-maroon/10 border border-antique-gold/50 text-[10px] uppercase tracking-[0.16em] text-kanjeevaram-maroon font-semibold">
+        <span className="mt-1 px-3 py-1 rounded bg-kanjeevaram-maroon/10 border border-outline-subtle text-[10px] uppercase tracking-[0.16em] text-kanjeevaram-maroon font-semibold">
           Image Not Available
         </span>
       </div>

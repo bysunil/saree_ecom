@@ -80,7 +80,7 @@ export default function AccountCallsPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-antique-gold/30 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-outline-subtle pb-4">
         <h1 className="font-serif text-3xl sm:text-4xl font-bold text-kanjeevaram-maroon">
           Atelier Live &amp; Scheduled Calls
         </h1>
@@ -89,7 +89,7 @@ export default function AccountCallsPage() {
       {loading ? (
         <p className="text-sm text-muted-bronze">Loading scheduled calls...</p>
       ) : logs.length === 0 ? (
-        <div className="p-12 bg-sandstone-card border border-antique-gold/40 rounded-xl text-center space-y-3">
+        <div className="p-12 bg-sandstone-card border border-outline-subtle rounded-xl text-center space-y-3">
           <PhoneCall className="w-8 h-8 text-kanjeevaram-maroon mx-auto" />
           <p className="font-serif text-2xl text-kanjeevaram-maroon">
             No scheduled calls yet
@@ -103,7 +103,7 @@ export default function AccountCallsPage() {
           {logs.map((log) => (
             <div
               key={log.id}
-              className="p-5 bg-sandstone-card border border-antique-gold/50 rounded-xl space-y-3 text-xs"
+              className="p-5 bg-sandstone-card border border-outline-subtle rounded-xl space-y-3 text-xs"
             >
               <div className="flex flex-wrap justify-between items-center gap-2">
                 <div>
@@ -116,14 +116,14 @@ export default function AccountCallsPage() {
                   <span className="px-2.5 py-0.5 rounded bg-antique-gold/20 text-kanjeevaram-maroon font-semibold">
                     Call: {log.call_status}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded bg-ivory-silk border border-antique-gold/40 text-muted-bronze font-semibold">
+                  <span className="px-2.5 py-0.5 rounded bg-ivory-silk border border-outline-subtle text-muted-bronze font-semibold">
                     {log.status}
                   </span>
                 </div>
               </div>
 
               {/* Scheduled Call Date & Time Slot */}
-              <div className="p-3 bg-ivory-silk border border-antique-gold/40 rounded-lg flex flex-wrap items-center justify-between gap-3">
+              <div className="p-3 bg-ivory-silk border border-outline-subtle rounded-lg flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-charcoal-ink">
                   <CalendarClock className="w-4 h-4 text-kanjeevaram-maroon shrink-0" />
                   {log.scheduled_call_at ? (
@@ -217,7 +217,7 @@ export default function AccountCallsPage() {
                 </p>
               )}
               {log.notes && (
-                <p className="p-3 bg-ivory-silk border border-antique-gold/30 rounded text-charcoal-ink/85 whitespace-pre-line">
+                <p className="p-3 bg-ivory-silk border border-outline-subtle rounded text-charcoal-ink/85 whitespace-pre-line">
                   {log.notes}
                 </p>
               )}

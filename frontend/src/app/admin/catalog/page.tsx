@@ -179,8 +179,8 @@ export default function AdminProductsPage() {
       )}
 
       {/* Products & Archive List */}
-      <div className="bg-sandstone-card border border-antique-gold/50 rounded-xl p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-antique-gold/30 pb-3">
+      <div className="bg-sandstone-card border border-outline-subtle rounded-xl p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-subtle pb-3">
           <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
             Published Sarees &amp; Archive ({products.length})
           </h2>
@@ -201,13 +201,13 @@ export default function AdminProductsPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by title, SKU, weaver, weave, or color..."
-              className="w-full pl-8 pr-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-xs"
+              className="w-full pl-8 pr-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-xs"
             />
           </div>
           <button
             type="button"
             onClick={() => setFiltersModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-antique-gold/60 bg-ivory-silk text-kanjeevaram-maroon font-medium hover:bg-parchment-hover"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-kanjeevaram-maroon font-medium hover:bg-parchment-hover"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</span>
@@ -247,14 +247,14 @@ export default function AdminProductsPage() {
             {products.map((p) => (
               <div
                 key={p.id}
-                className="p-3.5 bg-ivory-silk border border-antique-gold/35 rounded-lg flex flex-col justify-between gap-3 hover:border-kanjeevaram-maroon/60 transition"
+                className="p-3.5 bg-ivory-silk border border-outline-subtle rounded-lg flex flex-col justify-between gap-3 hover:border-kanjeevaram-maroon/60 transition"
               >
                 <div className="flex items-start gap-3 min-w-0">
                   {p.media?.[0]?.url && (
                     <img
                       src={p.media[0].url}
                       alt={p.title}
-                      className="w-14 h-16 object-cover rounded border border-antique-gold/40 shrink-0"
+                      className="w-14 h-16 object-cover rounded border border-outline-subtle shrink-0"
                     />
                   )}
                   <div className="min-w-0 flex-1 space-y-1">
@@ -277,10 +277,10 @@ export default function AdminProductsPage() {
                     </p>
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-antique-gold/20">
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-outline-subtle">
                   <Link
                     href={`/admin/catalog/${p.id}/edit`}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 border border-antique-gold/70 text-kanjeevaram-maroon rounded hover:bg-antique-gold/15 transition font-medium"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 border border-outline-subtle text-kanjeevaram-maroon rounded hover:bg-antique-gold/15 transition font-medium"
                   >
                     <Pencil className="w-3 h-3" />
                     Edit
@@ -321,7 +321,7 @@ export default function AdminProductsPage() {
               type="button"
               disabled={loadingList}
               onClick={() => fetchProducts(products.length, true)}
-              className="px-5 py-2 rounded border border-antique-gold/60 bg-ivory-silk text-xs font-medium text-kanjeevaram-maroon hover:bg-parchment-hover disabled:opacity-50"
+              className="px-5 py-2 rounded border border-outline-subtle bg-ivory-silk text-xs font-medium text-kanjeevaram-maroon hover:bg-parchment-hover disabled:opacity-50"
             >
               {loadingList ? "Loading..." : "Load More Sarees"}
             </button>
@@ -334,7 +334,7 @@ export default function AdminProductsPage() {
         href="/admin/catalog/new"
         aria-label="Add Product"
         title="Add 1-of-1 Saree"
-        className="fixed bottom-20 lg:bottom-6 right-5 z-40 inline-flex items-center gap-2 p-3.5 sm:px-4 sm:py-3 rounded bg-kanjeevaram-maroon text-ivory-silk border border-antique-gold/60 shadow-lg hover:bg-deep-maroon transition"
+        className="fixed bottom-20 lg:bottom-6 right-5 z-40 inline-flex items-center gap-2 p-3.5 sm:px-4 sm:py-3 rounded bg-kanjeevaram-maroon text-ivory-silk border border-outline-subtle shadow-lg hover:bg-deep-maroon transition"
       >
         <Plus className="w-5 h-5 text-gold-shimmer" />
         <span className="hidden sm:inline text-xs font-semibold">Add Saree</span>
@@ -347,7 +347,7 @@ export default function AdminProductsPage() {
           className="fixed inset-0 z-[70] bg-charcoal-ink/70 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div className="bg-ivory-silk border border-antique-gold rounded-2xl max-w-2xl w-full p-6 space-y-5 text-xs max-h-[90vh] overflow-y-auto shadow-2xl">
-            <div className="flex items-center justify-between border-b border-antique-gold/30 pb-3">
+            <div className="flex items-center justify-between border-b border-outline-subtle pb-3">
               <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
                 Filter Catalog
               </h2>
@@ -470,14 +470,14 @@ export default function AdminProductsPage() {
                     placeholder="Min ₹"
                     value={filterMinPrice}
                     onChange={(e) => setFilterMinPrice(e.target.value)}
-                    className="w-1/2 px-3 py-2 rounded border border-antique-gold/40 bg-sandstone-card text-xs"
+                    className="w-1/2 px-3 py-2 rounded border border-outline-subtle bg-sandstone-card text-xs"
                   />
                   <input
                     type="number"
                     placeholder="Max ₹"
                     value={filterMaxPrice}
                     onChange={(e) => setFilterMaxPrice(e.target.value)}
-                    className="w-1/2 px-3 py-2 rounded border border-antique-gold/40 bg-sandstone-card text-xs"
+                    className="w-1/2 px-3 py-2 rounded border border-outline-subtle bg-sandstone-card text-xs"
                   />
                 </div>
               </div>
@@ -493,7 +493,7 @@ export default function AdminProductsPage() {
               Silk Mark Certified Only
             </label>
 
-            <div className="flex items-center gap-3 pt-2 border-t border-antique-gold/25">
+            <div className="flex items-center gap-3 pt-2 border-t border-outline-subtle">
               <button
                 type="button"
                 onClick={() => {

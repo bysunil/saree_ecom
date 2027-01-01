@@ -277,7 +277,7 @@ export default function ProductDetailPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-24 sm:py-10 sm:pb-10 space-y-12 sm:space-y-14 overflow-x-hidden">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-5 py-6 pb-24 sm:py-10 sm:pb-10 space-y-12 sm:space-y-14 overflow-x-hidden">
       <div className="grid grid-cols-1 lg:grid-cols-[580px_1fr] gap-8 lg:gap-10 items-stretch">
       {/* Multi-Media Zoom Gallery & Drape Video (Thumbnails Left Top-to-Bottom on sm+) */}
       <div className="flex flex-col-reverse sm:flex-row gap-3 items-start sm:items-stretch min-w-0 w-full sm:max-w-[580px] sm:mx-auto lg:mx-0">
@@ -294,7 +294,7 @@ export default function ProductDetailPage() {
                     behavior: "smooth",
                   })
                 }
-                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-ivory-silk/95 border border-antique-gold/70 text-kanjeevaram-maroon flex items-center justify-center hover:bg-ivory-silk transition shadow-sm shrink-0"
+                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-ivory-silk/95 border border-outline-subtle text-kanjeevaram-maroon flex items-center justify-center hover:bg-ivory-silk transition shadow-sm shrink-0"
               >
                 <ChevronLeft className="w-3.5 h-3.5 sm:hidden" />
                 <ChevronUp className="w-4 h-4 hidden sm:block" />
@@ -315,7 +315,7 @@ export default function ProductDetailPage() {
                     className={`w-12 h-16 sm:w-20 sm:h-24 rounded border overflow-hidden shrink-0 ${
                       idx === selectedMediaIdx
                         ? "border-kanjeevaram-maroon ring-1 ring-kanjeevaram-maroon"
-                        : "border-antique-gold/40"
+                        : "border-outline-subtle"
                     }`}
                   >
                     {m.media_type === "DRAPE_VIDEO" ? (
@@ -339,7 +339,7 @@ export default function ProductDetailPage() {
                     behavior: "smooth",
                   })
                 }
-                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-ivory-silk/95 border border-antique-gold/70 text-kanjeevaram-maroon flex items-center justify-center hover:bg-ivory-silk transition shadow-sm shrink-0"
+                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-ivory-silk/95 border border-outline-subtle text-kanjeevaram-maroon flex items-center justify-center hover:bg-ivory-silk transition shadow-sm shrink-0"
               >
                 <ChevronRight className="w-3.5 h-3.5 sm:hidden" />
                 <ChevronDown className="w-4 h-4 hidden sm:block" />
@@ -391,7 +391,7 @@ export default function ProductDetailPage() {
               setZoomed((z) => !z);
             }
           }}
-          className={`flex-1 w-full relative aspect-[4/5] rounded-xl overflow-hidden border border-antique-gold/50 bg-sandstone-card ${
+          className={`flex-1 w-full relative aspect-[4/5] rounded-xl overflow-hidden border border-outline-subtle bg-sandstone-card ${
             !hasRealMedia || activeMedia.media_type === "DRAPE_VIDEO"
               ? ""
               : zoomed
@@ -434,7 +434,7 @@ export default function ProductDetailPage() {
                   e.stopPropagation();
                   openLightbox();
                 }}
-                className="p-2 sm:px-2.5 sm:py-1.5 rounded bg-ivory-silk/90 border border-antique-gold/70 text-kanjeevaram-maroon flex items-center gap-1 text-[11px] font-medium hover:bg-ivory-silk transition shadow-sm"
+                className="p-2 sm:px-2.5 sm:py-1.5 rounded bg-ivory-silk/90 border border-outline-subtle text-kanjeevaram-maroon flex items-center gap-1 text-[11px] font-medium hover:bg-ivory-silk transition shadow-sm"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Inspect</span>
@@ -449,7 +449,7 @@ export default function ProductDetailPage() {
               }}
               aria-label={wishlistIds.includes(product.id) ? "Remove from wishlist" : "Save to wishlist"}
               title={wishlistIds.includes(product.id) ? "Saved in Wishlist" : "Save to Wishlist"}
-              className="p-2 rounded-full bg-ivory-silk/90 border border-antique-gold/70 text-kanjeevaram-maroon flex items-center justify-center hover:bg-ivory-silk transition shadow-sm"
+              className="p-2 rounded-full bg-ivory-silk/90 border border-outline-subtle text-kanjeevaram-maroon flex items-center justify-center hover:bg-ivory-silk transition shadow-sm"
             >
               <Heart
                 className={`w-3.5 h-3.5 ${
@@ -465,7 +465,7 @@ export default function ProductDetailPage() {
               }}
               aria-label="Share saree"
               title="Share saree"
-              className="p-2 rounded-full bg-ivory-silk/90 border border-antique-gold/70 text-kanjeevaram-maroon flex items-center justify-center hover:bg-ivory-silk transition shadow-sm"
+              className="p-2 rounded-full bg-ivory-silk/90 border border-outline-subtle text-kanjeevaram-maroon flex items-center justify-center hover:bg-ivory-silk transition shadow-sm"
             >
               {copiedShare ? (
                 <Check className="w-3.5 h-3.5 text-emerald-700" />
@@ -485,7 +485,7 @@ export default function ProductDetailPage() {
                   setZoomed(false);
                   setSelectedMediaIdx((idx) => (idx - 1 + mediaList.length) % mediaList.length);
                 }}
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-ivory-silk/90 border border-antique-gold/70 text-kanjeevaram-maroon flex items-center justify-center hover:bg-ivory-silk transition"
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-ivory-silk/90 border border-outline-subtle text-kanjeevaram-maroon flex items-center justify-center hover:bg-ivory-silk transition"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -497,7 +497,7 @@ export default function ProductDetailPage() {
                   setZoomed(false);
                   setSelectedMediaIdx((idx) => (idx + 1) % mediaList.length);
                 }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-ivory-silk/90 border border-antique-gold/70 text-kanjeevaram-maroon flex items-center justify-center hover:bg-ivory-silk transition"
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-ivory-silk/90 border border-outline-subtle text-kanjeevaram-maroon flex items-center justify-center hover:bg-ivory-silk transition"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -599,22 +599,22 @@ export default function ProductDetailPage() {
 
         {/* Dynamic Resolved Policy Rule Pills */}
         <div className="flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium bg-sandstone-card border border-antique-gold/50">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium bg-sandstone-card border border-outline-subtle">
             <ShieldCheck className="w-3.5 h-3.5 text-kanjeevaram-maroon" />
             {product.resolved_policy.allow_cod ? "Cash on Delivery Available" : "Online Payment Only"}
           </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium bg-sandstone-card border border-antique-gold/50">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium bg-sandstone-card border border-outline-subtle">
             <Truck className="w-3.5 h-3.5 text-kanjeevaram-maroon" />
             Insured via {product.resolved_policy.courier_partner}
           </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium bg-sandstone-card border border-antique-gold/50">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium bg-sandstone-card border border-outline-subtle">
             <RefreshCw className="w-3.5 h-3.5 text-kanjeevaram-maroon" />
             {product.resolved_policy.return_type.replace("_", " ")} ({product.resolved_policy.return_window_days}d)
           </span>
         </div>
 
         {/* Specs (above description, stretches to match image pane bottom) */}
-        <div className="flex-1 p-4 bg-sandstone-card border border-antique-gold/40 rounded-lg flex flex-col justify-between text-sm">
+        <div className="flex-1 p-4 bg-sandstone-card border border-outline-subtle rounded-lg flex flex-col justify-between text-sm">
           <div>
             <p className="text-xs tracking-wide text-kanjeevaram-maroon font-semibold mb-2.5">
               Weave &amp; Craft Details
@@ -673,7 +673,7 @@ export default function ProductDetailPage() {
               </div>
             )}
             {product.care_instructions && (
-              <div className="col-span-2 pt-2 border-t border-antique-gold/25">
+              <div className="col-span-2 pt-2 border-t border-outline-subtle">
                 <span className="text-xs text-charcoal-ink/60 block">Care Instructions</span>
                 <span className="text-xs text-charcoal-ink/80">{product.care_instructions}</span>
               </div>
@@ -687,7 +687,7 @@ export default function ProductDetailPage() {
       {/* Editorial Description & Weaver Story Below Image/Details Row */}
       <div className="space-y-4">
         {product.description && (
-          <div className="p-4 bg-sandstone-card border border-antique-gold/40 rounded-lg space-y-1">
+          <div className="p-4 bg-sandstone-card border border-outline-subtle rounded-lg space-y-1">
             <p className="text-xs tracking-wide text-kanjeevaram-maroon font-semibold">
               Editorial Description
             </p>
@@ -709,13 +709,13 @@ export default function ProductDetailPage() {
       </div>
 
       {/* Customer Reviews Below Product */}
-      <section className="border-t border-antique-gold/40 pt-10 space-y-5">
+      <section className="border-t border-outline-subtle pt-10 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-serif text-3xl font-bold text-kanjeevaram-maroon">
             Customer Reviews ({reviewsData.review_count})
           </h2>
           {reviewsData.review_count > 0 && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-sandstone-card border border-antique-gold/50 rounded text-xs font-semibold text-kanjeevaram-maroon tabular-nums">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-sandstone-card border border-outline-subtle rounded text-xs font-semibold text-kanjeevaram-maroon tabular-nums">
               <Star className="w-4 h-4 fill-antique-gold text-antique-gold" />
               <span>{reviewsData.average_rating} / 5</span>
             </div>
@@ -726,7 +726,7 @@ export default function ProductDetailPage() {
           <div className="space-y-4 min-w-0">
 
           {reviewsData.reviews.length === 0 ? (
-            <div className="p-8 bg-sandstone-card border border-antique-gold/35 rounded-lg text-sm text-muted-bronze">
+            <div className="p-8 bg-sandstone-card border border-outline-subtle rounded-lg text-sm text-muted-bronze">
               No reviews yet. Be the first patron to share your impression of this weave.
             </div>
           ) : (
@@ -734,7 +734,7 @@ export default function ProductDetailPage() {
               {reviewsData.reviews.map((rev) => (
                 <div
                   key={rev.id}
-                  className="p-4 bg-sandstone-card border border-antique-gold/40 rounded-lg space-y-1.5"
+                  className="p-4 bg-sandstone-card border border-outline-subtle rounded-lg space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1">
@@ -772,7 +772,7 @@ export default function ProductDetailPage() {
         {reviewsData.can_review ? (
           <form
             onSubmit={handleReviewSubmit}
-            className="bg-sandstone-card border border-antique-gold/50 rounded-xl p-6 space-y-4 text-xs"
+            className="bg-sandstone-card border border-outline-subtle rounded-xl p-6 space-y-4 text-xs"
           >
             <h3 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
               Write a Review
@@ -805,7 +805,7 @@ export default function ProductDetailPage() {
                 placeholder="e.g. Exquisite zari & drape"
                 value={reviewTitle}
                 onChange={(e) => setReviewTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
             </div>
             <div>
@@ -818,7 +818,7 @@ export default function ProductDetailPage() {
                 placeholder="Share your thoughts on the silk texture, border, or craftsmanship..."
                 value={reviewComment}
                 onChange={(e) => setReviewComment(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
             </div>
             <button
@@ -830,7 +830,7 @@ export default function ProductDetailPage() {
             </button>
           </form>
         ) : (
-          <div className="bg-sandstone-card border border-antique-gold/40 rounded-xl p-6 space-y-3 text-xs">
+          <div className="bg-sandstone-card border border-outline-subtle rounded-xl p-6 space-y-3 text-xs">
             <h3 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
               Verified Patron Reviews
             </h3>
@@ -851,7 +851,7 @@ export default function ProductDetailPage() {
       </section>
 
       {/* Sticky Mobile Bottom Action Bar: Customize (left) & Add to Cart / Reserve (right) */}
-      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-ivory-silk/95 backdrop-blur border-t border-antique-gold/50 px-3 py-2.5 flex items-center gap-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-ivory-silk/95 backdrop-blur border-t border-outline-subtle px-3 py-2.5 flex items-center gap-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
         <Link
           href={`/bespoke?source=${product.id}&occasion=Add-on+Consultation`}
           className="flex-1 py-3 px-3 border border-antique-gold bg-sandstone-card text-kanjeevaram-maroon rounded font-semibold text-xs flex items-center justify-center gap-1.5"

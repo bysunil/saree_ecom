@@ -150,7 +150,7 @@ export function HeritageDatePicker({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="w-full px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-xs flex items-center justify-between gap-2 hover:border-kanjeevaram-maroon/70 focus:outline-none focus:border-kanjeevaram-maroon transition"
+        className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-xs flex items-center justify-between gap-2 hover:border-kanjeevaram-maroon/70 focus:outline-none focus:border-kanjeevaram-maroon transition"
       >
         <span className={formattedLabel ? "text-charcoal-ink" : "text-muted-bronze"}>
           {formattedLabel || placeholder}
@@ -225,7 +225,7 @@ export function HeritageDatePicker({
             })}
           </div>
 
-          <div className="flex items-center justify-between pt-1.5 border-t border-antique-gold/30 text-[11px]">
+          <div className="flex items-center justify-between pt-1.5 border-t border-outline-subtle text-[11px]">
             <button
               type="button"
               onClick={() => {

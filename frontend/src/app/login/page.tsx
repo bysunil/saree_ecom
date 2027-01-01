@@ -236,7 +236,7 @@ export default function LoginPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-16">
-      <div className="bg-sandstone-card border border-antique-gold/50 rounded-sm p-8 ">
+      <div className="bg-sandstone-card/85 rounded-xl p-8 shadow-sm">
         <h1 className="font-serif text-3xl font-bold text-kanjeevaram-maroon text-center">
           {mode === "login" ? "Customer Sign In" : "Create Customer Account"}
         </h1>
@@ -245,7 +245,7 @@ export default function LoginPage() {
         </p>
 
         {mode === "login" && (
-          <div className="mt-5 grid grid-cols-2 rounded border border-antique-gold/50 bg-ivory-silk p-1 text-xs font-medium">
+          <div className="mt-5 grid grid-cols-2 rounded-lg bg-ivory-silk p-1 text-xs font-medium">
             <button
               type="button"
               onClick={() => {
@@ -295,7 +295,7 @@ export default function LoginPage() {
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-sm"
+                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm"
               />
             </div>
           )}
@@ -313,7 +313,7 @@ export default function LoginPage() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+919820011223"
-                      className="flex-1 px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-sm"
+                      className="flex-1 px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm"
                     />
                     <button
                       type="button"
@@ -359,7 +359,7 @@ export default function LoginPage() {
               )}
 
               {verifyMode === "reverse" && reverseChallenge && (
-                <div className="p-3 rounded border border-antique-gold/50 bg-ivory-silk space-y-2 text-xs">
+                <div className="p-3 rounded border border-outline-subtle bg-ivory-silk space-y-2 text-xs">
                   {reverseVerified ? (
                     <p className="text-[#128C7E] font-semibold inline-flex items-center gap-1.5">
                       <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
@@ -414,7 +414,7 @@ export default function LoginPage() {
                     onChange={(e) => setOtp(e.target.value)}
                     placeholder="Enter 6-digit OTP"
                     maxLength={8}
-                    className="w-full px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-sm tracking-widest"
+                    className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm tracking-widest"
                   />
                 </div>
               )}
@@ -450,7 +450,7 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-sm"
+                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm"
                 />
               </div>
               <div>
@@ -463,7 +463,7 @@ export default function LoginPage() {
                   minLength={mode === "register" ? 8 : undefined}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-sm"
+                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm"
                 />
                 {mode === "register" && (
                   <p className="text-[11px] text-muted-bronze mt-1">Minimum 8 characters.</p>
@@ -473,7 +473,7 @@ export default function LoginPage() {
           )}
 
           {mode === "register" && (
-            <div className="space-y-2.5 pt-2 border-t border-antique-gold/30 text-xs text-charcoal-ink/85">
+            <div className="space-y-2.5 pt-2 border-t border-outline-subtle text-xs text-charcoal-ink/85">
               <label className="flex items-start gap-2 cursor-pointer">
                 <input
                   type="checkbox"

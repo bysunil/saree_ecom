@@ -218,13 +218,13 @@ export function HeritageStatusScene({
 
   return (
     <div className="min-h-[75vh] flex items-center justify-center px-4 py-12 bg-ivory-silk">
-      <div className="max-w-lg w-full bg-sandstone-card border border-antique-gold/60 rounded-2xl p-7 sm:p-10 text-center space-y-5 shadow-sm relative overflow-hidden">
-        <div className="absolute inset-3 border border-antique-gold/25 rounded-xl pointer-events-none" />
+      <div className="max-w-lg w-full bg-sandstone-card border border-outline-subtle rounded-2xl p-7 sm:p-10 text-center space-y-5 shadow-sm relative overflow-hidden">
+        <div className="absolute inset-3 border border-outline-subtle rounded-xl pointer-events-none" />
 
         <div className="relative z-10 space-y-4">
           <StatusIllustration status={status} />
 
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-ivory-silk border border-antique-gold/50 text-[11px] uppercase tracking-[0.2em] text-kanjeevaram-maroon font-semibold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-ivory-silk border border-outline-subtle text-[11px] uppercase tracking-[0.2em] text-kanjeevaram-maroon font-semibold">
             {status === 403 && <ShieldAlert className="w-3.5 h-3.5 text-antique-gold" />}
             {meta.badge}
           </span>

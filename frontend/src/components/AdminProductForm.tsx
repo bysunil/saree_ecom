@@ -211,6 +211,21 @@ export function AdminProductForm({ productId }: { productId?: string }) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrMsg(null);
+    if (
+      !sku.trim() ||
+      !title.trim() ||
+      !weaverId ||
+      !categoryId ||
+      !weaveType.trim() ||
+      !fabric.trim() ||
+      !basePrice ||
+      Number(basePrice) <= 0 ||
+      !costPrice ||
+      Number(costPrice) <= 0
+    ) {
+      setErrMsg("Please fill in all mandatory fields marked * before saving.");
+      return;
+    }
     setSaving(true);
     try {
       const generatedSlug =
@@ -276,15 +291,15 @@ export function AdminProductForm({ productId }: { productId?: string }) {
       )}
 
       {loadingProduct ? (
-        <div className="p-12 bg-sandstone-card border border-antique-gold/40 rounded-xl text-center text-sm text-muted-bronze">
+        <div className="p-12 bg-sandstone-card border border-outline-subtle rounded-xl text-center text-sm text-muted-bronze">
           Loading saree details...
         </div>
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="bg-sandstone-card border border-antique-gold/50 rounded-2xl p-5 sm:p-7 space-y-5 text-xs"
+          className="bg-sandstone-card border border-outline-subtle rounded-2xl p-5 sm:p-7 space-y-5 text-xs"
         >
-          <div className="border-b border-antique-gold/30 pb-3">
+          <div className="border-b border-outline-subtle pb-3">
             <h1 className="font-serif text-2xl sm:text-3xl font-bold text-kanjeevaram-maroon">
               {isEdit ? "Edit Heirloom Saree" : "Add 1-of-1 Heirloom Saree"}
             </h1>
@@ -307,7 +322,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 placeholder="SKU (KLY-KAN-009)"
                 value={sku}
                 onChange={(e) => setSku(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
             </div>
             <div>
@@ -319,7 +334,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 placeholder="Saree Title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
             </div>
             <div>
@@ -327,6 +342,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 Master Weaver Guild <span className="text-error">*</span>
               </label>
               <HeritageSelect
+                required
                 value={weaverId}
                 onChange={setWeaverId}
                 buttonClassName="bg-ivory-silk"
@@ -338,6 +354,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 Category <span className="text-error">*</span>
               </label>
               <HeritageSelect
+                required
                 value={categoryId}
                 onChange={setCategoryId}
                 buttonClassName="bg-ivory-silk"
@@ -354,7 +371,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 type="number"
                 value={basePrice}
                 onChange={(e) => setBasePrice(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
             </div>
             <div>
@@ -367,7 +384,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 type="number"
                 value={costPrice}
                 onChange={(e) => setCostPrice(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
             </div>
             <div>
@@ -380,7 +397,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 min="0"
                 value={stockQty}
                 onChange={(e) => setStockQty(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
             </div>
             <div>
@@ -407,19 +424,19 @@ export function AdminProductForm({ productId }: { productId?: string }) {
               placeholder="Detailed Saree Description (drape feel, motifs, occasion suitability...)"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
             />
             <textarea
               rows={2}
               placeholder="Master Weaver Story & Loom Provenance..."
               value={weaverStory}
               onChange={(e) => setWeaverStory(e.target.value)}
-              className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
             />
           </div>
 
           {/* Detailed Specifications */}
-          <div className="p-4 bg-ivory-silk/70 border border-antique-gold/35 rounded-xl space-y-3">
+          <div className="p-4 bg-ivory-silk/70 border border-outline-subtle rounded-xl space-y-3">
             <p className="font-semibold text-kanjeevaram-maroon uppercase tracking-wider text-[11px]">
               Detailed Saree Specifications
             </p>
@@ -429,38 +446,38 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 placeholder="Weave Technique * (e.g. Korvai)"
                 value={weaveType}
                 onChange={(e) => setWeaveType(e.target.value)}
-                className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
               <input
                 required
                 placeholder="Fabric * (e.g. Pure Mulberry Silk)"
                 value={fabric}
                 onChange={(e) => setFabric(e.target.value)}
-                className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
               <input
                 placeholder="Primary Color & Tone (e.g. Crimson & Gold)"
                 value={colorPrimary}
                 onChange={(e) => setColorPrimary(e.target.value)}
-                className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
               <input
                 placeholder="Zari Grade (e.g. 2G Tested Pure Silver Zari)"
                 value={zariGrade}
                 onChange={(e) => setZariGrade(e.target.value)}
-                className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
               <input
                 placeholder="Border Style (e.g. Temple Spire & Rudraksham)"
                 value={borderType}
                 onChange={(e) => setBorderType(e.target.value)}
-                className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
               <input
                 placeholder="Pallu Details (e.g. Rich Peacock Zari Pallu)"
                 value={palluDetails}
                 onChange={(e) => setPalluDetails(e.target.value)}
-                className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
               <input
                 type="number"
@@ -468,7 +485,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 placeholder="Length in Meters (e.g. 6.2)"
                 value={lengthMeters}
                 onChange={(e) => setLengthMeters(e.target.value)}
-                className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
               <input
                 type="number"
@@ -476,27 +493,27 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 placeholder="Width in Inches (e.g. 46)"
                 value={widthInches}
                 onChange={(e) => setWidthInches(e.target.value)}
-                className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
               <input
                 type="number"
                 placeholder="Loom Hours (e.g. 180)"
                 value={loomHours}
                 onChange={(e) => setLoomHours(e.target.value)}
-                className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
               <input
                 placeholder="Blouse Piece Details"
                 value={blouseDetails}
                 onChange={(e) => setBlouseDetails(e.target.value)}
-                className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
             </div>
             <input
               placeholder="Care Instructions"
               value={careInstructions}
               onChange={(e) => setCareInstructions(e.target.value)}
-              className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
             />
             <label className="flex items-center gap-2 pt-1">
               <input
@@ -510,7 +527,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
           </div>
 
           {/* Multi-Photo Upload (Up to 10) */}
-          <div className="p-4 bg-ivory-silk/70 border border-antique-gold/35 rounded-xl space-y-3">
+          <div className="p-4 bg-ivory-silk/70 border border-outline-subtle rounded-xl space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-semibold text-kanjeevaram-maroon uppercase tracking-wider text-[11px]">
                 Saree Gallery ({mediaItems.length}/10 Photos &amp; Videos)
@@ -534,7 +551,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 placeholder="Or paste Image / Video URL..."
                 value={manualUrl}
                 onChange={(e) => setManualUrl(e.target.value)}
-                className="flex-1 px-3 py-1.5 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="flex-1 px-3 py-1.5 rounded border border-outline-subtle bg-ivory-silk"
               />
               <button
                 type="button"
@@ -550,7 +567,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
                 {mediaItems.map((m, idx) => (
                   <div
                     key={`${m.url}-${idx}`}
-                    className="relative border border-antique-gold/40 rounded bg-ivory-silk p-1.5 space-y-1.5"
+                    className="relative border border-outline-subtle rounded bg-ivory-silk p-1.5 space-y-1.5"
                   >
                     <button
                       type="button"

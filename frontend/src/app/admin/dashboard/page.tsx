@@ -180,7 +180,7 @@ export default function AdminDashboardPage() {
                 className={`shrink-0 px-2.5 sm:px-3 py-1.5 rounded text-xs font-medium border transition ${
                   isActive
                     ? "bg-kanjeevaram-maroon text-ivory-silk border-kanjeevaram-maroon"
-                    : "bg-sandstone-card text-charcoal-ink border-antique-gold/45 hover:border-kanjeevaram-maroon/60"
+                    : "bg-sandstone-card text-charcoal-ink border-outline-subtle hover:border-kanjeevaram-maroon/60"
                 }`}
               >
                 {preset.label}
@@ -190,7 +190,7 @@ export default function AdminDashboardPage() {
           <button
             type="button"
             onClick={() => setFiltersModalOpen(true)}
-            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-antique-gold/60 bg-sandstone-card text-kanjeevaram-maroon hover:bg-parchment-hover transition"
+            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-outline-subtle bg-sandstone-card text-kanjeevaram-maroon hover:bg-parchment-hover transition"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</span>
@@ -199,7 +199,7 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={resetAll}
-              className="shrink-0 inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded text-xs font-medium border border-antique-gold/50 text-kanjeevaram-maroon hover:bg-antique-gold/15 transition"
+              className="shrink-0 inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded text-xs font-medium border border-outline-subtle text-kanjeevaram-maroon hover:bg-antique-gold/15 transition"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset
@@ -215,7 +215,7 @@ export default function AdminDashboardPage() {
           className="fixed inset-0 z-[70] bg-charcoal-ink/70 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div className="bg-ivory-silk border border-antique-gold rounded-2xl max-w-2xl w-full p-6 space-y-5 text-xs max-h-[90vh] overflow-y-auto shadow-2xl">
-            <div className="flex items-center justify-between border-b border-antique-gold/30 pb-3">
+            <div className="flex items-center justify-between border-b border-outline-subtle pb-3">
               <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
                 Filter Business Insights
               </h2>
@@ -320,7 +320,7 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 pt-2 border-t border-antique-gold/25">
+            <div className="flex items-center gap-3 pt-2 border-t border-outline-subtle">
               <button
                 type="button"
                 onClick={() => {
@@ -344,14 +344,14 @@ export default function AdminDashboardPage() {
       )}
 
       {loading || !kpis ? (
-        <div className="p-12 bg-sandstone-card border border-antique-gold/40 rounded-lg text-center text-sm text-muted-bronze">
+        <div className="p-12 bg-sandstone-card/60 rounded-lg text-center text-sm text-muted-bronze">
           {loading ? "Loading business insights..." : "Could not load dashboard insights."}
         </div>
       ) : (
         <>
           {/* KPI Grid */}
           <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-4">
-            <div className="bg-sandstone-card border border-antique-gold/45 rounded-lg p-3 sm:p-4">
+            <div className="bg-sandstone-card/75 rounded-lg p-3 sm:p-4">
               <p className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold flex items-center justify-between gap-1">
                 <span className="truncate">Net Revenue</span>
                 <IndianRupee className="w-3.5 h-3.5 text-antique-gold shrink-0" />
@@ -364,7 +364,7 @@ export default function AdminDashboardPage() {
               </p>
             </div>
 
-            <div className="bg-sandstone-card border border-antique-gold/45 rounded-lg p-3 sm:p-4">
+            <div className="bg-sandstone-card/75 rounded-lg p-3 sm:p-4">
               <p className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold flex items-center justify-between gap-1">
                 <span className="truncate">Orders &amp; AOV</span>
                 <TrendingUp className="w-3.5 h-3.5 text-antique-gold shrink-0" />
@@ -377,7 +377,7 @@ export default function AdminDashboardPage() {
               </p>
             </div>
 
-            <div className="bg-sandstone-card border border-antique-gold/45 rounded-lg p-3 sm:p-4">
+            <div className="bg-sandstone-card/75 rounded-lg p-3 sm:p-4">
               <p className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold flex items-center justify-between gap-1">
                 <span className="truncate">Sub-Orders</span>
                 <PackageCheck className="w-3.5 h-3.5 text-antique-gold shrink-0" />
@@ -392,7 +392,7 @@ export default function AdminDashboardPage() {
               </p>
             </div>
 
-            <div className="bg-sandstone-card border border-antique-gold/45 rounded-lg p-3 sm:p-4">
+            <div className="bg-sandstone-card/75 rounded-lg p-3 sm:p-4">
               <p className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold flex items-center justify-between gap-1">
                 <span className="truncate">Cancellations</span>
                 <AlertCircle className="w-3.5 h-3.5 text-antique-gold shrink-0" />
@@ -405,7 +405,7 @@ export default function AdminDashboardPage() {
               </p>
             </div>
 
-            <div className="bg-sandstone-card border border-antique-gold/45 rounded-lg p-3 sm:p-4">
+            <div className="bg-sandstone-card/75 rounded-lg p-3 sm:p-4">
               <p className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold truncate">
                 GST &amp; Coupons
               </p>
@@ -417,7 +417,7 @@ export default function AdminDashboardPage() {
               </p>
             </div>
 
-            <div className="bg-sandstone-card border border-antique-gold/45 rounded-lg p-3 sm:p-4">
+            <div className="bg-sandstone-card/75 rounded-lg p-3 sm:p-4">
               <p className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold flex items-center justify-between gap-1">
                 <span className="truncate">Store &amp; Bespoke</span>
                 <Store className="w-3.5 h-3.5 text-antique-gold shrink-0" />
@@ -433,7 +433,7 @@ export default function AdminDashboardPage() {
 
           {/* Trend + Fulfillment Pipeline */}
           <div className="grid lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 bg-sandstone-card border border-antique-gold/45 rounded-lg p-5 space-y-4">
+            <div className="lg:col-span-7 bg-sandstone-card/55 border border-outline-subtle rounded-lg p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
                   Daily Revenue Trend
@@ -460,10 +460,10 @@ export default function AdminDashboardPage() {
                         <span className="text-[9px] text-muted-bronze opacity-0 group-hover:opacity-100 transition tabular-nums">
                           {formatINR(d.net_revenue)}
                         </span>
-                        <div className="w-full max-w-[36px] h-32 bg-ivory-silk rounded-t border border-antique-gold/30 flex items-end overflow-hidden relative">
+                        <div className="w-full max-w-[36px] h-32 bg-ivory-silk rounded-t border border-outline-subtle flex items-end overflow-hidden relative">
                           <div
                             style={{ height: `${grossPct}%` }}
-                            className="w-full bg-antique-gold/35 transition-all"
+                            className="w-full bg-outline-strong/45 transition-all"
                           />
                           <div
                             style={{ height: `${netPct}%` }}
@@ -478,19 +478,19 @@ export default function AdminDashboardPage() {
                   })}
                 </div>
               )}
-              <div className="flex items-center gap-4 text-[11px] text-muted-bronze pt-1 border-t border-antique-gold/25">
+              <div className="flex items-center gap-4 text-[11px] text-muted-bronze pt-1 border-t border-outline-subtle">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-sm bg-kanjeevaram-maroon" /> Net Active Revenue
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-antique-gold/45" /> Gross (incl. Cancelled)
+                  <span className="w-2.5 h-2.5 rounded-sm bg-outline-strong/45" /> Gross (incl. Cancelled)
                 </span>
               </div>
             </div>
 
             {/* Fulfillment & Payment Mix */}
             <div className="lg:col-span-5 space-y-6">
-              <div className="bg-sandstone-card border border-antique-gold/45 rounded-lg p-5 space-y-3">
+              <div className="bg-sandstone-card/55 border border-outline-subtle rounded-lg p-5 space-y-3">
                 <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
                   Fulfillment Pipeline
                 </h2>
@@ -500,6 +500,14 @@ export default function AdminDashboardPage() {
                   <div className="space-y-2.5">
                     {data.status_breakdown.map((s) => {
                       const pct = Math.round((s.count / maxStatusCount) * 100);
+                      const barColor =
+                        s.status === "CANCELLED"
+                          ? "bg-error"
+                          : s.status === "DELIVERED"
+                            ? "bg-success"
+                            : s.status === "SHIPPED" || s.status === "READY_FOR_PICKUP"
+                              ? "bg-info"
+                              : "bg-kanjeevaram-maroon";
                       return (
                         <div key={s.status} className="space-y-1 text-xs">
                           <div className="flex justify-between">
@@ -510,10 +518,10 @@ export default function AdminDashboardPage() {
                               {s.count} ({formatINR(s.amount)})
                             </span>
                           </div>
-                          <div className="h-2 rounded-full bg-ivory-silk overflow-hidden border border-antique-gold/25">
+                          <div className="h-2 rounded-full bg-ivory-silk overflow-hidden border border-outline-subtle">
                             <div
                               style={{ width: `${pct}%` }}
-                              className="h-full bg-kanjeevaram-maroon rounded-full"
+                              className={`h-full ${barColor} rounded-full`}
                             />
                           </div>
                         </div>
@@ -523,7 +531,7 @@ export default function AdminDashboardPage() {
                 )}
               </div>
 
-              <div className="bg-sandstone-card border border-antique-gold/45 rounded-lg p-5 space-y-3">
+              <div className="bg-sandstone-card/55 border border-outline-subtle rounded-lg p-5 space-y-3">
                 <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
                   Payment Mix
                 </h2>
@@ -531,7 +539,7 @@ export default function AdminDashboardPage() {
                   {data.payment_mode_breakdown.map((pm) => (
                     <div
                       key={pm.mode}
-                      className="p-3 rounded bg-ivory-silk border border-antique-gold/30"
+                      className="p-3 rounded bg-ivory-silk border border-outline-subtle"
                     >
                       <p className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold">
                         {pm.mode}
@@ -547,7 +555,7 @@ export default function AdminDashboardPage() {
                   {data.payment_status_breakdown.map((ps) => (
                     <span
                       key={ps.status}
-                      className="px-2.5 py-1 rounded text-[10px] font-semibold bg-ivory-silk border border-antique-gold/40 text-charcoal-ink"
+                      className="px-2.5 py-1 rounded text-[10px] font-semibold bg-ivory-silk border border-outline-subtle text-charcoal-ink"
                     >
                       {ps.status}: {ps.orders} ({formatINR(ps.amount)})
                     </span>
@@ -559,7 +567,7 @@ export default function AdminDashboardPage() {
 
           {/* Top Weaver Guilds & Top Sarees */}
           <div className="grid lg:grid-cols-2 gap-6">
-            <div className="bg-sandstone-card border border-antique-gold/45 rounded-lg p-5 space-y-3">
+            <div className="bg-sandstone-card/55 border border-outline-subtle rounded-lg p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
                   Weaver Guild Performance
@@ -571,17 +579,17 @@ export default function AdminDashboardPage() {
               {data.top_weavers.length === 0 ? (
                 <p className="text-xs text-muted-bronze">No weaver activity for this filter.</p>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto bg-ivory-silk border border-outline-subtle rounded-lg px-3">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="border-b border-antique-gold/35 text-left text-[10px] uppercase tracking-wider text-muted-bronze">
+                      <tr className="border-b border-outline-subtle text-left text-[10px] uppercase tracking-wider text-muted-bronze">
                         <th className="py-2">Guild</th>
                         <th className="py-2 text-right">Units</th>
                         <th className="py-2 text-right">Delivered</th>
                         <th className="py-2 text-right">Net Sales</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-antique-gold/20">
+                    <tbody className="divide-y divide-outline-subtle">
                       {data.top_weavers.map((w) => (
                         <tr key={w.weaver_id}>
                           <td className="py-2.5 font-medium text-charcoal-ink">{w.weaver_name}</td>
@@ -600,7 +608,7 @@ export default function AdminDashboardPage() {
               )}
             </div>
 
-            <div className="bg-sandstone-card border border-antique-gold/45 rounded-lg p-5 space-y-3">
+            <div className="bg-sandstone-card/55 border border-outline-subtle rounded-lg p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-antique-gold" />
@@ -613,17 +621,17 @@ export default function AdminDashboardPage() {
               {data.top_products.length === 0 ? (
                 <p className="text-xs text-muted-bronze">No product sales for this filter.</p>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto bg-ivory-silk border border-outline-subtle rounded-lg px-3">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="border-b border-antique-gold/35 text-left text-[10px] uppercase tracking-wider text-muted-bronze">
+                      <tr className="border-b border-outline-subtle text-left text-[10px] uppercase tracking-wider text-muted-bronze">
                         <th className="py-2">Saree</th>
                         <th className="py-2">Weave</th>
                         <th className="py-2 text-right">Units</th>
                         <th className="py-2 text-right">Revenue</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-antique-gold/20">
+                    <tbody className="divide-y divide-outline-subtle">
                       {data.top_products.map((p) => (
                         <tr key={p.product_id}>
                           <td className="py-2.5 font-medium text-charcoal-ink">{p.title}</td>

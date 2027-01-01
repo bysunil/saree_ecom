@@ -137,8 +137,8 @@ export function CookieConsentBanner() {
       </p>
 
       {showPrefs && (
-        <div className="mt-4 space-y-2.5 border-t border-antique-gold/30 pt-3 text-xs">
-          <label className="flex items-start justify-between gap-3 p-2.5 rounded bg-sandstone-card border border-antique-gold/30">
+        <div className="mt-4 space-y-2.5 border-t border-outline-subtle pt-3 text-xs">
+          <label className="flex items-start justify-between gap-3 p-2.5 rounded bg-sandstone-card border border-outline-subtle">
             <div>
               <span className="font-semibold block">Essential Cookies</span>
               <span className="text-charcoal-ink/70">
@@ -147,7 +147,7 @@ export function CookieConsentBanner() {
             </div>
             <input type="checkbox" checked disabled className="mt-1 accent-kanjeevaram-maroon" />
           </label>
-          <label className="flex items-start justify-between gap-3 p-2.5 rounded bg-sandstone-card border border-antique-gold/30 cursor-pointer">
+          <label className="flex items-start justify-between gap-3 p-2.5 rounded bg-sandstone-card border border-outline-subtle cursor-pointer">
             <div>
               <span className="font-semibold block">Analytics Cookies (Optional)</span>
               <span className="text-charcoal-ink/70">
@@ -161,7 +161,7 @@ export function CookieConsentBanner() {
               className="mt-1 accent-kanjeevaram-maroon"
             />
           </label>
-          <label className="flex items-start justify-between gap-3 p-2.5 rounded bg-sandstone-card border border-antique-gold/30 cursor-pointer">
+          <label className="flex items-start justify-between gap-3 p-2.5 rounded bg-sandstone-card border border-outline-subtle cursor-pointer">
             <div>
               <span className="font-semibold block">Marketing Cookies (Optional)</span>
               <span className="text-charcoal-ink/70">

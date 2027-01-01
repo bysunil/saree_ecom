@@ -177,17 +177,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <>
       {/* Dedicated Ops Portal Topbar */}
       <div className="sticky top-2 z-40 px-3 sm:px-5 mt-2">
-      <header className="max-w-[1440px] mx-auto rounded bg-ivory-silk/95 backdrop-blur border border-antique-gold/40 shadow-sm">
-        <div className="px-4 sm:px-6 h-14 flex items-center justify-between">
+      <header className="max-w-[1440px] mx-auto rounded bg-ivory-silk/95 backdrop-blur border border-outline-subtle shadow-sm">
+        <div className="px-4 sm:px-6 h-[52px] flex items-center justify-between">
           <Link
             href="/admin/dashboard"
             className="flex items-center gap-2.5 hover:opacity-85 transition shrink-0"
             title="Go to Admin Dashboard"
           >
-            <span className="font-serif text-xl font-bold text-kanjeevaram-maroon">
+            <span className="font-serif text-xl sm:text-2xl font-bold text-kanjeevaram-maroon leading-none">
               Kalyani Heritage
             </span>
-            <span className="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded bg-sandstone-card border border-antique-gold/40 text-muted-bronze font-semibold">
+            <span className="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded bg-sandstone-card border border-outline-subtle text-muted-bronze font-semibold">
               Ops Portal
             </span>
           </Link>
@@ -221,10 +221,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     onClick={() =>
                       setOpenDesktopGroup((curr) => (curr === group.key ? null : group.key))
                     }
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-medium border transition ${
+                    className={`inline-flex items-center gap-1.5 h-8 px-3 rounded text-xs font-medium border transition ${
                       isGroupActive || isOpen
                         ? "bg-kanjeevaram-maroon text-ivory-silk border-kanjeevaram-maroon shadow-sm"
-                        : "bg-sandstone-card text-charcoal-ink border-antique-gold/50 hover:border-kanjeevaram-maroon/60 hover:text-kanjeevaram-maroon"
+                        : "bg-ivory-silk text-charcoal-ink border-outline-subtle hover:border-kanjeevaram-maroon hover:text-kanjeevaram-maroon"
                     }`}
                   >
                     <GroupIcon
@@ -242,7 +242,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
                   {isOpen && (
                     <div className="absolute left-0 top-full pt-1.5 z-50">
-                      <div className="w-56 bg-ivory-silk border border-antique-gold rounded-xl shadow-xl p-1.5 space-y-1">
+                      <div className="t-popover-in w-56 bg-ivory-silk border border-antique-gold rounded-xl shadow-xl p-1.5 space-y-1">
                         {group.items.map((item) => {
                           const active =
                             pathname === item.href ||
@@ -280,11 +280,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded border border-antique-gold/60 bg-sandstone-card text-kanjeevaram-maroon text-xs font-medium hover:bg-parchment-hover transition"
+              className="inline-flex items-center justify-center gap-1.5 h-8 w-8 sm:w-auto sm:px-3 rounded border border-outline-subtle bg-ivory-silk text-charcoal-ink text-xs font-medium hover:bg-parchment-hover hover:border-kanjeevaram-maroon transition"
               title="Go to Storefront Home"
               aria-label="Go to Storefront Home"
             >
-              <Home className="w-4 h-4" />
+              <Home className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Storefront</span>
             </Link>
 
@@ -295,13 +295,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   type="button"
                   onClick={() => setAccountMenuOpen((o) => !o)}
                   aria-label="Ops Account"
-                  className="p-2 rounded-full border border-antique-gold/60 bg-sandstone-card text-kanjeevaram-maroon hover:bg-parchment-hover transition"
+                  className="h-8 w-8 flex items-center justify-center rounded-full border border-outline-subtle bg-ivory-silk text-charcoal-ink hover:bg-parchment-hover hover:text-kanjeevaram-maroon transition"
                 >
                   <UserIcon className="w-4 h-4" />
                 </button>
                 {accountMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-ivory-silk border border-antique-gold rounded-lg p-3 space-y-2.5 z-50">
-                    <div className="border-b border-antique-gold/30 pb-2">
+                  <div className="t-popover-top-right absolute right-0 mt-2 w-56 bg-ivory-silk border border-outline-subtle rounded-lg p-3 space-y-2.5 z-50 shadow-xl">
+                    <div className="border-b border-outline-subtle pb-2">
                       <p className="text-xs font-semibold text-charcoal-ink truncate">
                         {user.full_name}
                       </p>
@@ -323,7 +323,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             ) : (
               <Link
                 href="/login"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded border border-antique-gold/60 bg-sandstone-card text-kanjeevaram-maroon text-xs font-medium hover:bg-parchment-hover transition"
+                className="flex items-center gap-1.5 h-8 px-3 rounded border border-outline-subtle bg-sandstone-card text-kanjeevaram-maroon text-xs font-medium hover:bg-parchment-hover transition"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 Sign In
@@ -338,7 +338,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <div className="max-w-[1440px] mx-auto px-3 sm:px-5 pt-6 pb-24 lg:py-8">
         {/* Main Workspace */}
         <div className="min-w-0 space-y-5">
-          <div className="bg-sandstone-card border border-antique-gold/40 rounded-lg px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="bg-sandstone-card border border-outline-subtle rounded-lg px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-[10px] sm:text-[11px] uppercase tracking-widest text-muted-bronze font-semibold">
                 Atelier Ops Portal {activeGroup ? `• ${activeGroup.label}` : ""}
@@ -396,7 +396,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* Fixed Mobile Bottom Navbar (Categorized Tabs) */}
       <nav
-        className={`lg:hidden fixed bottom-0 inset-x-0 z-40 bg-kanjeevaram-maroon text-ivory-silk border-t border-antique-gold/70 grid ${
+        className={`lg:hidden fixed bottom-0 inset-x-0 z-40 bg-kanjeevaram-maroon text-ivory-silk border-t border-outline-subtle grid ${
           visibleGroups.length === 1 ? "grid-cols-1" : visibleGroups.length === 2 ? "grid-cols-2" : "grid-cols-3"
         }`}
       >

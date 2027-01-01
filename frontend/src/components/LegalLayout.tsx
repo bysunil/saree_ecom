@@ -19,7 +19,7 @@ export function LegalLayout({
 }) {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
-      <div className="border-b border-antique-gold/40 pb-6">
+      <div className="border-b border-outline-subtle pb-6">
         <p className="text-xs uppercase tracking-widest text-muted-bronze font-semibold">
           Kalyani Heritage Handlooms Pvt. Ltd. • Legal &amp; Compliance
         </p>
@@ -37,7 +37,7 @@ export function LegalLayout({
             <Link
               key={item.href}
               href={item.href}
-              className="px-3 py-1 rounded bg-sandstone-card border border-antique-gold/40 text-charcoal-ink hover:border-kanjeevaram-maroon hover:text-kanjeevaram-maroon transition"
+              className="px-3 py-1 rounded bg-sandstone-card border border-outline-subtle text-charcoal-ink hover:border-kanjeevaram-maroon hover:text-kanjeevaram-maroon transition"
             >
               {item.label}
             </Link>
@@ -49,7 +49,7 @@ export function LegalLayout({
         {children}
       </article>
 
-      <div className="bg-sandstone-card border border-antique-gold/50 rounded-lg p-5 text-xs space-y-1">
+      <div className="bg-sandstone-card border border-outline-subtle rounded-lg p-5 text-xs space-y-1">
         <p className="font-semibold text-kanjeevaram-maroon">
           Business Contact &amp; Grievance Officer
         </p>

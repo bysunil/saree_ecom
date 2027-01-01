@@ -152,7 +152,7 @@ export function ImageCropModal({
   return (
     <div className="fixed inset-0 !mt-0 z-[90] bg-charcoal-ink/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-sandstone-card border border-antique-gold rounded-xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto">
-        <div className="flex items-center justify-between border-b border-antique-gold/30 pb-3">
+        <div className="flex items-center justify-between border-b border-outline-subtle pb-3">
           <div className="flex items-center gap-2">
             <Crop className="w-5 h-5 text-kanjeevaram-maroon" />
             <div>
@@ -293,7 +293,7 @@ export function ImageCropModal({
                 setZoom(1);
                 setOffset({ x: 0, y: 0 });
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-antique-gold/50 bg-ivory-silk hover:bg-parchment-hover"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-outline-subtle bg-ivory-silk hover:bg-parchment-hover"
             >
               <RotateCcw className="w-3 h-3" />
               Reset
@@ -304,7 +304,7 @@ export function ImageCropModal({
           </p>
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-antique-gold/30">
+        <div className="flex items-center justify-end gap-2 pt-2 border-t border-outline-subtle">
           <button
             type="button"
             onClick={onCancel}

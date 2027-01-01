@@ -49,7 +49,7 @@ export default function WishlistPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-antique-gold/30 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-outline-subtle pb-4">
         <div>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-kanjeevaram-maroon">
             My Wishlist
@@ -70,7 +70,7 @@ export default function WishlistPage() {
       {loading ? (
         <p className="text-sm text-muted-bronze">Loading your wishlist...</p>
       ) : items.length === 0 ? (
-        <div className="p-12 bg-sandstone-card border border-antique-gold/40 rounded-xl text-center space-y-3">
+        <div className="p-12 bg-sandstone-card border border-outline-subtle rounded-xl text-center space-y-3">
           <Heart className="w-8 h-8 text-kanjeevaram-maroon mx-auto" />
           <p className="font-serif text-2xl text-kanjeevaram-maroon">
             Your wishlist is empty
@@ -89,7 +89,7 @@ export default function WishlistPage() {
             return (
               <div
                 key={p.id}
-                className="bg-sandstone-card border border-antique-gold/40 rounded-lg overflow-hidden flex flex-col"
+                className="bg-sandstone-card border border-outline-subtle rounded-lg overflow-hidden flex flex-col"
               >
                 <Link
                   href={`/products/${p.slug}`}
@@ -128,7 +128,7 @@ export default function WishlistPage() {
                     </Link>
                   </div>
 
-                  <div className="pt-2 border-t border-antique-gold/25 flex items-center justify-between gap-2">
+                  <div className="pt-2 border-t border-outline-subtle flex items-center justify-between gap-2">
                     <span className="font-semibold text-sm text-kanjeevaram-maroon tabular-nums">
                       {formatINR(p.base_price)}
                     </span>

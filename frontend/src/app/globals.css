@@ -3,28 +3,60 @@
 @tailwind utilities;
 
 :root {
-  --bg-ivory: #FAF6F0;
-  --surface-sandstone: #F3ECE1;
-  --surface-parchment: #EAE0D0;
-  --brand-maroon: #5B1422;
-  --brand-maroon-deep: #3E0B15;
-  --accent-gold: #C59B27;
-  --accent-gold-shimmer: #DFBE6F;
-  --outline-subtle: #D9CCB8;
-  --text-ink: #1F1A18;
-  --text-bronze: #6B5E55;
+  /* Brand Palette */
+  --brand-maroon: 91 20 34;           /* #5B1422 */
+  --brand-maroon-deep: 62 11 21;      /* #3E0B15 */
+  --accent-gold: 197 155 39;          /* #C59B27 */
+  --accent-gold-shimmer: 223 190 111; /* #DFBE6F */
+
+  /* Surfaces & Outlines */
+  --bg-ivory: 250 246 240;            /* #FAF6F0 */
+  --surface-sandstone: 233 220 200;   /* #E9DCC8 */
+  --surface-parchment: 226 211 188;   /* #E2D3BC */
+  --outline-subtle: 210 193 168;      /* #D2C1A8 — decorative dividers & soft cards */
+  --outline-strong: 140 122 102;      /* #8C7A66 — WCAG 3.83:1 on ivory / 3.05:1 on sandstone */
+
+  /* Typography & Neutral */
+  --text-ink: 31 26 24;               /* #1F1A18 — 16.0:1 on ivory */
+  --text-bronze: 107 94 85;           /* #6B5E55 — 5.81:1 on ivory / 4.63:1 on sandstone */
+  --archived-charcoal: 58 50 45;      /* #3A322D */
+
+  /* Independent Foreground Aliases (decoupled so each role can evolve safely) */
+  --on-primary: 250 246 240;          /* #FAF6F0 */
+  --on-accent: 31 26 24;              /* #1F1A18 */
+  --on-error: 250 246 240;            /* #FAF6F0 */
+  --on-success: 250 246 240;          /* #FAF6F0 */
+  --on-warning: 250 246 240;          /* #FAF6F0 */
+  --on-info: 250 246 240;             /* #FAF6F0 */
+
+  /* Centralized Semantic Colors (WCAG AA+ on #FAF6F0) */
+  --color-success: 27 94 60;          /* #1B5E3C — 7.19:1 on ivory */
+  --color-warning: 138 83 0;          /* #8A5300 — 5.88:1 on ivory */
+  --color-error: 147 0 10;            /* #93000A — 8.69:1 on ivory */
+  --color-info: 30 77 107;            /* #1E4D6B — 8.37:1 on ivory */
   --radius-ui: 0.75rem;
+
+  /* transitions.dev-aligned motion tokens */
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-duration-fast: 180ms;
+  --motion-duration-base: 280ms;
+  --motion-duration-slow: 420ms;
+  --motion-duration-drape: 600ms;
+  --motion-blur-subtle: 4px;
+  --motion-blur-enter: 6px;
+  --motion-scale-pop: 0.97;
 }
 
 body {
-  background-color: #FAF6F0;
-  color: #1F1A18;
+  background-color: rgb(var(--bg-ivory));
+  color: rgb(var(--text-ink));
 }
 
 a:focus-visible,
 button:focus-visible,
 [role="button"]:focus-visible {
-  outline: 2px solid #C59B27;
+  outline: 2px solid rgb(var(--brand-maroon) / 0.45);
   outline-offset: 2px;
   border-radius: var(--radius-ui);
 }
@@ -33,6 +65,8 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
   outline: none;
+  border-color: rgb(var(--brand-maroon));
+  box-shadow: 0 0 0 2px rgb(var(--brand-maroon) / 0.12);
 }
 
 .tabular-nums {
@@ -60,4 +94,200 @@ select:focus-visible {
 
 .animate-heritage-marquee:hover {
   animation-play-state: paused;
+}
+
+@keyframes t-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes t-drawer-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+    filter: blur(var(--motion-blur-subtle));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes t-sheet-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.99);
+    filter: blur(var(--motion-blur-subtle));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes t-popover-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(var(--motion-scale-pop));
+    filter: blur(var(--motion-blur-subtle));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes t-toast-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+    filter: blur(var(--motion-blur-subtle));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes t-hero-blur-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+    filter: blur(var(--motion-blur-enter));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes t-slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+    filter: blur(var(--motion-blur-enter));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes t-slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+    filter: blur(var(--motion-blur-enter));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes t-card-stagger {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(var(--motion-blur-subtle));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.t-backdrop-in {
+  animation: t-fade-in var(--motion-duration-fast) var(--motion-ease-out) both;
+}
+
+.t-drawer-right {
+  animation: t-drawer-in-right var(--motion-duration-base) var(--motion-ease-spring) both;
+}
+
+.t-sheet-up {
+  animation: t-sheet-in-up var(--motion-duration-base) var(--motion-ease-spring) both;
+}
+
+.t-popover-in {
+  transform-origin: top center;
+  animation: t-popover-reveal var(--motion-duration-fast) var(--motion-ease-spring) both;
+}
+
+.t-popover-top-right {
+  transform-origin: top right;
+  animation: t-popover-reveal var(--motion-duration-fast) var(--motion-ease-spring) both;
+}
+
+.t-slide-from-right {
+  animation: t-slide-from-right var(--motion-duration-drape) var(--motion-ease-out) both;
+}
+
+.t-slide-from-left {
+  animation: t-slide-from-left var(--motion-duration-drape) var(--motion-ease-out) both;
+}
+
+.t-toast-in {
+  animation: t-toast-reveal var(--motion-duration-base) var(--motion-ease-spring) both;
+}
+
+.t-hero-reveal {
+  animation: t-hero-blur-up var(--motion-duration-drape) var(--motion-ease-out) both;
+}
+
+.t-card-in {
+  animation: t-card-stagger var(--motion-duration-slow) var(--motion-ease-out) both;
+  animation-delay: calc(var(--stagger-index, 0) * 45ms);
+}
+
+.t-press {
+  transition:
+    transform var(--motion-duration-fast) var(--motion-ease-out),
+    background-color var(--motion-duration-fast) var(--motion-ease-out),
+    border-color var(--motion-duration-fast) var(--motion-ease-out),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-out),
+    color var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.t-press:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-heritage-marquee,
+  .t-backdrop-in,
+  .t-drawer-right,
+  .t-sheet-up,
+  .t-popover-in,
+  .t-popover-top-right,
+  .t-slide-from-right,
+  .t-slide-from-left,
+  .t-toast-in,
+  .t-hero-reveal,
+  .t-card-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .t-press {
+    transition: none !important;
+  }
+
+  .t-press:active {
+    transform: none !important;
+  }
 }

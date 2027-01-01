@@ -38,7 +38,7 @@ const EMPTY_FORM = {
   media_type: "IMAGE",
   callout_title: "",
   callout_subtitle: "",
-  bg_variant: "MAROON",
+  bg_variant: "DEEP_MAROON",
   display_order: 0,
   is_active: true,
 };
@@ -163,7 +163,7 @@ export default function AdminBannersPage() {
       media_type: b.media_type,
       callout_title: b.callout_title || "",
       callout_subtitle: b.callout_subtitle || "",
-      bg_variant: b.bg_variant,
+      bg_variant: b.bg_variant === "IVORY" ? "IVORY" : "DEEP_MAROON",
       display_order: b.display_order,
       is_active: b.is_active,
     });
@@ -195,7 +195,7 @@ export default function AdminBannersPage() {
       )}
 
       {/* Default Hero Banner Toggle Card */}
-      <div className="bg-sandstone-card border border-antique-gold/50 rounded-lg p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="bg-sandstone-card border border-outline-subtle rounded-lg p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
             <h2 className="font-serif text-lg font-bold text-kanjeevaram-maroon">
@@ -205,7 +205,7 @@ export default function AdminBannersPage() {
               className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
                 defaultBannerEnabled
                   ? "bg-emerald-900/10 text-emerald-800 border border-emerald-800/30"
-                  : "bg-charcoal-ink/10 text-muted-bronze border border-antique-gold/40"
+                  : "bg-charcoal-ink/10 text-muted-bronze border border-outline-subtle"
               }`}
             >
               {defaultBannerEnabled ? "Active" : "Off"}
@@ -229,7 +229,7 @@ export default function AdminBannersPage() {
       </div>
 
       {/* Compact Scrolling Hero Strip Preview Card at Top */}
-      <div className="bg-sandstone-card border border-antique-gold/50 rounded-lg p-4 space-y-3 text-xs">
+      <div className="bg-sandstone-card/70 border border-outline-subtle rounded-lg p-4 space-y-3 text-xs">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
@@ -247,7 +247,7 @@ export default function AdminBannersPage() {
             Edit
           </button>
         </div>
-        <div className="rounded overflow-hidden border border-antique-gold/40 bg-deep-maroon py-2">
+        <div className="rounded overflow-hidden bg-deep-maroon py-2">
           <div className="animate-heritage-marquee text-[11px] tracking-[0.18em] uppercase text-gold-shimmer font-medium">
             <span className="px-6">{marqueeItems.join(" \u2022 ")}</span>
             <span className="px-6" aria-hidden="true">
@@ -265,9 +265,9 @@ export default function AdminBannersPage() {
         >
           <form
             onSubmit={saveMarquee}
-            className="bg-sandstone-card border border-antique-gold/60 rounded-xl max-w-lg w-full p-5 sm:p-6 space-y-3 text-xs max-h-[90vh] overflow-y-auto"
+            className="bg-sandstone-card border border-outline-subtle rounded-xl max-w-lg w-full p-5 sm:p-6 space-y-3 text-xs max-h-[90vh] overflow-y-auto"
           >
-            <div className="flex items-center justify-between border-b border-antique-gold/30 pb-2.5">
+            <div className="flex items-center justify-between border-b border-outline-subtle pb-2.5">
               <div>
                 <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
                   Edit Hero Scrolling Strip
@@ -299,7 +299,7 @@ export default function AdminBannersPage() {
                       setMarqueeItems(next);
                     }}
                     placeholder="Enter scrolling text phrase..."
-                    className="flex-1 px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                    className="flex-1 px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
                   />
                   {marqueeItems.length > 1 && (
                     <button
@@ -344,7 +344,7 @@ export default function AdminBannersPage() {
           Hero Carousel Slides ({banners.length})
         </h2>
         {banners.length === 0 ? (
-          <div className="p-10 bg-sandstone-card border border-antique-gold/40 rounded-lg text-center text-xs text-muted-bronze">
+          <div className="p-10 bg-sandstone-card border border-outline-subtle rounded-lg text-center text-xs text-muted-bronze">
             No hero banners yet. Tap the + button at the bottom right to create one.
           </div>
         ) : (
@@ -352,12 +352,12 @@ export default function AdminBannersPage() {
             {banners.map((b) => (
               <div
                 key={b.id}
-                className="p-4 bg-sandstone-card border border-antique-gold/40 rounded-sm flex gap-4 text-xs"
+                className="p-4 bg-ivory-silk border border-outline-subtle rounded-lg flex gap-4 text-xs"
               >
                 <img
                   src={b.media_url}
                   alt={b.headline}
-                  className="w-24 h-20 object-cover rounded-sm border border-antique-gold/40 shrink-0"
+                  className="w-24 h-20 object-cover rounded-sm border border-outline-subtle shrink-0 bg-sandstone-card"
                 />
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="flex justify-between items-start gap-2">
@@ -367,7 +367,7 @@ export default function AdminBannersPage() {
                     <span
                       className={`px-2 py-0.5 rounded-sm text-[10px] font-semibold shrink-0 ${
                         b.is_active
-                          ? "bg-antique-gold/20 text-kanjeevaram-maroon"
+                          ? "bg-kanjeevaram-maroon/10 text-kanjeevaram-maroon"
                           : "bg-archived-charcoal/15 text-muted-bronze"
                       }`}
                     >
@@ -375,19 +375,27 @@ export default function AdminBannersPage() {
                     </span>
                   </div>
                   <p className="text-muted-bronze line-clamp-2">{b.subheadline}</p>
-                  <p className="text-[11px] text-charcoal-ink/70 truncate">
-                    Theme: {b.bg_variant} &bull; CTA: {b.cta_label} ({b.cta_href})
+                  <p className="text-[11px] text-charcoal-ink/75 truncate flex items-center gap-1.5">
+                    <span
+                      className={`inline-block w-2.5 h-2.5 rounded-full border border-outline-subtle shrink-0 ${
+                        b.bg_variant === "IVORY" ? "bg-ivory-silk" : "bg-deep-maroon"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {b.bg_variant === "IVORY" ? "Ivory Silk" : "Deep Maroon"} &bull; CTA: {b.cta_label} ({b.cta_href})
+                    </span>
                   </p>
                   <div className="flex gap-2 pt-1.5">
                     <button
                       onClick={() => startEdit(b)}
-                      className="px-2.5 py-1 bg-kanjeevaram-maroon text-ivory-silk rounded-sm"
+                      className="px-2.5 py-1 bg-kanjeevaram-maroon text-ivory-silk rounded-sm hover:bg-deep-maroon transition"
                     >
                       Edit
                     </button>
                     <button
                       onClick={() => toggleActive(b)}
-                      className="px-2.5 py-1 border border-antique-gold text-kanjeevaram-maroon rounded-sm"
+                      className="px-2.5 py-1 border border-kanjeevaram-maroon text-kanjeevaram-maroon rounded-sm hover:bg-parchment-hover transition"
                     >
                       {b.is_active ? "Hide" : "Activate"}
                     </button>
@@ -411,7 +419,7 @@ export default function AdminBannersPage() {
         onClick={openNewBanner}
         aria-label="Add new hero banner"
         title="Add Hero Banner"
-        className="fixed bottom-20 lg:bottom-6 right-5 z-40 inline-flex items-center gap-2 p-3.5 sm:px-4 sm:py-3 rounded bg-kanjeevaram-maroon text-ivory-silk border border-antique-gold/60 shadow-lg hover:bg-deep-maroon transition"
+        className="fixed bottom-20 lg:bottom-6 right-5 z-40 inline-flex items-center gap-2 p-3.5 sm:px-4 sm:py-3 rounded bg-kanjeevaram-maroon text-ivory-silk border border-outline-subtle shadow-lg hover:bg-deep-maroon transition"
       >
         <Plus className="w-5 h-5 text-gold-shimmer" />
         <span className="hidden sm:inline text-xs font-semibold">Add Banner</span>
@@ -425,9 +433,9 @@ export default function AdminBannersPage() {
         >
           <form
             onSubmit={handleSave}
-            className="bg-sandstone-card border border-antique-gold/60 rounded-xl max-w-2xl w-full p-5 sm:p-6 space-y-3 text-xs max-h-[90vh] overflow-y-auto"
+            className="bg-sandstone-card border border-outline-subtle rounded-xl max-w-2xl w-full p-5 sm:p-6 space-y-3 text-xs max-h-[90vh] overflow-y-auto"
           >
-            <div className="flex items-center justify-between border-b border-antique-gold/30 pb-2.5">
+            <div className="flex items-center justify-between border-b border-outline-subtle pb-2.5">
               <div>
                 <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
                   {editingId ? "Edit Hero Banner" : "Add Customizable Hero Banner"}
@@ -472,22 +480,58 @@ export default function AdminBannersPage() {
                   placeholder="e.g. Bridal Muhurtham Atelier"
                   value={form.badge_text}
                   onChange={(e) => setForm({ ...form, badge_text: e.target.value })}
-                  className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                  className="w-full px-3 py-2 rounded-sm border border-outline-subtle bg-ivory-silk"
                 />
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold mb-1">
+                <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold mb-1.5">
                   Background Theme
                 </label>
-                <HeritageSelect
-                  value={form.bg_variant}
-                  onChange={(val) => setForm({ ...form, bg_variant: val })}
-                  options={[
-                    { value: "MAROON", label: "Theme: Kanjeevaram Maroon" },
-                    { value: "DEEP_MAROON", label: "Theme: Deep Maroon" },
-                    { value: "IVORY", label: "Theme: Ivory Silk" },
-                  ]}
-                />
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    {
+                      value: "DEEP_MAROON",
+                      label: "Deep Maroon",
+                      hint: "Ivory text & gold accent",
+                      swatch: "bg-deep-maroon text-ivory-silk",
+                    },
+                    {
+                      value: "IVORY",
+                      label: "Ivory Silk",
+                      hint: "Charcoal text & maroon accent",
+                      swatch: "bg-ivory-silk text-charcoal-ink border border-outline-subtle",
+                    },
+                  ].map((opt) => {
+                    const selected = form.bg_variant === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setForm({ ...form, bg_variant: opt.value })}
+                        className={`flex items-center gap-2.5 p-2 rounded-lg border text-left transition ${
+                          selected
+                            ? "border-kanjeevaram-maroon bg-parchment-hover/70 ring-1 ring-kanjeevaram-maroon/25"
+                            : "border-outline-subtle bg-ivory-silk hover:border-kanjeevaram-maroon/60"
+                        }`}
+                      >
+                        <span
+                          className={`w-7 h-7 rounded-md shrink-0 flex items-center justify-center text-[10px] font-serif font-bold ${opt.swatch}`}
+                          aria-hidden="true"
+                        >
+                          Aa
+                        </span>
+                        <span className="min-w-0 leading-tight">
+                          <span className="block text-xs font-semibold text-charcoal-ink truncate">
+                            {opt.label}
+                          </span>
+                          <span className="block text-[10px] text-muted-bronze truncate">
+                            {opt.hint}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
               <div>
                 <label className="block text-[10px] uppercase tracking-wider text-muted-bronze font-semibold mb-1">
@@ -498,7 +542,7 @@ export default function AdminBannersPage() {
                   placeholder="Banner Heading (e.g. Bespoke Trousseau,)"
                   value={form.headline}
                   onChange={(e) => setForm({ ...form, headline: e.target.value })}
-                  className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                  className="w-full px-3 py-2 rounded-sm border border-outline-subtle bg-ivory-silk"
                 />
               </div>
               <div>
@@ -520,7 +564,7 @@ export default function AdminBannersPage() {
                   placeholder="e.g. Woven to Your Story."
                   value={form.highlight_text}
                   onChange={(e) => setForm({ ...form, highlight_text: e.target.value })}
-                  className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                  className="w-full px-3 py-2 rounded-sm border border-outline-subtle bg-ivory-silk"
                 />
               </div>
             </div>
@@ -535,12 +579,12 @@ export default function AdminBannersPage() {
                 placeholder="Short info / subheadline displayed on the left..."
                 value={form.subheadline}
                 onChange={(e) => setForm({ ...form, subheadline: e.target.value })}
-                className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                className="w-full px-3 py-2 rounded-sm border border-outline-subtle bg-ivory-silk"
               />
             </div>
 
             {/* Primary & Secondary Buttons */}
-            <div className="p-3 bg-ivory-silk/70 border border-antique-gold/40 rounded-sm space-y-2.5">
+            <div className="p-3 bg-ivory-silk/70 border border-outline-subtle rounded-sm space-y-2.5">
               <div className="flex items-center justify-between">
                 <p className="text-[10px] uppercase tracking-wider text-kanjeevaram-maroon font-semibold">
                   Action Buttons
@@ -566,7 +610,7 @@ export default function AdminBannersPage() {
                     placeholder="e.g. Start Bespoke Wizard"
                     value={form.cta_label}
                     onChange={(e) => setForm({ ...form, cta_label: e.target.value })}
-                    className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                    className="w-full px-3 py-2 rounded-sm border border-outline-subtle bg-ivory-silk"
                   />
                 </div>
                 <div>
@@ -578,13 +622,13 @@ export default function AdminBannersPage() {
                     placeholder="e.g. /bespoke or /collections?weave=Korvai"
                     value={form.cta_href}
                     onChange={(e) => setForm({ ...form, cta_href: e.target.value })}
-                    className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                    className="w-full px-3 py-2 rounded-sm border border-outline-subtle bg-ivory-silk"
                   />
                 </div>
               </div>
 
               {showSecondaryBtn && (
-                <div className="pt-2 border-t border-antique-gold/25 space-y-2">
+                <div className="pt-2 border-t border-outline-subtle space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold">
                       Secondary Button (Optional)
@@ -606,13 +650,13 @@ export default function AdminBannersPage() {
                       placeholder="Secondary Button Text (e.g. View Sold Archive)"
                       value={form.secondary_cta_label}
                       onChange={(e) => setForm({ ...form, secondary_cta_label: e.target.value })}
-                      className="px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                      className="px-3 py-2 rounded-sm border border-outline-subtle bg-ivory-silk"
                     />
                     <input
                       placeholder="Secondary Button Link (e.g. /collections?availability=sold)"
                       value={form.secondary_cta_href}
                       onChange={(e) => setForm({ ...form, secondary_cta_href: e.target.value })}
-                      className="px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                      className="px-3 py-2 rounded-sm border border-outline-subtle bg-ivory-silk"
                     />
                   </div>
                 </div>
@@ -621,7 +665,7 @@ export default function AdminBannersPage() {
 
             {/* Callout Card (Add / Delete Section) */}
             {showCallout ? (
-              <div className="p-3 bg-ivory-silk/70 border border-antique-gold/40 rounded-sm space-y-2">
+              <div className="p-3 bg-ivory-silk/70 border border-outline-subtle rounded-sm space-y-2">
                 <div className="flex items-center justify-between">
                   <p className="text-[10px] uppercase tracking-wider text-kanjeevaram-maroon font-semibold">
                     Floating Callout Card (Optional)
@@ -643,13 +687,13 @@ export default function AdminBannersPage() {
                     placeholder="Callout Title (e.g. Custom Advance Milestones)"
                     value={form.callout_title}
                     onChange={(e) => setForm({ ...form, callout_title: e.target.value })}
-                    className="px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                    className="px-3 py-2 rounded-sm border border-outline-subtle bg-ivory-silk"
                   />
                   <input
                     placeholder="Callout Subtitle"
                     value={form.callout_subtitle}
                     onChange={(e) => setForm({ ...form, callout_subtitle: e.target.value })}
-                    className="px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                    className="px-3 py-2 rounded-sm border border-outline-subtle bg-ivory-silk"
                   />
                 </div>
               </div>
@@ -657,7 +701,7 @@ export default function AdminBannersPage() {
               <button
                 type="button"
                 onClick={() => setShowCallout(true)}
-                className="w-full py-2 px-3 border border-dashed border-antique-gold/70 bg-ivory-silk/60 text-kanjeevaram-maroon rounded-sm font-medium inline-flex items-center justify-center gap-1.5 hover:bg-parchment-hover transition"
+                className="w-full py-2 px-3 border border-dashed border-outline-subtle bg-ivory-silk/60 text-kanjeevaram-maroon rounded-sm font-medium inline-flex items-center justify-center gap-1.5 hover:bg-parchment-hover transition"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Floating Callout Card (Optional)
@@ -674,7 +718,7 @@ export default function AdminBannersPage() {
                 placeholder="Banner Image / Video URL (or upload below)"
                 value={form.media_url}
                 onChange={(e) => setForm({ ...form, media_url: e.target.value })}
-                className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                className="w-full px-3 py-2 rounded-sm border border-outline-subtle bg-ivory-silk"
               />
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
                 <HeritageSelect
@@ -690,7 +734,7 @@ export default function AdminBannersPage() {
                   placeholder="Slide Order (0, 1...)"
                   value={form.display_order}
                   onChange={(e) => setForm({ ...form, display_order: Number(e.target.value) })}
-                  className="px-3 py-2 rounded-sm border border-antique-gold/40 bg-ivory-silk"
+                  className="px-3 py-2 rounded-sm border border-outline-subtle bg-ivory-silk"
                 />
                 <label className="flex items-center gap-2 px-2">
                   <input

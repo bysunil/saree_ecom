@@ -82,7 +82,7 @@ export default function AdminWeaversPage() {
       <div className="space-y-6">
         <form
           onSubmit={createWeaver}
-          className="bg-sandstone-card border border-antique-gold/50 rounded-sm p-5 space-y-3"
+          className="bg-sandstone-card border border-outline-subtle rounded-sm p-5 space-y-3"
         >
           <div>
             <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
@@ -98,28 +98,28 @@ export default function AdminWeaversPage() {
               placeholder="Code * (WVR-PATAN-03)"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+              className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
             />
             <input
               required
               placeholder="Guild / Weaver Name *"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+              className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
             />
             <input
               required
               placeholder="Cluster Region *"
               value={region}
               onChange={(e) => setRegion(e.target.value)}
-              className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+              className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
             />
             <input
               required
               placeholder="Contact Phone *"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+              className="px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
             />
           </div>
           <button
@@ -134,7 +134,7 @@ export default function AdminWeaversPage() {
           {weavers.map((w) => (
             <div
               key={w.id}
-              className="p-4 bg-sandstone-card border border-antique-gold/40 rounded-sm flex items-center justify-between text-xs"
+              className="p-4 bg-sandstone-card border border-outline-subtle rounded-sm flex items-center justify-between text-xs"
             >
               <div>
                 <p className="font-serif text-lg font-bold text-kanjeevaram-maroon">{w.name}</p>
@@ -161,19 +161,19 @@ export default function AdminWeaversPage() {
                 {selectedLedger.weaver.name} Ledger
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3 text-xs">
-                <div className="p-2.5 bg-ivory-silk rounded border border-antique-gold/30">
+                <div className="p-2.5 bg-ivory-silk rounded border border-outline-subtle">
                   <span className="block text-charcoal-ink/60">Total Payable</span>
                   <strong className="text-sm tabular-nums">
                     {formatINR(selectedLedger.total_payable)}
                   </strong>
                 </div>
-                <div className="p-2.5 bg-ivory-silk rounded border border-antique-gold/30">
+                <div className="p-2.5 bg-ivory-silk rounded border border-outline-subtle">
                   <span className="block text-charcoal-ink/60">Settled</span>
                   <strong className="text-sm text-kanjeevaram-maroon tabular-nums">
                     {formatINR(selectedLedger.settled_payouts)}
                   </strong>
                 </div>
-                <div className="p-2.5 bg-ivory-silk rounded border border-antique-gold/30">
+                <div className="p-2.5 bg-ivory-silk rounded border border-outline-subtle">
                   <span className="block text-charcoal-ink/60">Pending</span>
                   <strong className="text-sm text-kanjeevaram-maroon tabular-nums">
                     {formatINR(selectedLedger.pending_balance)}
@@ -189,14 +189,14 @@ export default function AdminWeaversPage() {
                 placeholder="Amount ₹"
                 value={settleAmt}
                 onChange={(e) => setSettleAmt(e.target.value)}
-                className="w-full sm:w-28 px-2.5 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="w-full sm:w-28 px-2.5 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
               <input
                 required
                 placeholder="Bank UTR Reference"
                 value={utr}
                 onChange={(e) => setUtr(e.target.value)}
-                className="flex-1 px-2.5 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="flex-1 px-2.5 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
               <button
                 type="submit"
@@ -210,7 +210,7 @@ export default function AdminWeaversPage() {
               {selectedLedger.entries.map((e) => (
                 <div
                   key={e.id}
-                  className="p-2.5 bg-ivory-silk rounded border border-antique-gold/25 flex justify-between"
+                  className="p-2.5 bg-ivory-silk rounded border border-outline-subtle flex justify-between"
                 >
                   <div>
                     <span className="font-semibold">{e.entry_type}</span> • {e.status}
@@ -223,7 +223,7 @@ export default function AdminWeaversPage() {
             </div>
           </div>
         ) : (
-          <div className="p-12 bg-sandstone-card border border-antique-gold/30 rounded-sm text-center text-sm text-charcoal-ink/70">
+          <div className="p-12 bg-sandstone-card border border-outline-subtle rounded-sm text-center text-sm text-charcoal-ink/70">
             Select a weaver to inspect payable balances and record bank UTR settlements.
           </div>
         )}

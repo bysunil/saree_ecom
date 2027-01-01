@@ -141,7 +141,7 @@ export default function AdminWacrmPage() {
   return (
     <div className="space-y-6">
       {/* Status Banner */}
-      <div className="bg-sandstone-card border border-antique-gold/50 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-sandstone-card border border-outline-subtle rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           {setup?.is_connected ? (
             <CheckCircle2 className="w-6 h-6 text-kanjeevaram-maroon shrink-0" />
@@ -186,9 +186,9 @@ export default function AdminWacrmPage() {
         {/* Card 1: Initial Setup */}
         <form
           onSubmit={handleSaveSetup}
-          className="bg-sandstone-card border border-antique-gold/50 rounded-xl p-6 space-y-4 text-xs"
+          className="bg-sandstone-card border border-outline-subtle rounded-xl p-6 space-y-4 text-xs"
         >
-          <div className="flex items-center gap-2 border-b border-antique-gold/30 pb-3">
+          <div className="flex items-center gap-2 border-b border-outline-subtle pb-3">
             <MessageCircle className="w-5 h-5 text-kanjeevaram-maroon" />
             <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
               Initial Setup &amp; Webhook
@@ -204,7 +204,7 @@ export default function AdminWacrmPage() {
               value={baseUrl}
               onChange={(e) => setBaseUrl(e.target.value)}
               placeholder="http://localhost:3001"
-              className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
             />
           </div>
 
@@ -217,7 +217,7 @@ export default function AdminWacrmPage() {
               value={whatsappPhone}
               onChange={(e) => setWhatsappPhone(e.target.value)}
               placeholder="+919845000001"
-              className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
             />
           </div>
 
@@ -230,7 +230,7 @@ export default function AdminWacrmPage() {
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
               placeholder="Leave blank to keep existing key"
-              className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
             />
           </div>
 
@@ -244,11 +244,11 @@ export default function AdminWacrmPage() {
               value={webhookSecret}
               onChange={(e) => setWebhookSecret(e.target.value)}
               placeholder="Leave blank to keep existing secret"
-              className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
             />
           </div>
 
-          <div className="p-3 bg-ivory-silk border border-antique-gold/35 rounded space-y-1">
+          <div className="p-3 bg-ivory-silk border border-outline-subtle rounded space-y-1">
             <span className="block font-semibold text-kanjeevaram-maroon">
               Inbound Webhook Endpoint (Paste into wacrm)
             </span>
@@ -269,9 +269,9 @@ export default function AdminWacrmPage() {
         {/* Card 2: wacrm Admin Login */}
         <form
           onSubmit={handleWacrmLogin}
-          className="bg-sandstone-card border border-antique-gold/50 rounded-xl p-6 space-y-4 text-xs"
+          className="bg-sandstone-card border border-outline-subtle rounded-xl p-6 space-y-4 text-xs"
         >
-          <div className="flex items-center gap-2 border-b border-antique-gold/30 pb-3">
+          <div className="flex items-center gap-2 border-b border-outline-subtle pb-3">
             <KeyRound className="w-5 h-5 text-kanjeevaram-maroon" />
             <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
               Sign In to wacrm Instance
@@ -293,7 +293,7 @@ export default function AdminWacrmPage() {
               value={loginEmail}
               onChange={(e) => setLoginEmail(e.target.value)}
               placeholder="atelier@kalyaniheritage.in"
-              className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
             />
           </div>
 
@@ -306,7 +306,7 @@ export default function AdminWacrmPage() {
               required
               value={loginPassword}
               onChange={(e) => setLoginPassword(e.target.value)}
-              className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
             />
           </div>
 
@@ -321,8 +321,8 @@ export default function AdminWacrmPage() {
       </div>
 
       {/* Live Local wacrm Activity */}
-      <div className="bg-sandstone-card border border-antique-gold/50 rounded-xl p-6 space-y-4">
-        <div className="flex items-center justify-between border-b border-antique-gold/30 pb-3">
+      <div className="bg-sandstone-card border border-outline-subtle rounded-xl p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-outline-subtle pb-3">
           <div>
             <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
               Local wacrm Activity
@@ -334,21 +334,21 @@ export default function AdminWacrmPage() {
           <button
             type="button"
             onClick={loadActivity}
-            className="px-3 py-1.5 rounded border border-antique-gold/40 bg-ivory-silk text-xs font-medium hover:bg-antique-gold/10"
+            className="px-3 py-1.5 rounded border border-outline-subtle bg-ivory-silk text-xs font-medium hover:bg-antique-gold/10"
           >
             Refresh
           </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div className="bg-ivory-silk rounded-lg p-4 border border-antique-gold/30 space-y-2">
+          <div className="bg-ivory-silk rounded-lg p-4 border border-outline-subtle space-y-2">
             <h3 className="font-semibold text-kanjeevaram-maroon">
               Contacts ({activity?.contacts.length ?? 0})
             </h3>
             {activity?.contacts.length ? (
               <ul className="space-y-1.5 max-h-48 overflow-y-auto">
                 {activity.contacts.map((c) => (
-                  <li key={c.id} className="border-b border-antique-gold/20 pb-1">
+                  <li key={c.id} className="border-b border-outline-subtle pb-1">
                     <p className="font-medium">{c.name}</p>
                     <p className="text-muted-bronze">{c.phone}</p>
                   </li>
@@ -359,14 +359,14 @@ export default function AdminWacrmPage() {
             )}
           </div>
 
-          <div className="bg-ivory-silk rounded-lg p-4 border border-antique-gold/30 space-y-2">
+          <div className="bg-ivory-silk rounded-lg p-4 border border-outline-subtle space-y-2">
             <h3 className="font-semibold text-kanjeevaram-maroon">
               Deals ({activity?.deals.length ?? 0})
             </h3>
             {activity?.deals.length ? (
               <ul className="space-y-1.5 max-h-48 overflow-y-auto">
                 {activity.deals.map((d) => (
-                  <li key={d.id} className="border-b border-antique-gold/20 pb-1">
+                  <li key={d.id} className="border-b border-outline-subtle pb-1">
                     <p className="font-medium">{d.title}</p>
                     <p className="text-muted-bronze">{d.stage}</p>
                   </li>
@@ -377,7 +377,7 @@ export default function AdminWacrmPage() {
             )}
           </div>
 
-          <div className="bg-ivory-silk rounded-lg p-4 border border-antique-gold/30 space-y-2">
+          <div className="bg-ivory-silk rounded-lg p-4 border border-outline-subtle space-y-2">
             <h3 className="font-semibold text-kanjeevaram-maroon flex items-center gap-1.5">
               <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
               WhatsApp Templates ({activity?.messages.length ?? 0})
@@ -385,7 +385,7 @@ export default function AdminWacrmPage() {
             {activity?.messages.length ? (
               <ul className="space-y-1.5 max-h-48 overflow-y-auto">
                 {activity.messages.map((m) => (
-                  <li key={m.id} className="border-b border-antique-gold/20 pb-1">
+                  <li key={m.id} className="border-b border-outline-subtle pb-1">
                     <p className="font-medium">{m.template}</p>
                     <p className="text-muted-bronze">
                       {m.phone} • {m.status}

@@ -88,6 +88,14 @@ export default function AdminCouponsPage() {
 
   const saveCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!cCode.trim() || !cVal || Number(cVal) <= 0 || !cValidFrom || !cValidUntil) {
+      setMsg("Please fill in all mandatory coupon fields marked *.");
+      return;
+    }
+    if (cValidUntil < cValidFrom) {
+      setMsg("Valid Until date must be on or after Valid From date.");
+      return;
+    }
     const payload = {
       code: cCode.trim().toUpperCase(),
       discount_type: cType,
@@ -147,7 +155,7 @@ export default function AdminCouponsPage() {
           Active &amp; Paused Coupons ({coupons.length})
         </h2>
         {coupons.length === 0 ? (
-          <div className="p-10 bg-sandstone-card border border-antique-gold/40 rounded-lg text-center text-muted-bronze">
+          <div className="p-10 bg-sandstone-card border border-outline-subtle rounded-lg text-center text-muted-bronze">
             No coupons yet. Tap the + button at the bottom right to create one.
           </div>
         ) : (
@@ -155,7 +163,7 @@ export default function AdminCouponsPage() {
             {coupons.map((c) => (
               <div
                 key={c.id}
-                className="p-4 bg-sandstone-card border border-antique-gold/40 rounded-lg flex flex-col justify-between gap-3"
+                className="p-4 bg-sandstone-card border border-outline-subtle rounded-lg flex flex-col justify-between gap-3"
               >
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
@@ -178,12 +186,12 @@ export default function AdminCouponsPage() {
                   </p>
                   <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] text-muted-bronze">
                     {c.is_threshold_coupon && (
-                      <span className="px-1.5 py-0.5 rounded bg-ivory-silk border border-antique-gold/30">
+                      <span className="px-1.5 py-0.5 rounded bg-ivory-silk border border-outline-subtle">
                         Threshold Clawback
                       </span>
                     )}
                     {c.exclude_discounted_items && (
-                      <span className="px-1.5 py-0.5 rounded bg-ivory-silk border border-antique-gold/30">
+                      <span className="px-1.5 py-0.5 rounded bg-ivory-silk border border-outline-subtle">
                         Non-sale items only
                       </span>
                     )}
@@ -197,7 +205,7 @@ export default function AdminCouponsPage() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 pt-2 border-t border-antique-gold/20">
+                <div className="flex items-center gap-2 pt-2 border-t border-outline-subtle">
                   <button
                     type="button"
                     onClick={() => openEdit(c)}
@@ -232,7 +240,7 @@ export default function AdminCouponsPage() {
         onClick={openNew}
         aria-label="Add new coupon"
         title="Add Coupon"
-        className="fixed bottom-20 lg:bottom-6 right-5 z-40 inline-flex items-center gap-2 p-3.5 sm:px-4 sm:py-3 rounded bg-kanjeevaram-maroon text-ivory-silk border border-antique-gold/60 shadow-lg hover:bg-deep-maroon transition"
+        className="fixed bottom-20 lg:bottom-6 right-5 z-40 inline-flex items-center gap-2 p-3.5 sm:px-4 sm:py-3 rounded bg-kanjeevaram-maroon text-ivory-silk border border-outline-subtle shadow-lg hover:bg-deep-maroon transition"
       >
         <Plus className="w-5 h-5 text-gold-shimmer" />
         <span className="hidden sm:inline text-xs font-semibold">Add Coupon</span>
@@ -246,9 +254,9 @@ export default function AdminCouponsPage() {
         >
           <form
             onSubmit={saveCoupon}
-            className="bg-sandstone-card border border-antique-gold/60 rounded-xl max-w-lg w-full p-6 space-y-3.5 text-xs max-h-[90vh] overflow-y-auto"
+            className="bg-sandstone-card border border-outline-subtle rounded-xl max-w-lg w-full p-6 space-y-3.5 text-xs max-h-[90vh] overflow-y-auto"
           >
-            <div className="flex items-center justify-between border-b border-antique-gold/30 pb-2.5">
+            <div className="flex items-center justify-between border-b border-outline-subtle pb-2.5">
               <div>
                 <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
                   {editingId ? "Edit Coupon" : "Create Customizable Coupon"}
@@ -277,7 +285,7 @@ export default function AdminCouponsPage() {
                   placeholder="FESTIVE2000"
                   value={cCode}
                   onChange={(e) => setCCode(e.target.value.toUpperCase())}
-                  className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
                 />
               </div>
               <div>
@@ -302,7 +310,7 @@ export default function AdminCouponsPage() {
                   min={1}
                   value={cVal}
                   onChange={(e) => setCVal(e.target.value)}
-                  className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
                 />
               </div>
               {cType === "PERCENT" ? (
@@ -314,7 +322,7 @@ export default function AdminCouponsPage() {
                     placeholder="Optional cap"
                     value={cCap}
                     onChange={(e) => setCCap(e.target.value)}
-                    className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                    className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
                   />
                 </div>
               ) : (
@@ -328,7 +336,7 @@ export default function AdminCouponsPage() {
                     min={0}
                     value={cMin}
                     onChange={(e) => setCMin(e.target.value)}
-                    className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                    className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
                   />
                 </div>
               )}
@@ -343,7 +351,7 @@ export default function AdminCouponsPage() {
                     min={0}
                     value={cMin}
                     onChange={(e) => setCMin(e.target.value)}
-                    className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                    className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
                   />
                 </div>
               )}
@@ -355,7 +363,7 @@ export default function AdminCouponsPage() {
                   placeholder="Unlimited"
                   value={cLimit}
                   onChange={(e) => setCLimit(e.target.value)}
-                  className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
                 />
               </div>
               <div>
@@ -386,7 +394,7 @@ export default function AdminCouponsPage() {
                 placeholder="e.g. Valid on non-discounted bridal weaves"
                 value={cNote}
                 onChange={(e) => setCNote(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
             </div>
 

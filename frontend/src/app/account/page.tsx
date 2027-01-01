@@ -120,7 +120,7 @@ export default function AccountProfilePage() {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-8">
       {/* Profile Header */}
-      <div className="bg-sandstone-card border border-antique-gold/50 rounded-xl p-6 flex items-center gap-4">
+      <div className="pb-6 border-b border-outline-subtle flex items-center gap-4">
         <div className="w-14 h-14 rounded-full bg-kanjeevaram-maroon text-gold-shimmer flex items-center justify-center shrink-0">
           <UserIcon className="w-6 h-6" />
         </div>
@@ -136,7 +136,7 @@ export default function AccountProfilePage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <Link
           href="/account/wishlist"
-          className="px-4 py-4 sm:p-5 bg-sandstone-card border border-antique-gold/50 rounded-lg hover:border-kanjeevaram-maroon hover:bg-parchment-hover/50 transition flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
+          className="t-press px-4 py-4 sm:p-5 bg-sandstone-card/70 rounded-lg hover:bg-parchment-hover/70 flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
         >
           <div className="flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
             <Heart className="w-5 h-5 text-kanjeevaram-maroon shrink-0" />
@@ -145,7 +145,7 @@ export default function AccountProfilePage() {
                 My Wishlist
               </span>
               <span className="block text-xs text-muted-bronze mt-0.5">
-                Saved sarees &amp; weaves
+                Saved sarees
               </span>
             </div>
           </div>
@@ -154,7 +154,7 @@ export default function AccountProfilePage() {
 
         <Link
           href="/account/orders"
-          className="px-4 py-4 sm:p-5 bg-sandstone-card border border-antique-gold/50 rounded-lg hover:border-kanjeevaram-maroon hover:bg-parchment-hover/50 transition flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
+          className="t-press px-4 py-4 sm:p-5 bg-sandstone-card/70 rounded-lg hover:bg-parchment-hover/70 flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
         >
           <div className="flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
             <Package className="w-5 h-5 text-kanjeevaram-maroon shrink-0" />
@@ -172,16 +172,16 @@ export default function AccountProfilePage() {
 
         <Link
           href="/account/calls"
-          className="px-4 py-4 sm:p-5 bg-sandstone-card border border-antique-gold/50 rounded-lg hover:border-kanjeevaram-maroon hover:bg-parchment-hover/50 transition flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
+          className="t-press px-4 py-4 sm:p-5 bg-sandstone-card/70 rounded-lg hover:bg-parchment-hover/70 flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
         >
           <div className="flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
             <PhoneCall className="w-5 h-5 text-kanjeevaram-maroon shrink-0" />
             <div>
               <span className="font-serif text-lg sm:text-xl font-bold text-charcoal-ink block leading-tight">
-                Atelier Live &amp; Call Logs
+                Live Chat &amp; Calls
               </span>
               <span className="block text-xs text-muted-bronze mt-0.5">
-                Scheduled video &amp; chat sessions
+                Video &amp; chat sessions
               </span>
             </div>
           </div>
@@ -190,7 +190,7 @@ export default function AccountProfilePage() {
 
         <Link
           href="/account/addresses"
-          className="px-4 py-4 sm:p-5 bg-sandstone-card border border-antique-gold/50 rounded-lg hover:border-kanjeevaram-maroon hover:bg-parchment-hover/50 transition flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
+          className="t-press px-4 py-4 sm:p-5 bg-sandstone-card/70 rounded-lg hover:bg-parchment-hover/70 flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2"
         >
           <div className="flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
             <MapPin className="w-5 h-5 text-kanjeevaram-maroon shrink-0" />
@@ -199,7 +199,7 @@ export default function AccountProfilePage() {
                 Saved Addresses
               </span>
               <span className="block text-xs text-muted-bronze mt-0.5">
-                Add, edit &amp; manage delivery
+                Manage delivery addresses
               </span>
             </div>
           </div>
@@ -208,7 +208,7 @@ export default function AccountProfilePage() {
 
         <button
           onClick={handleLogout}
-          className="text-left px-4 py-4 sm:p-5 bg-error/10 border border-error/40 rounded-lg hover:bg-error hover:border-error transition flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2 group"
+          className="t-press text-left px-4 py-4 sm:p-5 bg-error/10 rounded-lg hover:bg-error flex flex-row sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-3.5 sm:gap-2 group"
         >
           <div className="flex items-center sm:flex-col sm:items-start gap-3.5 sm:gap-2">
             <LogOut className="w-5 h-5 text-error group-hover:text-on-error transition shrink-0" />
@@ -226,13 +226,13 @@ export default function AccountProfilePage() {
       </div>
 
       {/* Privacy & Data Rights */}
-      <section className="bg-sandstone-card border border-antique-gold/50 rounded-xl p-6 space-y-4">
+      <section className="bg-sandstone-card/60 rounded-xl p-6 space-y-4">
         <div className="flex items-center gap-2 text-kanjeevaram-maroon">
           <ShieldCheck className="w-5 h-5" />
           <h2 className="font-serif text-2xl font-bold">Privacy &amp; Your Data</h2>
         </div>
 
-        <label className="flex items-start justify-between gap-4 p-3 rounded-lg bg-ivory-silk border border-antique-gold/30 text-xs cursor-pointer">
+        <label className="flex items-start justify-between gap-4 py-3 border-y border-outline-subtle text-xs cursor-pointer">
           <div>
             <span className="font-semibold block text-charcoal-ink">
               Promotional &amp; New Release Emails

@@ -145,7 +145,7 @@ export default function SavedAddressesPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-antique-gold/30 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-outline-subtle pb-4">
         <div>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-kanjeevaram-maroon">
             Saved Addresses
@@ -167,9 +167,9 @@ export default function SavedAddressesPage() {
       {showForm && (
         <form
           onSubmit={handleSave}
-          className="bg-sandstone-card border border-antique-gold/60 rounded-xl p-6 space-y-4 text-xs"
+          className="bg-sandstone-card border border-outline-subtle rounded-xl p-6 space-y-4 text-xs"
         >
-          <div className="flex items-center justify-between border-b border-antique-gold/30 pb-2">
+          <div className="flex items-center justify-between border-b border-outline-subtle pb-2">
             <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
               {editingId ? "Edit Address" : "Add Delivery Address"}
             </h2>
@@ -195,7 +195,7 @@ export default function SavedAddressesPage() {
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
             </div>
             <div>
@@ -206,7 +206,7 @@ export default function SavedAddressesPage() {
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
             </div>
             <div className="sm:col-span-2">
@@ -218,7 +218,7 @@ export default function SavedAddressesPage() {
                 value={line1}
                 onChange={(e) => setLine1(e.target.value)}
                 placeholder="House / Flat, Street, Landmark"
-                className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
             </div>
             <div className="sm:col-span-2">
@@ -226,7 +226,7 @@ export default function SavedAddressesPage() {
               <input
                 value={line2}
                 onChange={(e) => setLine2(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
             </div>
             <div>
@@ -237,7 +237,7 @@ export default function SavedAddressesPage() {
                 required
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -251,7 +251,7 @@ export default function SavedAddressesPage() {
                   value={stateCode}
                   onChange={(e) => setStateCode(e.target.value.toUpperCase())}
                   placeholder="KA"
-                  className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk uppercase"
+                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk uppercase"
                 />
               </div>
               <div>
@@ -263,7 +263,7 @@ export default function SavedAddressesPage() {
                   value={pincode}
                   onChange={(e) => setPincode(e.target.value)}
                   placeholder="560001"
-                  className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
                 />
               </div>
             </div>
@@ -294,7 +294,7 @@ export default function SavedAddressesPage() {
       {loading ? (
         <p className="text-sm text-muted-bronze">Loading saved addresses...</p>
       ) : addresses.length === 0 ? (
-        <div className="p-10 bg-sandstone-card border border-antique-gold/40 rounded-xl text-center space-y-3">
+        <div className="p-10 bg-sandstone-card border border-outline-subtle rounded-xl text-center space-y-3">
           <MapPin className="w-8 h-8 text-kanjeevaram-maroon mx-auto" />
           <p className="font-serif text-2xl text-kanjeevaram-maroon">No saved addresses yet</p>
           <p className="text-xs text-muted-bronze">
@@ -309,7 +309,7 @@ export default function SavedAddressesPage() {
               className={`p-5 rounded-xl border space-y-3 text-xs ${
                 addr.is_default
                   ? "bg-sandstone-card border-kanjeevaram-maroon"
-                  : "bg-sandstone-card border-antique-gold/40"
+                  : "bg-sandstone-card border-outline-subtle"
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -335,7 +335,7 @@ export default function SavedAddressesPage() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-antique-gold/25">
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-outline-subtle">
                 <button
                   type="button"
                   onClick={() => openEdit(addr)}
@@ -348,7 +348,7 @@ export default function SavedAddressesPage() {
                   <button
                     type="button"
                     onClick={() => handleSetDefault(addr)}
-                    className="px-2.5 py-1 rounded border border-antique-gold/50 text-charcoal-ink hover:bg-parchment-hover"
+                    className="px-2.5 py-1 rounded border border-outline-subtle text-charcoal-ink hover:bg-parchment-hover"
                   >
                     Set Default
                   </button>

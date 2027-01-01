@@ -22,9 +22,9 @@ export default function CookiePolicyPage() {
           2. Cookie Categories
         </h2>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs border border-antique-gold/40 bg-sandstone-card">
+          <table className="w-full text-xs border border-outline-subtle bg-sandstone-card">
             <thead>
-              <tr className="border-b border-antique-gold/40 text-left">
+              <tr className="border-b border-outline-subtle text-left">
                 <th className="p-3 font-semibold">Category</th>
                 <th className="p-3 font-semibold">Purpose</th>
                 <th className="p-3 font-semibold">Consent Required</th>

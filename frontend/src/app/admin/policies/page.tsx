@@ -64,7 +64,7 @@ export default function AdminPoliciesPage() {
     <div className="grid lg:grid-cols-2 gap-8">
       <form
         onSubmit={handleSave}
-        className="bg-sandstone-card border border-antique-gold/50 rounded-sm p-6 space-y-4 h-fit"
+        className="bg-sandstone-card border border-outline-subtle rounded-sm p-6 space-y-4 h-fit"
       >
         <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
           4-Tier Policy Rule Matrix Editor
@@ -99,7 +99,7 @@ export default function AdminPoliciesPage() {
                 value={scopeId}
                 onChange={(e) => setScopeId(e.target.value)}
                 placeholder="Weaver / Category / Product UUID"
-                className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
               />
             </div>
           )}
@@ -151,7 +151,7 @@ export default function AdminPoliciesPage() {
               type="number"
               value={returnDays}
               onChange={(e) => setReturnDays(e.target.value)}
-              className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
             />
           </div>
           <div>
@@ -186,7 +186,7 @@ export default function AdminPoliciesPage() {
               step="1"
               value={deliveryFeeAmount}
               onChange={(e) => setDeliveryFeeAmount(e.target.value)}
-              className="w-full px-3 py-2 rounded border border-antique-gold/40 bg-ivory-silk"
+              className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk"
             />
           </div>
         </div>
@@ -206,7 +206,7 @@ export default function AdminPoliciesPage() {
         {rules.map((r) => (
           <div
             key={r.id}
-            className="p-4 bg-sandstone-card border border-antique-gold/40 rounded-sm text-xs space-y-1"
+            className="p-4 bg-sandstone-card border border-outline-subtle rounded-sm text-xs space-y-1"
           >
             <p className="font-semibold text-kanjeevaram-maroon">
               {r.scope_type} {r.scope_id ? `• ${r.scope_id}` : ""}

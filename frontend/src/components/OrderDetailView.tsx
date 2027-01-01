@@ -157,9 +157,9 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
   );
 
   return (
-    <div className="bg-sandstone-card border border-antique-gold/50 rounded-sm p-5 sm:p-6 space-y-5 h-full">
+    <div className="bg-sandstone-card border border-outline-subtle rounded-sm p-5 sm:p-6 space-y-5 h-full">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-antique-gold/30 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-outline-subtle pb-4">
         <div>
           <p className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
             {order.order_number}
@@ -196,7 +196,7 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
 
       {/* Price & Address Summary */}
       <div className="grid sm:grid-cols-2 gap-3 text-xs">
-        <div className="p-3.5 rounded-sm bg-ivory-silk border border-antique-gold/30 space-y-1.5">
+        <div className="p-3.5 rounded-sm bg-ivory-silk border border-outline-subtle space-y-1.5">
           <p className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold">
             Order Summary
           </p>
@@ -218,14 +218,14 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
               <span className="tabular-nums">{formatINR(order.tax_total)}</span>
             </div>
           )}
-          <div className="flex justify-between font-semibold text-sm text-kanjeevaram-maroon pt-1 border-t border-antique-gold/25">
+          <div className="flex justify-between font-semibold text-sm text-kanjeevaram-maroon pt-1 border-t border-outline-subtle">
             <span>Grand Total</span>
             <span className="tabular-nums">{formatINR(order.grand_total)}</span>
           </div>
         </div>
 
         {order.shipping_address && (
-          <div className="p-3.5 rounded-sm bg-ivory-silk border border-antique-gold/30 space-y-1">
+          <div className="p-3.5 rounded-sm bg-ivory-silk border border-outline-subtle space-y-1">
             <p className="text-[10px] uppercase tracking-wider text-muted-bronze font-semibold flex items-center gap-1">
               <MapPin className="w-3 h-3 text-kanjeevaram-maroon" />
               Delivery Address
@@ -280,14 +280,14 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
           return (
             <div
               key={so.id}
-              className="bg-ivory-silk rounded-sm border border-antique-gold/30 overflow-hidden"
+              className="bg-ivory-silk rounded-sm border border-outline-subtle overflow-hidden"
             >
               <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3.5">
                   <Link
                     href={productHref}
                     title={firstItem?.title || "View Product"}
-                    className="shrink-0 w-16 h-20 rounded border border-antique-gold/40 overflow-hidden bg-sandstone-card hover:opacity-90 transition"
+                    className="shrink-0 w-16 h-20 rounded border border-outline-subtle overflow-hidden bg-sandstone-card hover:opacity-90 transition"
                   >
                     <img
                       src={thumbUrl}
@@ -327,7 +327,7 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
                           [so.id]: !(prev[so.id] ?? true),
                         }))
                       }
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border border-antique-gold/70 text-kanjeevaram-maroon rounded hover:bg-antique-gold/15 transition font-medium"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border border-outline-subtle text-kanjeevaram-maroon rounded hover:bg-antique-gold/15 transition font-medium"
                     >
                       <Truck className="w-3.5 h-3.5" />
                       Track Shipment
@@ -361,14 +361,14 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
                 ((so.status !== "CANCELLED" && so.status !== "REFUNDED") ||
                   so.awb_tracking_number ||
                   so.tracking_details) && (
-                <div className="border-t border-antique-gold/30 bg-sandstone-card/60 p-4 space-y-4 text-xs">
+                <div className="border-t border-outline-subtle bg-sandstone-card/60 p-4 space-y-4 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-3">
                       <span className="font-semibold text-kanjeevaram-maroon">
                         {so.courier_name || "DELHIVERY"} Tracking
                       </span>
                       {so.awb_tracking_number && (
-                        <span className="font-mono px-2 py-0.5 rounded bg-ivory-silk border border-antique-gold/40">
+                        <span className="font-mono px-2 py-0.5 rounded bg-ivory-silk border border-outline-subtle">
                           AWB: {so.awb_tracking_number}
                         </span>
                       )}
@@ -394,7 +394,7 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
                         type="button"
                         onClick={() => refreshSubTracking(so.id)}
                         disabled={refreshingTrackingId === so.id}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-antique-gold/60 text-kanjeevaram-maroon hover:bg-antique-gold/15 transition disabled:opacity-50"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-outline-subtle text-kanjeevaram-maroon hover:bg-antique-gold/15 transition disabled:opacity-50"
                       >
                         <RefreshCw
                           className={`w-3 h-3 ${
@@ -433,13 +433,13 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
 
                   {/* Mapped Delhivery Details */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    <div className="p-2.5 rounded bg-ivory-silk border border-antique-gold/25">
+                    <div className="p-2.5 rounded bg-ivory-silk border border-outline-subtle">
                       <p className="text-[10px] uppercase tracking-wider text-muted-bronze">Current Status</p>
                       <p className="font-semibold text-charcoal-ink mt-0.5">
                         {td?.current_status || so.status.replaceAll("_", " ")}
                       </p>
                     </div>
-                    <div className="p-2.5 rounded bg-ivory-silk border border-antique-gold/25">
+                    <div className="p-2.5 rounded bg-ivory-silk border border-outline-subtle">
                       <p className="text-[10px] uppercase tracking-wider text-muted-bronze">Pickup</p>
                       <p className="font-semibold text-charcoal-ink mt-0.5">
                         {so.delhivery_pickup_id || td?.pickup_id || "Pending Hub"}
@@ -448,13 +448,13 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
                         <p className="text-[10px] text-muted-bronze">{td.pickup_date}</p>
                       )}
                     </div>
-                    <div className="p-2.5 rounded bg-ivory-silk border border-antique-gold/25">
+                    <div className="p-2.5 rounded bg-ivory-silk border border-outline-subtle">
                       <p className="text-[10px] uppercase tracking-wider text-muted-bronze">Origin</p>
                       <p className="font-semibold text-charcoal-ink mt-0.5">
                         {td?.origin || td?.pickup_location || "Kalyani Heritage Hub"}
                       </p>
                     </div>
-                    <div className="p-2.5 rounded bg-ivory-silk border border-antique-gold/25">
+                    <div className="p-2.5 rounded bg-ivory-silk border border-outline-subtle">
                       <p className="text-[10px] uppercase tracking-wider text-muted-bronze">Destination</p>
                       <p className="font-semibold text-charcoal-ink mt-0.5">
                         {td?.destination || "Your Shipping Address"}
@@ -464,9 +464,9 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
 
                   {/* Scan Timeline */}
                   {td?.scans && td.scans.length > 0 ? (
-                    <div className="space-y-2 border-l-2 border-antique-gold/60 pl-3 ml-1">
+                    <div className="space-y-2 border-l-2 border-outline-subtle pl-3 ml-1">
                       {td.scans.map((scan, idx) => (
-                        <div key={idx} className="bg-ivory-silk rounded p-2.5 border border-antique-gold/25">
+                        <div key={idx} className="bg-ivory-silk rounded p-2.5 border border-outline-subtle">
                           <div className="flex flex-wrap justify-between gap-2">
                             <span className="font-semibold text-kanjeevaram-maroon">{scan.status}</span>
                             <span className="text-[10px] text-muted-bronze">
@@ -505,11 +505,11 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="flex items-center gap-3 p-2.5 bg-sandstone-card rounded border border-antique-gold/30">
+            <div className="flex items-center gap-3 p-2.5 bg-sandstone-card rounded border border-outline-subtle">
               <img
                 src={confirmCancelTarget.thumbUrl}
                 alt={confirmCancelTarget.title}
-                className="w-12 h-16 rounded object-cover border border-antique-gold/40 shrink-0"
+                className="w-12 h-16 rounded object-cover border border-outline-subtle shrink-0"
               />
               <div className="text-xs">
                 <p className="font-semibold text-kanjeevaram-maroon">

@@ -44,7 +44,7 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
           aria-live="polite"
           className="fixed bottom-24 sm:bottom-6 inset-x-0 z-[95] flex justify-center px-4 pointer-events-none"
         >
-          <div className="px-4 py-2 rounded bg-kanjeevaram-maroon text-ivory-silk border border-antique-gold shadow-lg flex items-center gap-2 text-xs font-semibold max-w-full animate-bounce">
+          <div className="t-toast-in px-4 py-2 rounded bg-kanjeevaram-maroon text-ivory-silk border border-antique-gold shadow-lg flex items-center gap-2 text-xs font-semibold max-w-full">
             <Sparkles className="w-3.5 h-3.5 text-gold-shimmer shrink-0" aria-hidden="true" />
             <span className="truncate">{toast.message}</span>
           </div>
@@ -52,18 +52,18 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
       )}
       <main id="main-content" className="flex-1">{children}</main>
       {!isActiveChatRoom && (
-        <div className="px-3 sm:px-5 mb-4 mt-14">
-        <footer className="max-w-[1440px] mx-auto rounded border border-antique-gold/40 bg-sandstone-card py-10 px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-xs text-charcoal-ink/85">
+        <footer className="mt-14 bg-deep-maroon text-ivory-silk">
+          <div className="max-w-[1440px] mx-auto px-3 sm:px-5 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-xs text-ivory-silk/85">
             <div className="space-y-1.5">
-              <p className="font-serif text-xl font-bold text-kanjeevaram-maroon">
+              <p className="font-serif text-xl font-bold text-ivory-silk">
                 Kalyani Heritage Handlooms
               </p>
-              <p>Kalyani Heritage Handlooms Pvt. Ltd.</p>
-              <p>14, Weaver&apos;s Guild Lane, Indiranagar, Bengaluru, Karnataka - 560038</p>
-              <p>GSTIN: 29AABCK1234F1Z5</p>
-              <p>
-                <a href="mailto:concierge@kalyaniheritage.in" className="hover:text-kanjeevaram-maroon underline">
+              <p className="text-ivory-silk/80">Kalyani Heritage Handlooms Pvt. Ltd.</p>
+              <p className="text-ivory-silk/75">14, Weaver&apos;s Guild Lane, Indiranagar, Bengaluru, Karnataka - 560038</p>
+              <p className="text-ivory-silk/75">GSTIN: 29AABCK1234F1Z5</p>
+              <p className="text-ivory-silk/85">
+                <a href="mailto:concierge@kalyaniheritage.in" className="text-gold-shimmer hover:text-ivory-silk underline transition-colors">
                   concierge@kalyaniheritage.in
                 </a>{" "}
                 • +91-80-4123-4567
@@ -71,32 +71,32 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="space-y-1.5">
-              <p className="font-semibold text-kanjeevaram-maroon uppercase tracking-wider text-[11px]">
+              <p className="font-semibold text-gold-shimmer uppercase tracking-wider text-[11px]">
                 Policies &amp; Disclosures
               </p>
-              <ul className="space-y-1">
+              <ul className="space-y-1.5">
                 <li>
-                  <Link href="/legal/privacy" className="hover:text-kanjeevaram-maroon underline">
+                  <Link href="/legal/privacy" className="hover:text-gold-shimmer transition-colors">
                     Privacy Policy
                   </Link>
                 </li>
                 <li>
-                  <Link href="/legal/terms" className="hover:text-kanjeevaram-maroon underline">
+                  <Link href="/legal/terms" className="hover:text-gold-shimmer transition-colors">
                     Terms of Service
                   </Link>
                 </li>
                 <li>
-                  <Link href="/legal/cookies" className="hover:text-kanjeevaram-maroon underline">
+                  <Link href="/legal/cookies" className="hover:text-gold-shimmer transition-colors">
                     Cookie Policy
                   </Link>
                 </li>
                 <li>
-                  <Link href="/legal/refunds" className="hover:text-kanjeevaram-maroon underline">
+                  <Link href="/legal/refunds" className="hover:text-gold-shimmer transition-colors">
                     Refund &amp; Return Policy
                   </Link>
                 </li>
                 <li>
-                  <Link href="/legal/sub-processors" className="hover:text-kanjeevaram-maroon underline">
+                  <Link href="/legal/sub-processors" className="hover:text-gold-shimmer transition-colors">
                     Sub-Processor List
                   </Link>
                 </li>
@@ -104,7 +104,7 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     onClick={openCookiePreferences}
-                    className="hover:text-kanjeevaram-maroon underline"
+                    className="hover:text-gold-shimmer transition-colors"
                   >
                     Cookie Preferences
                   </button>
@@ -113,18 +113,18 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="space-y-1.5">
-              <p className="font-semibold text-kanjeevaram-maroon uppercase tracking-wider text-[11px]">
+              <p className="font-semibold text-gold-shimmer uppercase tracking-wider text-[11px]">
                 Craft &amp; Transparency
               </p>
-              <p>Direct from Master Weavers • 5% Handloom GST</p>
-              <p>Bespoke Co-Creation via Atelier Live Chat &amp; Video Salon</p>
-              <p className="text-muted-bronze">
+              <p className="text-ivory-silk/80">Direct from Master Weavers • 5% Handloom GST</p>
+              <p className="text-ivory-silk/80">Bespoke Co-Creation via Atelier Live Chat &amp; Video Salon</p>
+              <p className="text-ivory-silk/65">
                 Service availability is provided on a best-effort basis.
               </p>
             </div>
           </div>
+          </div>
         </footer>
-        </div>
       )}
 
       {!isActiveChatRoom && (
@@ -132,7 +132,7 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
           href={isCallsList ? "/bespoke" : "/account/calls"}
           title={isCallsList ? "New Atelier Live Chat" : "Atelier Live Chat & Logs"}
           aria-label={isCallsList ? "New Atelier Live Chat" : "Atelier Live Chat & Logs"}
-          className={`fixed right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded bg-kanjeevaram-maroon text-ivory-silk shadow-lg border border-antique-gold/60 hover:bg-deep-maroon transition ${chatBottomClass}`}
+          className={`t-press fixed right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded bg-kanjeevaram-maroon text-ivory-silk shadow-lg border border-outline-subtle hover:bg-deep-maroon hover:-translate-y-0.5 hover:shadow-xl ${chatBottomClass}`}
         >
           {isCallsList ? (
             <>

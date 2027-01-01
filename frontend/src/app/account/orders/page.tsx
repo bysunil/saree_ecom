@@ -111,7 +111,7 @@ export default function MyOrdersPage() {
     orders.find((o) => o.id === selectedOrderId) ?? orders[0] ?? null;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-5 py-8 sm:py-10 space-y-6">
       <div>
         <h1 className="font-serif text-3xl sm:text-4xl font-bold text-kanjeevaram-maroon">
           My Orders &amp; Shipments
@@ -124,7 +124,7 @@ export default function MyOrdersPage() {
       {loading ? (
         <p className="text-sm text-charcoal-ink/70">Loading your orders...</p>
       ) : orders.length === 0 ? (
-        <div className="p-12 bg-sandstone-card border border-antique-gold/40 rounded-sm text-center">
+        <div className="p-12 bg-sandstone-card border border-outline-subtle rounded-sm text-center">
           <p className="font-serif text-2xl text-kanjeevaram-maroon">No orders placed yet</p>
         </div>
       ) : (
@@ -153,14 +153,14 @@ export default function MyOrdersPage() {
                   className={`w-full text-left p-4 rounded-sm border transition flex items-center justify-between gap-3 ${
                     isSelected
                       ? "bg-sandstone-card border-kanjeevaram-maroon ring-1 ring-kanjeevaram-maroon/25"
-                      : "bg-sandstone-card/70 border-antique-gold/45 hover:border-kanjeevaram-maroon/60 hover:bg-sandstone-card"
+                      : "bg-sandstone-card/70 border-outline-subtle hover:border-kanjeevaram-maroon/60 hover:bg-sandstone-card"
                   }`}
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <img
                       src={thumbUrl}
                       alt={primaryTitle}
-                      className="w-12 h-16 rounded object-cover border border-antique-gold/40 shrink-0 bg-ivory-silk"
+                      className="w-12 h-16 rounded object-cover border border-outline-subtle shrink-0 bg-ivory-silk"
                     />
                     <div className="min-w-0">
                       <p className="font-serif text-base font-bold text-kanjeevaram-maroon truncate">
@@ -175,7 +175,7 @@ export default function MyOrdersPage() {
                         })}{" "}
                         • {totalItems} {totalItems === 1 ? "item" : "items"}
                       </p>
-                      <span className="inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-antique-gold/20 text-kanjeevaram-maroon border border-antique-gold/45">
+                      <span className="inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-antique-gold/20 text-kanjeevaram-maroon border border-outline-subtle">
                         {summaryStatus}
                       </span>
                     </div>
@@ -198,7 +198,7 @@ export default function MyOrdersPage() {
                   type="button"
                   disabled={loadingMore}
                   onClick={() => fetchBatch(orders.length, true)}
-                  className="px-5 py-2 rounded border border-antique-gold/60 bg-sandstone-card text-xs font-medium text-kanjeevaram-maroon hover:bg-parchment-hover disabled:opacity-50"
+                  className="px-5 py-2 rounded border border-outline-subtle bg-sandstone-card text-xs font-medium text-kanjeevaram-maroon hover:bg-parchment-hover disabled:opacity-50"
                 >
                   {loadingMore ? "Loading more orders..." : "Load More Orders"}
                 </button>

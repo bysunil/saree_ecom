@@ -120,7 +120,7 @@ export default function AdminBespokePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between border-b border-antique-gold/30 pb-3">
+      <div className="flex items-center justify-between border-b border-outline-subtle pb-3">
         <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">
           BESPOKE &amp; WACRM CO-CREATION PIPELINE
         </h2>
@@ -142,13 +142,13 @@ export default function AdminBespokePage() {
           return (
             <div
               key={col.key}
-              className="bg-sandstone-card border border-antique-gold/40 rounded-sm p-3 space-y-3"
+              className="bg-sandstone-card border border-outline-subtle rounded-sm p-3 space-y-3"
             >
-              <div className="flex items-center justify-between border-b border-antique-gold/30 pb-2">
+              <div className="flex items-center justify-between border-b border-outline-subtle pb-2">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-kanjeevaram-maroon">
                   {col.title}
                 </span>
-                <span className="text-[11px] font-semibold px-1.5 py-0.5 bg-ivory-silk border border-antique-gold/40 rounded-sm tabular-nums">
+                <span className="text-[11px] font-semibold px-1.5 py-0.5 bg-ivory-silk border border-outline-subtle rounded-sm tabular-nums">
                   {items.length}
                 </span>
               </div>
@@ -159,7 +159,7 @@ export default function AdminBespokePage() {
                 items.map((r) => (
                   <div
                     key={r.id}
-                    className="p-3 bg-ivory-silk border border-antique-gold/40 rounded-sm space-y-2 text-xs"
+                    className="p-3 bg-ivory-silk border border-outline-subtle rounded-sm space-y-2 text-xs"
                   >
                     <div className="flex justify-between items-start gap-1">
                       <span className="font-serif text-base font-bold text-kanjeevaram-maroon">
@@ -181,7 +181,7 @@ export default function AdminBespokePage() {
                             href={safeHref(url)}
                             target="_blank"
                             rel="noreferrer"
-                            className="block w-10 h-10 rounded border border-antique-gold/50 overflow-hidden bg-sandstone-card"
+                            className="block w-10 h-10 rounded border border-outline-subtle overflow-hidden bg-sandstone-card"
                             title="View customer design reference"
                           >
                             {/\.(mp4|mov|webm)(\?.*)?$/i.test(url) ? (
@@ -205,7 +205,7 @@ export default function AdminBespokePage() {
                       </p>
                     )}
                     {r.scheduled_call_at && (
-                      <div className="p-2 bg-sandstone-card rounded-sm border border-antique-gold/30 space-y-1">
+                      <div className="p-2 bg-sandstone-card rounded-sm border border-outline-subtle space-y-1">
                         <p className="font-semibold text-kanjeevaram-maroon">
                           Call ({r.call_status || "REQUESTED"}):{" "}
                           {new Date(r.scheduled_call_at).toLocaleDateString("en-IN")}
@@ -236,7 +236,7 @@ export default function AdminBespokePage() {
                       </div>
                     )}
                     {r.quote && (
-                      <div className="p-2 bg-sandstone-card rounded-sm border border-antique-gold/30 space-y-0.5 tabular-nums">
+                      <div className="p-2 bg-sandstone-card rounded-sm border border-outline-subtle space-y-0.5 tabular-nums">
                         <div className="flex justify-between">
                           <span>Total:</span>
                           <strong>{formatINR(r.quote.total_price)}</strong>
@@ -286,21 +286,27 @@ export default function AdminBespokePage() {
             <p className="text-[11px] text-muted-bronze">
               Fields marked <span className="text-error font-semibold">*</span> are mandatory.
             </p>
-            <HeritageSelect
-              value={weaverId}
-              onChange={setWeaverId}
-              buttonClassName="bg-sandstone-card"
-              options={weavers.map((w) => ({
-                value: w.id,
-                label: `${w.name} (${w.code})`,
-              }))}
-            />
+            <div className="space-y-1">
+              <label className="block text-xs font-medium">
+                Master Weaver Guild <span className="text-error">*</span>
+              </label>
+              <HeritageSelect
+                required
+                value={weaverId}
+                onChange={setWeaverId}
+                buttonClassName="bg-sandstone-card"
+                options={weavers.map((w) => ({
+                  value: w.id,
+                  label: `${w.name} (${w.code})`,
+                }))}
+              />
+            </div>
             <textarea
               required
               placeholder="Final specs, motifs, fall/pico/kuchu details... *"
               value={specs}
               onChange={(e) => setSpecs(e.target.value)}
-              className="w-full px-3 py-2 rounded-sm border border-antique-gold/40 bg-sandstone-card text-xs"
+              className="w-full px-3 py-2 rounded-sm border border-outline-subtle bg-sandstone-card text-xs"
             />
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
               <div>
@@ -309,7 +315,7 @@ export default function AdminBespokePage() {
                   type="number"
                   value={totalPrice}
                   onChange={(e) => setTotalPrice(e.target.value)}
-                  className="w-full px-2 py-1.5 rounded-sm border border-antique-gold/40"
+                  className="w-full px-2 py-1.5 rounded-sm border border-outline-subtle"
                 />
               </div>
               <div>
@@ -318,7 +324,7 @@ export default function AdminBespokePage() {
                   type="number"
                   value={weaverCost}
                   onChange={(e) => setWeaverCost(e.target.value)}
-                  className="w-full px-2 py-1.5 rounded-sm border border-antique-gold/40"
+                  className="w-full px-2 py-1.5 rounded-sm border border-outline-subtle"
                 />
               </div>
               <div>
@@ -327,7 +333,7 @@ export default function AdminBespokePage() {
                   type="number"
                   value={advanceAmt}
                   onChange={(e) => setAdvanceAmt(e.target.value)}
-                  className="w-full px-2 py-1.5 rounded-sm border border-antique-gold/40"
+                  className="w-full px-2 py-1.5 rounded-sm border border-outline-subtle"
                 />
               </div>
             </div>

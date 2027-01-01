@@ -16,17 +16,62 @@ const CALL_SLOTS = [
   "05:30 PM – 07:30 PM IST",
 ];
 
+const OCCASION_OPTIONS = [
+  "Bridal Muhurtham",
+  "Reception / Sangeet",
+  "Engagement",
+  "Festive (Diwali / Pongal / Navratri)",
+  "Housewarming / Family Function",
+  "Gifting / Heirloom Keepsake",
+  "Add-on Consultation",
+  "Other (Custom)",
+];
+
+const FABRIC_OPTIONS = [
+  "Pure Mulberry Kanchipuram Silk",
+  "Banarasi Kadwa Katan Silk",
+  "Chanderi Silk Cotton / Tissue",
+  "Patan Patola Double Ikat Silk",
+  "Mysore Crepe / Tussar Silk",
+  "Open to Designer Recommendation",
+  "Other (Custom)",
+];
+
+const PALETTE_OPTIONS = [
+  "Crimson & Antique Gold",
+  "Deep Maroon & Tested Silver Zari",
+  "Peacock Blue & Temple Gold Zari",
+  "Emerald Green & Antique Gold Zari",
+  "Ivory / Tissue & Champagne Gold",
+  "Pastel Rose / Lavender & Silver Zari",
+  "Open to Designer Recommendation",
+  "Other (Custom)",
+];
+
 function BespokeWizardInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { user } = useStore();
   const sourceProductId = searchParams.get("source");
+  const initialOccasionParam = searchParams.get("occasion") || "Bridal Muhurtham";
+  const initialOccasionIsPreset = OCCASION_OPTIONS.includes(initialOccasionParam);
 
   const [step, setStep] = useState(1);
-  const [occasion, setOccasion] = useState(searchParams.get("occasion") || "Bridal Muhurtham");
-  const [fabric, setFabric] = useState("Pure Mulberry Kanchipuram Silk");
-  const [palette, setPalette] = useState("Crimson & Antique Gold");
+  const [occasionChoice, setOccasionChoice] = useState(
+    initialOccasionIsPreset ? initialOccasionParam : "Other (Custom)"
+  );
+  const [customOccasion, setCustomOccasion] = useState(
+    initialOccasionIsPreset ? "" : initialOccasionParam
+  );
+  const [fabricChoice, setFabricChoice] = useState(FABRIC_OPTIONS[0]);
+  const [customFabric, setCustomFabric] = useState("");
+  const [paletteChoice, setPaletteChoice] = useState(PALETTE_OPTIONS[0]);
+  const [customPalette, setCustomPalette] = useState("");
   const [budget, setBudget] = useState("₹25,000 – ₹45,000");
+
+  const occasion = occasionChoice === "Other (Custom)" ? customOccasion : occasionChoice;
+  const fabric = fabricChoice === "Other (Custom)" ? customFabric : fabricChoice;
+  const palette = paletteChoice === "Other (Custom)" ? customPalette : paletteChoice;
   const [targetDate, setTargetDate] = useState("");
   const [callDate, setCallDate] = useState("");
   const [callSlot, setCallSlot] = useState(CALL_SLOTS[0]);
@@ -55,6 +100,15 @@ function BespokeWizardInner() {
     e.preventDefault();
     if (!user) {
       router.push("/login?next=/bespoke");
+      return;
+    }
+    if (!occasion.trim()) {
+      setError("Please enter the occasion before submitting.");
+      setStep(1);
+      return;
+    }
+    if (!callDate) {
+      setError("Please select a consultation call date.");
       return;
     }
     setSubmitting(true);
@@ -136,7 +190,7 @@ function BespokeWizardInner() {
             className={`flex-1 text-center py-2 border-b-2 ${
               step >= s
                 ? "border-kanjeevaram-maroon text-kanjeevaram-maroon"
-                : "border-antique-gold/30 text-charcoal-ink/50"
+                : "border-outline-subtle text-charcoal-ink/50"
             }`}
           >
             Step {s}: {s === 1 ? "Occasion & Budget" : s === 2 ? "Weave & Palette" : "Timeline & Notes"}
@@ -146,23 +200,43 @@ function BespokeWizardInner() {
 
       <form
         onSubmit={handleSubmit}
-        className="bg-sandstone-card border border-antique-gold/50 rounded-sm p-6 sm:p-8 space-y-5"
+        className="bg-sandstone-card border border-outline-subtle rounded-sm p-6 sm:p-8 space-y-5"
       >
         <p className="text-[11px] text-muted-bronze">
           Fields marked <span className="text-error font-semibold">*</span> are mandatory.
         </p>
+        {error && (
+          <p className="text-xs text-error bg-error/10 border border-error/30 rounded px-3 py-2 font-medium">
+            {error}
+          </p>
+        )}
         {step === 1 && (
           <>
-            <div>
-              <label className="block text-xs font-medium mb-1">
+            <div className="space-y-2">
+              <label className="block text-xs font-medium">
                 Occasion <span className="text-error">*</span>
               </label>
-              <input
+              <HeritageSelect
                 required
-                value={occasion}
-                onChange={(e) => setOccasion(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-sm"
+                value={occasionChoice}
+                onChange={(val) => {
+                  setOccasionChoice(val);
+                  setError(null);
+                }}
+                options={OCCASION_OPTIONS.map((o) => ({ value: o, label: o }))}
               />
+              {occasionChoice === "Other (Custom)" && (
+                <input
+                  required
+                  value={customOccasion}
+                  onChange={(e) => {
+                    setCustomOccasion(e.target.value);
+                    setError(null);
+                  }}
+                  placeholder="Enter your custom occasion *"
+                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm"
+                />
+              )}
             </div>
             <div>
               <label className="block text-xs font-medium mb-1">Indicative Budget Range</label>
@@ -179,7 +253,14 @@ function BespokeWizardInner() {
             </div>
             <button
               type="button"
-              onClick={() => setStep(2)}
+              onClick={() => {
+                if (!occasion.trim()) {
+                  setError("Please enter the occasion before continuing.");
+                  return;
+                }
+                setError(null);
+                setStep(2);
+              }}
               className="w-full py-2.5 bg-kanjeevaram-maroon text-ivory-silk rounded text-sm font-medium"
             >
               Continue to Weave &amp; Palette
@@ -189,21 +270,37 @@ function BespokeWizardInner() {
 
         {step === 2 && (
           <>
-            <div>
-              <label className="block text-xs font-medium mb-1">Preferred Fabric &amp; Weave</label>
-              <input
-                value={fabric}
-                onChange={(e) => setFabric(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-sm"
+            <div className="space-y-2">
+              <label className="block text-xs font-medium">Preferred Fabric &amp; Weave</label>
+              <HeritageSelect
+                value={fabricChoice}
+                onChange={setFabricChoice}
+                options={FABRIC_OPTIONS.map((f) => ({ value: f, label: f }))}
               />
+              {fabricChoice === "Other (Custom)" && (
+                <input
+                  value={customFabric}
+                  onChange={(e) => setCustomFabric(e.target.value)}
+                  placeholder="Specify preferred fabric or weave..."
+                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm"
+                />
+              )}
             </div>
-            <div>
-              <label className="block text-xs font-medium mb-1">Color Palette &amp; Zari Tone</label>
-              <input
-                value={palette}
-                onChange={(e) => setPalette(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-sm"
+            <div className="space-y-2">
+              <label className="block text-xs font-medium">Color Palette &amp; Zari Tone</label>
+              <HeritageSelect
+                value={paletteChoice}
+                onChange={setPaletteChoice}
+                options={PALETTE_OPTIONS.map((p) => ({ value: p, label: p }))}
               />
+              {paletteChoice === "Other (Custom)" && (
+                <input
+                  value={customPalette}
+                  onChange={(e) => setCustomPalette(e.target.value)}
+                  placeholder="Specify preferred colors & zari tone..."
+                  className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm"
+                />
+              )}
             </div>
             <div className="flex gap-3">
               <button
@@ -234,7 +331,7 @@ function BespokeWizardInner() {
                 placeholder="Select target delivery date"
               />
             </div>
-            <div className="p-3 bg-ivory-silk border border-antique-gold/40 rounded space-y-2.5">
+            <div className="p-3 bg-ivory-silk border border-outline-subtle rounded space-y-2.5">
               <p className="text-xs font-semibold text-kanjeevaram-maroon">
                 Schedule Atelier Consultation Call
               </p>
@@ -271,14 +368,14 @@ function BespokeWizardInner() {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Mention border width, pallu preference, or blouse measurements..."
-                className="w-full px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-sm"
+                className="w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm"
               />
             </div>
             <div>
               <label className="block text-xs font-medium mb-1.5">
                 Reference Inspiration Image (Optional)
               </label>
-              <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded border border-antique-gold/70 bg-ivory-silk text-kanjeevaram-maroon text-xs font-medium cursor-pointer hover:bg-parchment-hover transition">
+              <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded border border-outline-subtle bg-ivory-silk text-kanjeevaram-maroon text-xs font-medium cursor-pointer hover:bg-parchment-hover transition">
                 <Upload className="w-3.5 h-3.5" />
                 <span>{uploadingRef ? "Uploading..." : "Choose Reference Image"}</span>
                 <input
@@ -295,8 +392,6 @@ function BespokeWizardInner() {
                 </p>
               )}
             </div>
-
-            {error && <p className="text-xs text-kanjeevaram-maroon font-medium">{error}</p>}
 
             <div className="flex gap-3">
               <button

@@ -955,7 +955,7 @@ export default function AtelierCallChatPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto lg:px-6 lg:py-5 h-[calc(100dvh-68px)] lg:h-auto flex flex-col">
+    <div className="max-w-[1440px] mx-auto lg:px-5 lg:py-5 h-[calc(100dvh-68px)] lg:h-auto flex flex-col">
       {/* Additional Chat Top Navbar (Title + Schedule Details + Video & Notes Icons) */}
       <div className="bg-sandstone-card border-b lg:border border-antique-gold/50 lg:rounded-t-xl px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0">
         <div className="min-w-0">

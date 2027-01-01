@@ -267,9 +267,9 @@ function CollectionsInner() {
     (searchInput.trim() ? 1 : 0);
 
   const FilterPanel = (
-    <div className="bg-sandstone-card border border-antique-gold/40 rounded-lg p-5 space-y-5 text-xs">
-      <div className="flex items-center justify-between border-b border-antique-gold/30 pb-3">
-        <span className="font-serif text-xl font-bold text-kanjeevaram-maroon">Refine Weaves</span>
+    <div className="pr-2 space-y-5 text-xs">
+      <div className="flex items-center justify-between border-b border-outline-subtle pb-3">
+        <span className="font-serif text-xl font-bold text-kanjeevaram-maroon">Filters</span>
         <button
           onClick={clearAllFilters}
           disabled={activeFilterCount === 0}
@@ -459,7 +459,7 @@ function CollectionsInner() {
       </div>
 
       {/* Silk Mark */}
-      <label className="flex items-center gap-2 cursor-pointer pt-1 border-t border-antique-gold/25">
+      <label className="flex items-center gap-2 cursor-pointer pt-1 border-t border-outline-subtle">
         <input
           type="checkbox"
           checked={silkMarkOnly}
@@ -504,7 +504,7 @@ function CollectionsInner() {
               setCustomMin(e.target.value);
               setSelectedPriceRange("");
             }}
-            className="px-2 py-1.5 rounded border border-antique-gold/40 bg-ivory-silk text-xs tabular-nums"
+            className="px-2 py-1.5 rounded border border-outline-subtle bg-ivory-silk text-xs tabular-nums"
           />
           <input
             type="number"
@@ -514,7 +514,7 @@ function CollectionsInner() {
               setCustomMax(e.target.value);
               setSelectedPriceRange("");
             }}
-            className="px-2 py-1.5 rounded border border-antique-gold/40 bg-ivory-silk text-xs tabular-nums"
+            className="px-2 py-1.5 rounded border border-outline-subtle bg-ivory-silk text-xs tabular-nums"
           />
         </div>
       </div>
@@ -523,16 +523,16 @@ function CollectionsInner() {
 
   return (
     <>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-24 lg:py-10">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-5 pt-6 pb-24 lg:py-10">
         {/* Top Search Bar on Collections Page */}
         <form
           onSubmit={handleTopSearch}
-          className="mb-6 flex items-center gap-2 bg-sandstone-card border border-antique-gold/50 rounded-lg px-3.5 py-2.5 focus-within:border-kanjeevaram-maroon transition"
+          className="mb-6 flex items-center gap-2 bg-ivory-silk border border-outline-subtle rounded-lg px-3.5 py-2.5 focus-within:border-kanjeevaram-maroon focus-within:ring-2 focus-within:ring-kanjeevaram-maroon/15 transition"
         >
           <Search className="w-4 h-4 text-kanjeevaram-maroon shrink-0" />
           <input
             type="text"
-            placeholder="Search by saree name, weave, color, border, zari, or cluster..."
+            placeholder="Search products by name, silk, color, or craft..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             className="w-full bg-transparent outline-none text-xs sm:text-sm text-charcoal-ink placeholder:text-muted-bronze"
@@ -558,31 +558,31 @@ function CollectionsInner() {
         </form>
 
         {/* Header & Desktop Sort Bar */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-antique-gold/30 pb-5 mb-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-outline-subtle pb-5 mb-6">
           <div>
             <p className="text-xs uppercase tracking-widest text-kanjeevaram-maroon font-semibold">
-              Curated Handloom Vault
+              Handloom Collection
             </p>
             <h1 className="font-serif text-3xl sm:text-4xl font-bold text-kanjeevaram-maroon mt-1">
-              Limited Editions &amp; Sold Archive
+              All Sarees
             </h1>
           </div>
 
           <div className="flex items-center gap-3">
             <span className="text-xs text-muted-bronze tabular-nums">
-              Showing {filteredProducts.length} {filteredProducts.length === 1 ? "weave" : "weaves"}
+              Showing {filteredProducts.length} {filteredProducts.length === 1 ? "product" : "products"}
             </span>
 
             <HeritageSelect
               value={sortBy}
               onChange={(val) => setSortBy(val as typeof sortBy)}
               className="hidden lg:block w-56"
-              buttonClassName="bg-sandstone-card border-antique-gold/40 font-medium"
+              buttonClassName="bg-sandstone-card border-outline-subtle font-medium"
               options={[
                 { value: "newest", label: "Sort: Featured & Newest" },
                 { value: "price-asc", label: "Price: Low to High" },
                 { value: "price-desc", label: "Price: High to Low" },
-                { value: "loom-desc", label: "Craftsmanship: Highest Loom Hours" },
+                { value: "loom-desc", label: "Most Detailed Craftsmanship" },
               ]}
             />
           </div>
@@ -597,7 +597,7 @@ function CollectionsInner() {
                   setSearchInput("");
                   if (urlQuery) router.push("/collections");
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-outline-subtle text-xs"
               >
                 Search: &ldquo;{searchInput}&rdquo;
                 <X className="w-3 h-3" />
@@ -606,7 +606,7 @@ function CollectionsInner() {
             {selectedCategory && (
               <button
                 onClick={() => setSelectedCategory("")}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-outline-subtle text-xs"
               >
                 {CATEGORIES.find((c) => c.slug === selectedCategory)?.label}
                 <X className="w-3 h-3" />
@@ -616,7 +616,7 @@ function CollectionsInner() {
               <button
                 key={w}
                 onClick={() => toggleItem(selectedWeaves, setSelectedWeaves, w)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-outline-subtle text-xs"
               >
                 Weave: {w}
                 <X className="w-3 h-3" />
@@ -626,7 +626,7 @@ function CollectionsInner() {
               <button
                 key={f}
                 onClick={() => toggleItem(selectedFabrics, setSelectedFabrics, f)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-outline-subtle text-xs"
               >
                 Fabric: {f}
                 <X className="w-3 h-3" />
@@ -636,7 +636,7 @@ function CollectionsInner() {
               <button
                 key={c}
                 onClick={() => toggleItem(selectedColors, setSelectedColors, c)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-outline-subtle text-xs"
               >
                 Color: {c}
                 <X className="w-3 h-3" />
@@ -646,7 +646,7 @@ function CollectionsInner() {
               <button
                 key={z}
                 onClick={() => toggleItem(selectedZari, setSelectedZari, z)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-outline-subtle text-xs"
               >
                 Zari: {z}
                 <X className="w-3 h-3" />
@@ -656,7 +656,7 @@ function CollectionsInner() {
               <button
                 key={b}
                 onClick={() => toggleItem(selectedBorders, setSelectedBorders, b)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-outline-subtle text-xs"
               >
                 Border: {b}
                 <X className="w-3 h-3" />
@@ -665,7 +665,7 @@ function CollectionsInner() {
             {silkMarkOnly && (
               <button
                 onClick={() => setSilkMarkOnly(false)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-outline-subtle text-xs"
               >
                 Silk Mark
                 <X className="w-3 h-3" />
@@ -678,7 +678,7 @@ function CollectionsInner() {
                   setCustomMin("");
                   setCustomMax("");
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-outline-subtle text-xs"
               >
                 {PRICE_RANGES.find((r) => r.id === selectedPriceRange)?.label ||
                   `₹${customMin || 0} – ₹${customMax || "∞"}`}
@@ -688,7 +688,7 @@ function CollectionsInner() {
             {availability !== "all" && (
               <button
                 onClick={() => setAvailability("all")}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-antique-gold/50 text-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sandstone-card border border-outline-subtle text-xs"
               >
                 {availability === "active" ? "Available Now" : "Sold Archive Only"}
                 <X className="w-3 h-3" />
@@ -732,12 +732,12 @@ function CollectionsInner() {
                 {[1, 2, 3, 4].map((n) => (
                   <div
                     key={n}
-                    className="h-64 sm:h-96 bg-sandstone-card/60 animate-pulse rounded-lg border border-antique-gold/20"
+                    className="h-64 sm:h-96 bg-sandstone-card/60 animate-pulse rounded-lg"
                   />
                 ))}
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="text-center py-20 bg-sandstone-card rounded-lg border border-antique-gold/30 px-4">
+              <div className="text-center py-20 bg-sandstone-card/55 rounded-lg px-4">
                 <p className="font-serif text-2xl text-kanjeevaram-maroon">
                   No sarees match your current filters
                 </p>
@@ -762,9 +762,9 @@ function CollectionsInner() {
                     <Link
                       key={p.id}
                       href={`/products/${p.slug}`}
-                      className="group bg-sandstone-card border border-antique-gold/40 rounded-lg overflow-hidden hover:border-kanjeevaram-maroon transition flex flex-col"
+                      className="group bg-ivory-silk border border-outline-subtle rounded-lg overflow-hidden hover:border-kanjeevaram-maroon transition flex flex-col"
                     >
-                      <div className="relative aspect-[4/5] overflow-hidden bg-ivory-silk">
+                      <div className="relative aspect-[4/5] overflow-hidden bg-sandstone-card">
                         <HeritageImage
                           src={p.media?.[0]?.url || null}
                           alt={p.title}
@@ -799,7 +799,7 @@ function CollectionsInner() {
                             const ok = await toggleWishlist(p.id);
                             if (!ok) router.push("/login?next=/collections");
                           }}
-                          className="absolute top-2 right-2 sm:top-3 sm:right-3 w-8 h-8 rounded-full bg-ivory-silk/90 border border-antique-gold/60 flex items-center justify-center text-kanjeevaram-maroon hover:bg-ivory-silk transition shadow-sm"
+                          className="absolute top-2 right-2 sm:top-3 sm:right-3 w-8 h-8 rounded-full bg-ivory-silk/90 border border-outline-subtle flex items-center justify-center text-kanjeevaram-maroon hover:bg-ivory-silk transition shadow-sm"
                         >
                           <Heart
                             className={`w-4 h-4 ${
@@ -819,7 +819,7 @@ function CollectionsInner() {
                           </h2>
                         </div>
 
-                        <div className="mt-2 sm:mt-4 pt-2 sm:pt-3 border-t border-antique-gold/25 flex items-center justify-between gap-1">
+                        <div className="mt-2 sm:mt-4 pt-2 sm:pt-3 border-t border-outline-subtle flex items-center justify-between gap-1">
                           <span className="font-semibold text-xs sm:text-base text-kanjeevaram-maroon tabular-nums">
                             {formatINR(p.base_price)}
                           </span>
@@ -861,14 +861,14 @@ function CollectionsInner() {
       {/* Mobile Bottom Sort Sheet */}
       {mobileSortOpen && (
         <div
-          className="lg:hidden fixed inset-0 z-40 bg-charcoal-ink/50 flex items-end"
+          className="t-backdrop-in lg:hidden fixed inset-0 z-[60] bg-charcoal-ink/50 flex items-end"
           onClick={() => setMobileSortOpen(false)}
         >
           <div
-            className="w-full bg-ivory-silk border-t border-antique-gold rounded-t-xl p-5 space-y-2"
+            className="t-sheet-up w-full bg-ivory-silk border-t border-antique-gold rounded-t-xl p-5 space-y-2"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-antique-gold/30 pb-2 mb-2">
+            <div className="flex items-center justify-between border-b border-outline-subtle pb-2 mb-2">
               <span className="font-serif text-xl font-bold text-kanjeevaram-maroon">Sort By</span>
               <button onClick={() => setMobileSortOpen(false)}>
                 <X className="w-5 h-5" />
@@ -878,7 +878,7 @@ function CollectionsInner() {
               { id: "newest", label: "Featured & Newest" },
               { id: "price-asc", label: "Price: Low to High" },
               { id: "price-desc", label: "Price: High to Low" },
-              { id: "loom-desc", label: "Craftsmanship: Highest Loom Hours" },
+              { id: "loom-desc", label: "Most Detailed Craftsmanship" },
             ].map((opt) => (
               <button
                 key={opt.id}
@@ -901,9 +901,9 @@ function CollectionsInner() {
 
       {/* Mobile Split-Pane Filter Sheet (Left: Types | Right: Options) */}
       {mobileFiltersOpen && (
-        <div className="lg:hidden fixed inset-0 z-[60] bg-ivory-silk flex flex-col">
+        <div className="t-sheet-up lg:hidden fixed inset-0 z-[60] bg-ivory-silk flex flex-col">
           {/* Top Bar: Filters Title & Close */}
-          <div className="px-4 py-3.5 border-b border-antique-gold/40 bg-sandstone-card flex items-center justify-between shrink-0">
+          <div className="px-4 py-3.5 border-b border-outline-subtle bg-sandstone-card flex items-center justify-between shrink-0">
             <span className="font-serif text-xl font-bold text-kanjeevaram-maroon">
               Filters
             </span>
@@ -919,7 +919,7 @@ function CollectionsInner() {
 
           {/* 2-Column Split: Filter Types Left | Options Right */}
           <div className="flex-1 grid grid-cols-[138px_1fr] overflow-hidden">
-            <div className="bg-sandstone-card border-r border-antique-gold/30 overflow-y-auto">
+            <div className="bg-sandstone-card border-r border-outline-subtle overflow-y-auto">
               {[
                 {
                   id: "availability",
@@ -948,7 +948,7 @@ function CollectionsInner() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveFilterTab(tab.id as typeof activeFilterTab)}
-                    className={`w-full text-left px-3 py-4 text-xs font-medium border-b border-antique-gold/20 transition flex items-center justify-between gap-1 ${
+                    className={`w-full text-left px-3 py-4 text-xs font-medium border-b border-outline-subtle transition flex items-center justify-between gap-1 ${
                       isSelected
                         ? "bg-ivory-silk text-kanjeevaram-maroon font-semibold border-l-2 border-l-kanjeevaram-maroon"
                         : "text-charcoal-ink/80"
@@ -984,7 +984,7 @@ function CollectionsInner() {
                       <span>{opt.label}</span>
                     </label>
                   ))}
-                  <label className="flex items-center gap-2.5 pt-3 border-t border-antique-gold/25 cursor-pointer">
+                  <label className="flex items-center gap-2.5 pt-3 border-t border-outline-subtle cursor-pointer">
                     <input
                       type="checkbox"
                       checked={silkMarkOnly}
@@ -1130,7 +1130,7 @@ function CollectionsInner() {
                         setCustomMin(e.target.value);
                         setSelectedPriceRange("");
                       }}
-                      className="px-2.5 py-2 rounded border border-antique-gold/40 bg-sandstone-card text-xs tabular-nums"
+                      className="px-2.5 py-2 rounded border border-outline-subtle bg-sandstone-card text-xs tabular-nums"
                     />
                     <input
                       type="number"
@@ -1140,7 +1140,7 @@ function CollectionsInner() {
                         setCustomMax(e.target.value);
                         setSelectedPriceRange("");
                       }}
-                      className="px-2.5 py-2 rounded border border-antique-gold/40 bg-sandstone-card text-xs tabular-nums"
+                      className="px-2.5 py-2 rounded border border-outline-subtle bg-sandstone-card text-xs tabular-nums"
                     />
                   </div>
                 </div>
@@ -1155,7 +1155,7 @@ function CollectionsInner() {
             </div>
 
             {/* Bottom Bar: Clear All on Left, Apply on Right */}
-            <div className="px-4 py-3 border-t border-antique-gold/40 bg-sandstone-card flex items-center justify-between gap-3">
+            <div className="px-4 py-3 border-t border-outline-subtle bg-sandstone-card flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={clearAllFilters}
@@ -1176,7 +1176,7 @@ function CollectionsInner() {
       )}
 
       {/* Fixed Mobile Bottom Sort & Filter Bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory-silk border-t border-antique-gold/70 grid grid-cols-2 divide-x divide-antique-gold/40">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory-silk border-t border-outline-subtle grid grid-cols-2 divide-x divide-antique-gold/40">
         <button
           type="button"
           onClick={() => {
@@ -1206,7 +1206,7 @@ function CollectionsInner() {
 
 export default function CollectionsPage() {
   return (
-    <Suspense fallback={<div className="max-w-7xl mx-auto p-10 text-sm">Loading collections...</div>}>
+    <Suspense fallback={<div className="max-w-[1440px] mx-auto p-10 text-sm">Loading collections...</div>}>
       <CollectionsInner />
     </Suspense>
   );

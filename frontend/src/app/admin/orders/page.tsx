@@ -85,7 +85,7 @@ export default function AdminOrdersPage() {
   return (
     <div className="space-y-6">
       {/* Search & Filters Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-sandstone-card border border-antique-gold/40 rounded-lg p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-sandstone-card border border-outline-subtle rounded-lg p-3">
         <div className="relative flex-1 min-w-[220px]">
           <Search className="w-4 h-4 text-muted-bronze absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -93,7 +93,7 @@ export default function AdminOrdersPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by Order ID (e.g. KLY-...), Sub-Order ID, AWB #, or Customer..."
-            className="w-full pl-9 pr-9 py-2 rounded border border-antique-gold/40 bg-ivory-silk text-sm text-charcoal-ink placeholder:text-muted-bronze/70 focus:outline-none focus:border-kanjeevaram-maroon"
+            className="w-full pl-9 pr-9 py-2 rounded border border-outline-subtle bg-ivory-silk text-sm text-charcoal-ink placeholder:text-muted-bronze/70 focus:outline-none focus:border-kanjeevaram-maroon"
           />
           {searchQuery && (
             <button
@@ -110,7 +110,7 @@ export default function AdminOrdersPage() {
           <button
             type="button"
             onClick={() => setFiltersModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-antique-gold/60 bg-ivory-silk text-xs font-medium text-kanjeevaram-maroon hover:bg-parchment-hover transition"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-xs font-medium text-kanjeevaram-maroon hover:bg-parchment-hover transition"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</span>
@@ -129,10 +129,10 @@ export default function AdminOrdersPage() {
           onClick={() => setFiltersModalOpen(false)}
         >
           <div
-            className="bg-ivory-silk/95 backdrop-blur-md border border-antique-gold/70 rounded-xl shadow-2xl max-w-md w-full p-6 space-y-5"
+            className="bg-ivory-silk/95 backdrop-blur-md border border-outline-subtle rounded-xl shadow-2xl max-w-md w-full p-6 space-y-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-antique-gold/30 pb-3">
+            <div className="flex items-center justify-between border-b border-outline-subtle pb-3">
               <div>
                 <h2 className="font-serif text-xl font-bold text-kanjeevaram-maroon">Filter Orders</h2>
                 <p className="text-[11px] text-muted-bronze">
@@ -198,7 +198,7 @@ export default function AdminOrdersPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 pt-2 border-t border-antique-gold/25">
+            <div className="flex items-center gap-3 pt-2 border-t border-outline-subtle">
               <button
                 type="button"
                 onClick={() => {
@@ -222,7 +222,7 @@ export default function AdminOrdersPage() {
       )}
 
       {filteredOrders.length === 0 ? (
-        <div className="p-12 bg-sandstone-card border border-antique-gold/40 rounded-lg text-center text-sm text-muted-bronze">
+        <div className="p-12 bg-sandstone-card border border-outline-subtle rounded-lg text-center text-sm text-muted-bronze">
           {q ? `No orders matching "${searchQuery}".` : "No customer orders found yet."}
         </div>
       ) : (
@@ -233,7 +233,7 @@ export default function AdminOrdersPage() {
               <Link
                 key={order.id}
                 href={`/admin/orders/${order.id}`}
-                className="flex flex-col justify-between gap-2.5 bg-sandstone-card border border-antique-gold/50 rounded-lg p-4 hover:border-kanjeevaram-maroon hover:bg-ivory-silk/70 transition"
+                className="flex flex-col justify-between gap-2.5 bg-sandstone-card border border-outline-subtle rounded-lg p-4 hover:border-kanjeevaram-maroon hover:bg-ivory-silk/70 transition"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -253,16 +253,16 @@ export default function AdminOrdersPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-antique-gold/20 text-kanjeevaram-maroon border border-antique-gold/50">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-antique-gold/20 text-kanjeevaram-maroon border border-outline-subtle">
                     {order.payment_status}
                   </span>
                   {order.payment_mode && (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-ivory-silk text-charcoal-ink border border-antique-gold/40">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-ivory-silk text-charcoal-ink border border-outline-subtle">
                       {order.payment_mode}
                     </span>
                   )}
                   {uniqueStatuses.length > 0 && (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-ivory-silk text-kanjeevaram-maroon border border-antique-gold/40 truncate max-w-full">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-ivory-silk text-kanjeevaram-maroon border border-outline-subtle truncate max-w-full">
                       {order.sub_orders.length}{" "}
                       {order.sub_orders.length === 1 ? "shipment" : "shipments"} •{" "}
                       {uniqueStatuses.join(", ")}

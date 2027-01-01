@@ -16,6 +16,7 @@ interface HeritageSelectProps {
   className?: string;
   buttonClassName?: string;
   disabled?: boolean;
+  required?: boolean;
 }
 
 export function HeritageSelect({
@@ -26,6 +27,7 @@ export function HeritageSelect({
   className = "",
   buttonClassName = "",
   disabled = false,
+  required = false,
 }: HeritageSelectProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -52,11 +54,21 @@ export function HeritageSelect({
 
   return (
     <div ref={rootRef} className={`relative ${className}`}>
+      {required && (
+        <input
+          tabIndex={-1}
+          required
+          value={value}
+          onChange={() => {}}
+          className="sr-only"
+          aria-hidden="true"
+        />
+      )}
       <button
         type="button"
         disabled={disabled}
         onClick={() => setOpen((prev) => !prev)}
-        className={`w-full px-3 py-2 rounded border border-antique-gold/50 bg-ivory-silk text-charcoal-ink text-xs flex items-center justify-between gap-2 hover:border-kanjeevaram-maroon/70 focus:outline-none focus:border-kanjeevaram-maroon transition disabled:opacity-50 ${buttonClassName}`}
+        className={`w-full px-3 py-2 rounded border border-outline-subtle bg-ivory-silk text-charcoal-ink text-xs flex items-center justify-between gap-2 hover:border-kanjeevaram-maroon/70 focus:outline-none focus:border-kanjeevaram-maroon transition disabled:opacity-50 ${buttonClassName}`}
       >
         <span className={`truncate ${selected ? "" : "text-muted-bronze"}`}>
           {selected ? selected.label : placeholder}
