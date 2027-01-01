@@ -16,7 +16,13 @@ from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.rate_limit import enforce_rate_limit
 from app.core.redis_client import get_redis
-from app.core.security import create_access_token, hash_password, verify_password
+from app.core.security import (
+    create_access_token,
+    decode_access_token,
+    hash_password,
+    revoke_token_jti,
+    verify_password,
+)
 from app.models import (
     Address,
     BespokeRequest,
@@ -314,7 +320,9 @@ async def login_with_reverse_otp(
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is disabled")
 
-    token = create_access_token(str(user.id), user.role.value)
+    token = create_access_token(
+        str(user.id), user.role.value, token_version=getattr(user, "token_version", 1)
+    )
     response.set_cookie(
         key=settings.COOKIE_NAME,
         value=token,
@@ -456,7 +464,9 @@ async def register(
     except Exception:
         pass
 
-    token = create_access_token(str(user.id), user.role.value)
+    token = create_access_token(
+        str(user.id), user.role.value, token_version=getattr(user, "token_version", 1)
+    )
     response.set_cookie(
         key=settings.COOKIE_NAME,
         value=token,
@@ -488,7 +498,9 @@ async def login_with_otp(
 
     await _verify_and_consume_otp(phone, "login", payload.otp)
 
-    token = create_access_token(str(user.id), user.role.value)
+    token = create_access_token(
+        str(user.id), user.role.value, token_version=getattr(user, "token_version", 1)
+    )
     response.set_cookie(
         key=settings.COOKIE_NAME,
         value=token,
@@ -554,7 +566,9 @@ async def login(
         except Exception:
             pass
 
-    token = create_access_token(str(user.id), user.role.value)
+    token = create_access_token(
+        str(user.id), user.role.value, token_version=getattr(user, "token_version", 1)
+    )
     response.set_cookie(
         key=settings.COOKIE_NAME,
         value=token,
@@ -567,9 +581,31 @@ async def login(
 
 
 @router.post("/auth/logout")
-async def logout(response: Response):
+async def logout(request: Request, response: Response):
+    auth_header = request.headers.get("authorization", "")
+    raw_token = (
+        auth_header.split(" ", 1)[1].strip()
+        if auth_header.lower().startswith("bearer ")
+        else request.cookies.get(settings.COOKIE_NAME)
+    )
+    if raw_token:
+        payload = decode_access_token(raw_token)
+        if payload and payload.get("jti"):
+            await revoke_token_jti(str(payload["jti"]), payload.get("exp"))
     response.delete_cookie(settings.COOKIE_NAME)
-    return {"message": "Logged out"}
+    return {"message": "Logged out and token revoked"}
+
+
+@router.post("/auth/logout-all")
+async def logout_all_devices(
+    response: Response,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    user.token_version = int(getattr(user, "token_version", 1)) + 1
+    await db.commit()
+    response.delete_cookie(settings.COOKIE_NAME)
+    return {"message": "Signed out from all devices. All previous tokens have been revoked."}
 
 
 @router.get("/auth/me", response_model=UserOut)

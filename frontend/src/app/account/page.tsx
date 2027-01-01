@@ -36,6 +36,19 @@ export default function AccountProfilePage() {
     router.push("/");
   };
 
+  const handleLogoutAllDevices = async () => {
+    setPrivacyBusy(true);
+    setPrivacyMessage(null);
+    try {
+      await apiFetch("/auth/logout-all", { method: "POST" });
+      await logout();
+      router.push("/login");
+    } catch (err: unknown) {
+      setPrivacyMessage(err instanceof Error ? err.message : "Could not sign out all devices.");
+      setPrivacyBusy(false);
+    }
+  };
+
   const handleExportData = async () => {
     setPrivacyBusy(true);
     setPrivacyMessage(null);
@@ -259,6 +272,16 @@ export default function AccountProfilePage() {
           >
             <Download className="w-4 h-4" />
             Download My Data (JSON)
+          </button>
+
+          <button
+            type="button"
+            disabled={privacyBusy}
+            onClick={handleLogoutAllDevices}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-antique-gold bg-ivory-silk text-charcoal-ink text-xs font-semibold hover:bg-parchment-hover disabled:opacity-60 transition"
+          >
+            <LogOut className="w-4 h-4" />
+            Sign Out All Devices
           </button>
 
           {user.deletion_requested_at ? (

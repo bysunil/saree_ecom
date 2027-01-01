@@ -184,3 +184,37 @@ async def test_batch_policy_resolver_matches_single(sec_env):
         assert batched[prod.id] == single
         assert batched[prod.id]["allow_cod"] is True
         assert batched[prod.id]["return_window_days"] == 7
+
+
+def test_jwt_logout_revokes_jti_immediately(sec_env):
+    client, token, _, _ = sec_env
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Token works before logout
+    assert client.get("/api/v1/auth/me", headers=headers).status_code == 200
+
+    # Logout revokes jti on server
+    out = client.post("/api/v1/auth/logout", headers=headers)
+    assert out.status_code == 200
+
+    # Same JWT must now be rejected even before expiry
+    assert client.get("/api/v1/auth/me", headers=headers).status_code == 401
+
+
+def test_jwt_logout_all_bumps_token_version(sec_env):
+    client, token_device_a, SessionLocal, _ = sec_env
+    with SessionLocal() as db:
+        user = db.query(User).filter(User.email == "buyer@test.in").first()
+        token_device_b = create_access_token(
+            str(user.id), user.role.value, token_version=user.token_version
+        )
+
+    assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token_device_a}"}).status_code == 200
+    assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token_device_b}"}).status_code == 200
+
+    res = client.post("/api/v1/auth/logout-all", headers={"Authorization": f"Bearer {token_device_a}"})
+    assert res.status_code == 200
+
+    # Both devices' tokens are now rejected immediately
+    assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token_device_a}"}).status_code == 401
+    assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token_device_b}"}).status_code == 401

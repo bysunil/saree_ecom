@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.core.security import decode_access_token
+from app.core.security import decode_access_token, is_token_jti_revoked
 from app.models import User, UserRole
 
 logger = logging.getLogger(__name__)
@@ -36,12 +36,19 @@ async def get_optional_user(
     payload = decode_access_token(token)
     if not payload or "sub" not in payload:
         return None
+    if await is_token_jti_revoked(payload.get("jti")):
+        logger.warning("SECURITY_EVENT revoked_jwt_rejected sub=%s", payload.get("sub"))
+        return None
     try:
         user_id = UUID(payload["sub"])
     except ValueError:
         return None
     user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
     if not user or not user.is_active:
+        return None
+    token_tv = payload.get("tv")
+    if token_tv is not None and int(token_tv) != int(getattr(user, "token_version", 1)):
+        logger.warning("SECURITY_EVENT stale_token_version_rejected user=%s", user.id)
         return None
     return user
 
