@@ -451,7 +451,7 @@ export function OrderDetailView({ order, onOrderUpdated }: OrderDetailViewProps)
                     <div className="p-2.5 rounded bg-ivory-silk border border-outline-subtle">
                       <p className="text-[10px] uppercase tracking-wider text-muted-bronze">Origin</p>
                       <p className="font-semibold text-charcoal-ink mt-0.5">
-                        {td?.origin || td?.pickup_location || "Kalyani Heritage Hub"}
+                        {td?.origin || td?.pickup_location || "Sasilks Hub"}
                       </p>
                     </div>
                     <div className="p-2.5 rounded bg-ivory-silk border border-outline-subtle">

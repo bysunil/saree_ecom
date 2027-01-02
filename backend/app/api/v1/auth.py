@@ -239,7 +239,7 @@ async def init_reverse_otp(
     await redis.set(f"reverse_otp:code:{verify_code}", challenge_id, ex=ttl)
 
     wa_number = _digits_only(settings.WHATSAPP_BUSINESS_NUMBER)
-    prefill = f"Verify Kalyani Heritage {payload.purpose}: {verify_code}"
+    prefill = f"Verify Sasilks {payload.purpose}: {verify_code}"
     whatsapp_url = f"https://wa.me/{wa_number}?text={quote(prefill)}"
 
     return {
@@ -896,5 +896,5 @@ async def one_click_unsubscribe(
 
     return {
         "status": "unsubscribed",
-        "message": "You have been unsubscribed from all promotional emails from Kalyani Heritage Handlooms.",
+        "message": "You have been unsubscribed from all promotional emails from Sasilks.",
     }

@@ -3,7 +3,7 @@ import { LegalLayout } from "@/components/LegalLayout";
 export const revalidate = 3600;
 
 export const metadata = {
-  title: "Refund & Return Policy | Kalyani Heritage Handlooms",
+  title: "Refund & Return Policy | Sasilks",
 };
 
 export default function RefundPolicyPage() {
@@ -52,7 +52,7 @@ export default function RefundPolicyPage() {
         <p>
           Custom-woven bespoke sarees begin loom allocation once the advance payment is confirmed.
           Because yarns and designs are commissioned uniquely for you, advances for in-progress
-          weaving are generally non-refundable except where Kalyani Heritage cannot fulfill the
+          weaving are generally non-refundable except where Sasilks cannot fulfill the
           agreed specification.
         </p>
       </section>

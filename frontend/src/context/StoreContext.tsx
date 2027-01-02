@@ -31,6 +31,14 @@ export interface CartItem {
   quantity?: number;
 }
 
+export interface DeliveryLocation {
+  addressId?: string | null;
+  city?: string;
+  stateCode?: string;
+  pincode: string;
+  label?: string;
+}
+
 interface StoreContextValue {
   user: User | null;
   loadingUser: boolean;
@@ -39,6 +47,8 @@ interface StoreContextValue {
   setDrawerOpen: (open: boolean) => void;
   openCouponsView: boolean;
   setOpenCouponsView: (open: boolean) => void;
+  deliveryLocation: DeliveryLocation | null;
+  setDeliveryLocation: (loc: DeliveryLocation | null) => void;
   refreshUser: () => Promise<void>;
   logout: () => Promise<void>;
   reserveAndAddToCart: (item: Omit<CartItem, "expiresAt">) => Promise<void>;
@@ -61,6 +71,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [loadingUser, setLoadingUser] = useState(true);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [appliedCoupon, setAppliedCouponState] = useState<string | null>(null);
+  const [deliveryLocation, setDeliveryLocationState] = useState<DeliveryLocation | null>(null);
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -86,14 +97,31 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   // Persist cart & applied coupon in localStorage across refreshes
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("kalyani_cart");
+      const saved = localStorage.getItem("sasilks_cart");
       if (saved) {
         const parsed: CartItem[] = JSON.parse(saved);
         setCart(parsed);
       }
-      const savedCoupon = localStorage.getItem("kalyani_coupon");
+      const savedCoupon = localStorage.getItem("sasilks_coupon");
       if (savedCoupon) {
         setAppliedCouponState(savedCoupon);
+      }
+      const savedLoc = localStorage.getItem("sasilks_delivery_loc");
+      if (savedLoc) {
+        setDeliveryLocationState(JSON.parse(savedLoc));
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const setDeliveryLocation = useCallback((loc: DeliveryLocation | null) => {
+    setDeliveryLocationState(loc);
+    try {
+      if (loc) {
+        localStorage.setItem("sasilks_delivery_loc", JSON.stringify(loc));
+      } else {
+        localStorage.removeItem("sasilks_delivery_loc");
       }
     } catch {
       // ignore
@@ -105,9 +133,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setAppliedCouponState(clean);
     try {
       if (clean) {
-        localStorage.setItem("kalyani_coupon", clean);
+        localStorage.setItem("sasilks_coupon", clean);
       } else {
-        localStorage.removeItem("kalyani_coupon");
+        localStorage.removeItem("sasilks_coupon");
       }
     } catch {
       // ignore
@@ -116,7 +144,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem("kalyani_cart", JSON.stringify(cart));
+      localStorage.setItem("sasilks_cart", JSON.stringify(cart));
     } catch {
       // ignore
     }
@@ -174,6 +202,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const me = await apiFetch<User>("/auth/me");
       setUser(me);
       await Promise.all([refreshCart(), refreshWishlist()]);
+      // Auto-populate default delivery location if user hasn't picked one yet
+      try {
+        const hasSaved = localStorage.getItem("sasilks_delivery_loc");
+        if (!hasSaved) {
+          const addrs = await apiFetch<
+            { id: string; full_name: string; city: string; state_code: string; pincode: string; is_default?: boolean }[]
+          >("/addresses");
+          if (addrs && addrs.length > 0) {
+            const pref = addrs.find((a) => a.is_default) || addrs[0];
+            setDeliveryLocation({
+              addressId: pref.id,
+              city: pref.city,
+              stateCode: pref.state_code,
+              pincode: pref.pincode,
+              label: pref.full_name,
+            });
+          }
+        }
+      } catch {
+        // ignore
+      }
     } catch {
       setToken(null);
       setUser(null);
@@ -197,6 +246,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setCart([]);
     setAppliedCoupon(null);
+    setDeliveryLocation(null);
     setWishlistIds([]);
   };
 
@@ -315,6 +365,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setDrawerOpen,
         openCouponsView,
         setOpenCouponsView,
+        deliveryLocation,
+        setDeliveryLocation,
         refreshUser,
         logout,
         reserveAndAddToCart,

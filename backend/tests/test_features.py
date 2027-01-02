@@ -83,7 +83,7 @@ def feature_env():
     db = SessionLocal()
     admin = User(
         full_name="Ops Admin",
-        email="ops@kalyaniheritage.in",
+        email="ops@sasilks.com",
         phone="+919900000001",
         password_hash=hash_password("Admin@123"),
         role=UserRole.OPS_ADMIN,

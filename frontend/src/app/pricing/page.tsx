@@ -4,7 +4,7 @@ import { LegalLayout } from "@/components/LegalLayout";
 export const revalidate = 3600;
 
 export const metadata = {
-  title: "Pricing, Taxes & Shipping | Kalyani Heritage Handlooms",
+  title: "Pricing, Taxes & Shipping | Sasilks",
 };
 
 export default function PricingPage() {
@@ -15,7 +15,7 @@ export default function PricingPage() {
           Transparent All-In Pricing (INR)
         </h2>
         <p>
-          All prices on Kalyani Heritage Handlooms are listed in Indian Rupees (INR). We do not
+          All prices on Sasilks are listed in Indian Rupees (INR). We do not
           charge hidden platform, packaging, or convenience fees. Before you confirm payment, your
           checkout summary displays the itemized subtotal, coupon discounts, 5% Handloom GST,
           shipping charge, and exact total payable.

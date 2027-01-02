@@ -3,7 +3,7 @@ import { LegalLayout } from "@/components/LegalLayout";
 export const revalidate = 3600;
 
 export const metadata = {
-  title: "Contact Us & Grievance Officer | Kalyani Heritage Handlooms",
+  title: "Contact Us & Grievance Officer | Sasilks",
 };
 
 export default function ContactPage() {
@@ -14,15 +14,15 @@ export default function ContactPage() {
           <h2 className="font-serif text-xl font-semibold text-kanjeevaram-maroon">
             Customer Support &amp; Atelier
           </h2>
-          <p><strong>Business Name:</strong> Kalyani Heritage Handlooms Pvt. Ltd.</p>
+          <p><strong>Business Name:</strong> Sasilks Pvt. Ltd.</p>
           <p>
             <strong>Address:</strong> 14, Weaver&apos;s Guild Lane, Indiranagar, Bengaluru,
             Karnataka - 560038, India
           </p>
           <p>
             <strong>Email:</strong>{" "}
-            <a href="mailto:concierge@kalyaniheritage.in" className="text-kanjeevaram-maroon underline">
-              concierge@kalyaniheritage.in
+            <a href="mailto:concierge@sasilks.com" className="text-kanjeevaram-maroon underline">
+              concierge@sasilks.com
             </a>
           </p>
           <p>
@@ -38,8 +38,8 @@ export default function ContactPage() {
           <p><strong>Name:</strong> [Replace with Appointed Grievance Officer Name]</p>
           <p>
             <strong>Email:</strong>{" "}
-            <a href="mailto:grievance@kalyaniheritage.in" className="text-kanjeevaram-maroon underline">
-              grievance@kalyaniheritage.in
+            <a href="mailto:grievance@sasilks.com" className="text-kanjeevaram-maroon underline">
+              grievance@sasilks.com
             </a>
           </p>
           <p><strong>Phone:</strong> +91-80-4123-4567</p>

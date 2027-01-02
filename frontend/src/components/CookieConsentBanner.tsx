@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ShieldCheck, X } from "lucide-react";
 
-const CONSENT_KEY = "kalyani_cookie_consent_v1";
+const CONSENT_KEY = "sasilks_cookie_consent_v1";
 
 export interface CookieConsentState {
   version: string;
@@ -33,7 +33,7 @@ export function hasAnalyticsConsent(): boolean {
 
 export function openCookiePreferences(): void {
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("kalyani:open-cookie-prefs"));
+    window.dispatchEvent(new CustomEvent("sasilks:open-cookie-prefs"));
   }
 }
 
@@ -61,8 +61,8 @@ export function CookieConsentBanner() {
       setShowPrefs(true);
       setVisible(true);
     };
-    window.addEventListener("kalyani:open-cookie-prefs", onOpen);
-    return () => window.removeEventListener("kalyani:open-cookie-prefs", onOpen);
+    window.addEventListener("sasilks:open-cookie-prefs", onOpen);
+    return () => window.removeEventListener("sasilks:open-cookie-prefs", onOpen);
   }, []);
 
   useEffect(() => {
@@ -93,7 +93,7 @@ export function CookieConsentBanner() {
     setMarketing(nextMarketing);
     setShowPrefs(false);
     setVisible(false);
-    window.dispatchEvent(new CustomEvent("kalyani:cookie-consent-updated", { detail: payload }));
+    window.dispatchEvent(new CustomEvent("sasilks:cookie-consent-updated", { detail: payload }));
   };
 
   if (!visible) return null;
@@ -122,7 +122,7 @@ export function CookieConsentBanner() {
       </div>
 
       <p className="text-xs text-muted-bronze mt-2 leading-relaxed">
-        We use strictly necessary cookies for authentication, cart reservations, and checkout
+        We use strictly necessary cookies for authentication, your shopping bag, and checkout
         security. Non-essential analytics and marketing trackers stay{" "}
         <strong>blocked</strong> unless you explicitly opt in. Session replay is disabled by
         default. Read our{" "}
@@ -142,7 +142,7 @@ export function CookieConsentBanner() {
             <div>
               <span className="font-semibold block">Essential Cookies</span>
               <span className="text-muted-bronze">
-                Required for sign-in, bag holds, CSRF/session security, and checkout.
+                Required for sign-in, your shopping bag, CSRF/session security, and checkout.
               </span>
             </div>
             <input type="checkbox" checked disabled className="mt-1 accent-kanjeevaram-maroon" />

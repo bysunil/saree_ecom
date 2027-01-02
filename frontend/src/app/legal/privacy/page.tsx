@@ -3,7 +3,7 @@ import { LegalLayout } from "@/components/LegalLayout";
 export const revalidate = 3600;
 
 export const metadata = {
-  title: "Privacy Policy | Kalyani Heritage Handlooms",
+  title: "Privacy Policy | Sasilks",
 };
 
 export default function PrivacyPolicyPage() {

@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiFetch, formatINR } from "@/lib/api";
 import { useStore } from "@/context/StoreContext";
-import { ShieldCheck, Tag, PartyPopper, Sparkles, CheckCircle2, Plus, X } from "lucide-react";
+import { ShieldCheck, Tag, PartyPopper, Sparkles, CheckCircle2, Plus, X, Truck, XCircle, Loader2 } from "lucide-react";
 import { HeritageSelect } from "@/components/ui/HeritageSelect";
-import { PincodeChecker } from "@/components/PincodeChecker";
+import type { PincodeCheckResult } from "@/components/PincodeChecker";
 
 interface Address {
   id: string;
@@ -43,13 +43,15 @@ interface CheckoutPreview {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { user, cart, clearCartLocal, appliedCoupon, setAppliedCoupon, setDrawerOpen, setOpenCouponsView } = useStore();
+  const { user, cart, clearCartLocal, appliedCoupon, setAppliedCoupon, setDrawerOpen, setOpenCouponsView, deliveryLocation, setDeliveryLocation } = useStore();
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>("");
   const [preview, setPreview] = useState<CheckoutPreview | null>(null);
   const [paymentMode, setPaymentMode] = useState<"PREPAID" | "COD">("PREPAID");
   const [error, setError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
+  const [deliveryStatus, setDeliveryStatus] = useState<PincodeCheckResult | null>(null);
+  const [checkingDelivery, setCheckingDelivery] = useState(false);
 
   // Stable idempotency key per cart + address + coupon combination so double-tapping Pay charges once
   const idempotencyKey = useMemo(() => {
@@ -84,7 +86,11 @@ export default function CheckoutPage() {
     apiFetch<Address[]>("/addresses").then((list) => {
       setAddresses(list);
       if (list.length > 0) {
-        setSelectedAddressId(list[0].id);
+        const matched =
+          (deliveryLocation?.addressId && list.find((a) => a.id === deliveryLocation.addressId)) ||
+          (deliveryLocation?.pincode && list.find((a) => a.pincode === deliveryLocation.pincode)) ||
+          list[0];
+        setSelectedAddressId(matched.id);
         setShowNewAddressForm(false);
       } else {
         setShowNewAddressForm(true);
@@ -124,6 +130,31 @@ export default function CheckoutPage() {
     };
   }, [user, cart, selectedAddressId, appliedCoupon, setAppliedCoupon]);
 
+  // Automatically verify deliverability for the selected address (Myntra/Flipkart style)
+  useEffect(() => {
+    const activeAddr = addresses.find((a) => a.id === selectedAddressId);
+    const pin = activeAddr?.pincode?.replace(/\D/g, "").slice(0, 6);
+    if (!pin || pin.length !== 6) {
+      setDeliveryStatus(null);
+      return;
+    }
+    let active = true;
+    setCheckingDelivery(true);
+    apiFetch<PincodeCheckResult>(`/delivery/check?pincode=${encodeURIComponent(pin)}`)
+      .then((res) => {
+        if (active) setDeliveryStatus(res);
+      })
+      .catch(() => {
+        if (active) setDeliveryStatus(null);
+      })
+      .finally(() => {
+        if (active) setCheckingDelivery(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [addresses, selectedAddressId]);
+
   const handleAddAddress = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
@@ -142,6 +173,13 @@ export default function CheckoutPage() {
     });
     setAddresses((prev) => [created, ...prev]);
     setSelectedAddressId(created.id);
+    setDeliveryLocation({
+      addressId: created.id,
+      city: created.city,
+      stateCode: created.state_code,
+      pincode: created.pincode,
+      label: created.full_name,
+    });
     setShowNewAddressForm(false);
     setNewLine1("");
     setNewLine2("");
@@ -198,7 +236,7 @@ export default function CheckoutPage() {
               key: created.razorpay_key_id,
               amount: Math.round(created.amount_due_now * 100),
               currency: "INR",
-              name: "Kalyani Heritage Handlooms",
+              name: "Sasilks",
               description: `Order ${created.order_number}`,
               order_id: created.razorpay_order_id,
               prefill: { name: user?.full_name, email: user?.email, contact: user?.phone },
@@ -325,7 +363,7 @@ export default function CheckoutPage() {
         {/* Address Selection */}
         <div className="t-card-in bg-sandstone-card border border-outline-subtle rounded-lg p-4 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-serif text-xl font-semibold">1. Delivery Address</h2>
+            <h2 className="font-serif text-xl font-semibold">Delivery Address</h2>
             <button
               type="button"
               onClick={() => setShowNewAddressForm(true)}
@@ -344,7 +382,19 @@ export default function CheckoutPage() {
                 </label>
                 <HeritageSelect
                   value={selectedAddressId}
-                  onChange={setSelectedAddressId}
+                  onChange={(id) => {
+                    setSelectedAddressId(id);
+                    const picked = addresses.find((a) => a.id === id);
+                    if (picked) {
+                      setDeliveryLocation({
+                        addressId: picked.id,
+                        city: picked.city,
+                        stateCode: picked.state_code,
+                        pincode: picked.pincode,
+                        label: picked.full_name,
+                      });
+                    }
+                  }}
                   placeholder="Choose a delivery address"
                   options={addresses.map((addr) => ({
                     value: addr.id,
@@ -368,217 +418,72 @@ export default function CheckoutPage() {
                       {activeAddr.line1}, {activeAddr.city}, {activeAddr.state_code}{" "}
                       <span className="tabular-nums font-medium">{activeAddr.pincode}</span>
                     </p>
+                    <div className="pt-2 mt-2 border-t border-outline-subtle/70 flex items-center gap-2 text-xs">
+                      {checkingDelivery ? (
+                        <span className="inline-flex items-center gap-1.5 text-muted-bronze">
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          Checking delivery for {activeAddr.pincode}...
+                        </span>
+                      ) : deliveryStatus ? (
+                        deliveryStatus.serviceable ? (
+                          <span className="inline-flex items-center gap-1.5 text-success font-medium">
+                            <Truck className="w-3.5 h-3.5 shrink-0" />
+                            <span>
+                              Deliverable by{" "}
+                              <strong>{deliveryStatus.estimated_delivery_date || deliveryStatus.estimated_days}</strong>
+                              {" • "}
+                              {deliveryStatus.cod_available ? "COD & Prepaid available" : "Prepaid only"}
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 text-error font-medium">
+                            <XCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span>{deliveryStatus.message}</span>
+                          </span>
+                        )
+                      ) : null}
+                    </div>
                   </div>
                 );
               })()}
             </div>
           )}
 
-          {showNewAddressForm && (
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label="Add New Delivery Address"
-              onClick={() => setShowNewAddressForm(false)}
-              className="fixed inset-0 z-[70] bg-charcoal-ink/60 backdrop-blur-sm flex items-center justify-center p-4"
-            >
-              <form
-                onClick={(e) => e.stopPropagation()}
-                onSubmit={handleAddAddress}
-                className="bg-sandstone-card border border-outline-subtle rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-3 text-xs shadow-2xl"
-              >
-                <div className="flex items-center justify-between border-b border-outline-subtle pb-2.5">
-                  <div>
-                    <h3 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
-                      Add Delivery Address
-                    </h3>
-                    <p className="text-[11px] text-muted-bronze">
-                      Fields marked <span className="text-error font-semibold">*</span> are mandatory.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowNewAddressForm(false)}
-                    aria-label="Close address form"
-                    className="h-8 w-8 flex items-center justify-center rounded-full hover:bg-ivory-silk text-charcoal-ink transition"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-medium mb-1">
-                      Full Name <span className="text-error">*</span>
-                    </label>
-                    <input
-                      required
-                      placeholder="Recipient full name"
-                      value={newName}
-                      onChange={(e) => setNewName(e.target.value)}
-                      className="w-full min-w-0 px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-medium mb-1">
-                      Mobile Number <span className="text-error">*</span>
-                    </label>
-                    <input
-                      required
-                      type="tel"
-                      inputMode="tel"
-                      placeholder="10-digit mobile number"
-                      value={newPhone}
-                      onChange={(e) => setNewPhone(e.target.value)}
-                      className="w-full min-w-0 px-3 py-2 rounded border border-outline-strong bg-ivory-silk tabular-nums"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-medium mb-1">
-                      Pincode <span className="text-error">*</span>
-                    </label>
-                    <input
-                      required
-                      inputMode="numeric"
-                      maxLength={6}
-                      placeholder="6-digit pincode"
-                      value={newPin}
-                      onChange={(e) => setNewPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                      className="w-full min-w-0 px-3 py-2 rounded border border-outline-strong bg-ivory-silk tabular-nums"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-medium mb-1">
-                      State <span className="text-error">*</span>
-                    </label>
-                    <HeritageSelect
-                      required
-                      value={newState}
-                      onChange={setNewState}
-                      options={[
-                        { value: "KA", label: "Karnataka (KA)" },
-                        { value: "MH", label: "Maharashtra (MH)" },
-                        { value: "TN", label: "Tamil Nadu (TN)" },
-                        { value: "KL", label: "Kerala (KL)" },
-                        { value: "TS", label: "Telangana (TS)" },
-                        { value: "AP", label: "Andhra Pradesh (AP)" },
-                        { value: "DL", label: "Delhi (DL)" },
-                        { value: "WB", label: "West Bengal (WB)" },
-                        { value: "GJ", label: "Gujarat (GJ)" },
-                        { value: "RJ", label: "Rajasthan (RJ)" },
-                        { value: "UP", label: "Uttar Pradesh (UP)" },
-                        { value: "HR", label: "Haryana (HR)" },
-                        { value: "PB", label: "Punjab (PB)" },
-                        { value: "MP", label: "Madhya Pradesh (MP)" },
-                        { value: "OR", label: "Odisha (OR)" },
-                        { value: "BR", label: "Bihar (BR)" },
-                        { value: "AS", label: "Assam (AS)" },
-                        { value: "GA", label: "Goa (GA)" },
-                        { value: "UK", label: "Uttarakhand (UK)" },
-                        { value: "HP", label: "Himachal Pradesh (HP)" },
-                        { value: "JH", label: "Jharkhand (JH)" },
-                        { value: "CG", label: "Chhattisgarh (CG)" },
-                        { value: "JK", label: "Jammu & Kashmir (JK)" },
-                      ]}
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block font-medium mb-1">
-                      Flat / House No., Building, Street <span className="text-error">*</span>
-                    </label>
-                    <input
-                      required
-                      placeholder="House/Flat No., Apartment, Street"
-                      value={newLine1}
-                      onChange={(e) => setNewLine1(e.target.value)}
-                      className="w-full min-w-0 px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-medium mb-1">
-                      Area, Landmark (Optional)
-                    </label>
-                    <input
-                      placeholder="Colony, Sector, Landmark"
-                      value={newLine2}
-                      onChange={(e) => setNewLine2(e.target.value)}
-                      className="w-full min-w-0 px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-medium mb-1">
-                      City / Town <span className="text-error">*</span>
-                    </label>
-                    <input
-                      required
-                      placeholder="City or Town"
-                      value={newCity}
-                      onChange={(e) => setNewCity(e.target.value)}
-                      className="w-full min-w-0 px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-outline-subtle">
-                  <button
-                    type="button"
-                    onClick={() => setShowNewAddressForm(false)}
-                    className="px-4 py-2 rounded border border-outline-strong text-charcoal-ink hover:bg-ivory-silk transition"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 bg-kanjeevaram-maroon text-ivory-silk rounded font-semibold hover:bg-deep-maroon transition"
-                  >
-                    Save Address
-                  </button>
-                </div>
-              </form>
-            </div>
-          )}
-
-          <div className="pt-2 border-t border-outline-subtle/70">
-            <PincodeChecker
-              compact
-              autoCheck
-              label="Check Delivery Availability"
-              initialPincode={addresses.find((a) => a.id === selectedAddressId)?.pincode || ""}
-            />
-          </div>
         </div>
 
-        {/* Split Sub-Orders Preview */}
-        {preview && preview.sub_orders.length > 0 && (
-          <div className="bg-sandstone-card border border-outline-subtle rounded-lg p-6 space-y-3">
+        {/* Order Items (balanced Myntra/Flipkart style left pane) */}
+        {cart.length > 0 && (
+          <div className="t-card-in bg-sandstone-card border border-outline-subtle rounded-lg p-4 sm:p-6 space-y-3">
             <h2 className="font-serif text-xl font-semibold">
-              2. Atelier Dispatch Packages ({preview.sub_orders.length})
+              Order Items ({cart.reduce((sum, i) => sum + (i.quantity ?? 1), 0)})
             </h2>
-            {preview.sub_orders.map((so, idx) => (
-              <div
-                key={idx}
-                className="p-3 bg-ivory-silk rounded border border-outline-subtle text-xs flex justify-between items-center gap-3"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-sm text-kanjeevaram-maroon break-words">
-                    {so.weaver_name}
-                  </p>
-                  <p className="text-muted-bronze mt-0.5 break-words">
-                    CGST: {formatINR(so.cgst)} • SGST: {formatINR(so.sgst)} • IGST:{" "}
-                    {formatINR(so.igst)}
-                  </p>
+            <div className="divide-y divide-outline-subtle/70">
+              {cart.map((item) => (
+                <div key={item.productId} className="py-3 first:pt-0 last:pb-0 flex items-center gap-3.5">
+                  <img
+                    src={
+                      item.imageUrl ||
+                      "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=200&q=80"
+                    }
+                    alt={item.title}
+                    className="w-16 h-20 rounded-md object-cover border border-outline-subtle shrink-0 bg-ivory-silk"
+                  />
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <p className="font-serif font-semibold text-sm sm:text-base text-charcoal-ink line-clamp-2 leading-snug">
+                      {item.title}
+                    </p>
+                    <p className="text-xs text-muted-bronze truncate">{item.weaverName}</p>
+                    <p className="text-xs text-muted-bronze">
+                      Qty: <strong className="text-charcoal-ink">{item.quantity ?? 1}</strong>
+                      {(item.quantity ?? 1) > 1 ? ` • ${formatINR(item.price)} each` : ""}
+                    </p>
+                  </div>
+                  <span className="font-semibold text-sm sm:text-base text-kanjeevaram-maroon tabular-nums shrink-0">
+                    {formatINR(item.price * (item.quantity ?? 1))}
+                  </span>
                 </div>
-                <span className="font-semibold text-sm tabular-nums shrink-0">
-                  {formatINR(so.net_payable)}
-                </span>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -586,38 +491,9 @@ export default function CheckoutPage() {
       {/* Right Summary */}
       <div
         style={{ "--stagger-index": 1 } as React.CSSProperties}
-        className="t-card-in min-w-0 w-full bg-sandstone-card border border-outline-subtle rounded-lg p-4 sm:p-6 h-fit space-y-4"
+        className="t-card-in lg:sticky lg:top-20 min-w-0 w-full bg-sandstone-card border border-outline-subtle rounded-lg p-4 sm:p-6 h-fit space-y-4"
       >
         <h2 className="font-serif text-2xl font-bold text-kanjeevaram-maroon">Order Summary</h2>
-
-        {cart.length > 0 && (
-          <div className="space-y-2.5 border-b border-outline-subtle pb-3">
-            {cart.map((item) => (
-              <div key={item.productId} className="flex items-center gap-3 text-xs">
-                <img
-                  src={
-                    item.imageUrl ||
-                    "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=200&q=80"
-                  }
-                  alt={item.title}
-                  className="w-12 h-14 rounded object-cover border border-outline-subtle shrink-0"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="font-serif font-semibold text-sm text-charcoal-ink truncate">
-                    {item.title}
-                  </p>
-                  <p className="text-muted-bronze truncate">
-                    {item.weaverName}
-                    {(item.quantity ?? 1) > 1 ? ` • Qty: ${item.quantity}` : ""}
-                  </p>
-                </div>
-                <span className="font-semibold tabular-nums shrink-0">
-                  {formatINR(item.price * (item.quantity ?? 1))}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
 
         {/* Coupon summary link — coupons are managed exclusively inside the Bag Coupons view */}
         <button
@@ -724,7 +600,12 @@ export default function CheckoutPage() {
 
         <button
           onClick={handlePlaceOrder}
-          disabled={placing || !selectedAddressId || cart.length === 0}
+          disabled={
+            placing ||
+            !selectedAddressId ||
+            cart.length === 0 ||
+            (deliveryStatus !== null && !deliveryStatus.serviceable)
+          }
           className="w-full py-3 bg-kanjeevaram-maroon text-ivory-silk rounded font-medium text-sm flex items-center justify-center gap-2 hover:bg-deep-maroon transition disabled:opacity-50"
         >
           <ShieldCheck className="w-4 h-4 text-antique-gold" />
@@ -749,6 +630,177 @@ export default function CheckoutPage() {
         </p>
       </div>
       </div>
+
+      {showNewAddressForm && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Add New Delivery Address"
+          style={{ marginTop: 0 }}
+          onClick={() => setShowNewAddressForm(false)}
+          className="fixed inset-0 z-[80] bg-charcoal-ink/60 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={handleAddAddress}
+            className="bg-sandstone-card border border-outline-subtle rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-3 text-xs shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-outline-subtle pb-2.5">
+              <div>
+                <h3 className="font-serif text-xl font-bold text-kanjeevaram-maroon">
+                  Add Delivery Address
+                </h3>
+                <p className="text-[11px] text-muted-bronze">
+                  Fields marked <span className="text-error font-semibold">*</span> are mandatory.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowNewAddressForm(false)}
+                aria-label="Close address form"
+                className="h-8 w-8 flex items-center justify-center rounded-full hover:bg-ivory-silk text-charcoal-ink transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-medium mb-1">
+                  Full Name <span className="text-error">*</span>
+                </label>
+                <input
+                  required
+                  placeholder="Recipient full name"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  className="w-full min-w-0 px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
+                />
+              </div>
+
+              <div>
+                <label className="block font-medium mb-1">
+                  Mobile Number <span className="text-error">*</span>
+                </label>
+                <input
+                  required
+                  type="tel"
+                  inputMode="tel"
+                  placeholder="10-digit mobile number"
+                  value={newPhone}
+                  onChange={(e) => setNewPhone(e.target.value)}
+                  className="w-full min-w-0 px-3 py-2 rounded border border-outline-strong bg-ivory-silk tabular-nums"
+                />
+              </div>
+
+              <div>
+                <label className="block font-medium mb-1">
+                  Pincode <span className="text-error">*</span>
+                </label>
+                <input
+                  required
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="6-digit pincode"
+                  value={newPin}
+                  onChange={(e) => setNewPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  className="w-full min-w-0 px-3 py-2 rounded border border-outline-strong bg-ivory-silk tabular-nums"
+                />
+              </div>
+
+              <div>
+                <label className="block font-medium mb-1">
+                  State <span className="text-error">*</span>
+                </label>
+                <HeritageSelect
+                  required
+                  value={newState}
+                  onChange={setNewState}
+                  options={[
+                    { value: "KA", label: "Karnataka (KA)" },
+                    { value: "MH", label: "Maharashtra (MH)" },
+                    { value: "TN", label: "Tamil Nadu (TN)" },
+                    { value: "KL", label: "Kerala (KL)" },
+                    { value: "TS", label: "Telangana (TS)" },
+                    { value: "AP", label: "Andhra Pradesh (AP)" },
+                    { value: "DL", label: "Delhi (DL)" },
+                    { value: "WB", label: "West Bengal (WB)" },
+                    { value: "GJ", label: "Gujarat (GJ)" },
+                    { value: "RJ", label: "Rajasthan (RJ)" },
+                    { value: "UP", label: "Uttar Pradesh (UP)" },
+                    { value: "HR", label: "Haryana (HR)" },
+                    { value: "PB", label: "Punjab (PB)" },
+                    { value: "MP", label: "Madhya Pradesh (MP)" },
+                    { value: "OR", label: "Odisha (OR)" },
+                    { value: "BR", label: "Bihar (BR)" },
+                    { value: "AS", label: "Assam (AS)" },
+                    { value: "GA", label: "Goa (GA)" },
+                    { value: "UK", label: "Uttarakhand (UK)" },
+                    { value: "HP", label: "Himachal Pradesh (HP)" },
+                    { value: "JH", label: "Jharkhand (JH)" },
+                    { value: "CG", label: "Chhattisgarh (CG)" },
+                    { value: "JK", label: "Jammu & Kashmir (JK)" },
+                  ]}
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block font-medium mb-1">
+                  Flat / House No., Building, Street <span className="text-error">*</span>
+                </label>
+                <input
+                  required
+                  placeholder="House/Flat No., Apartment, Street"
+                  value={newLine1}
+                  onChange={(e) => setNewLine1(e.target.value)}
+                  className="w-full min-w-0 px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
+                />
+              </div>
+
+              <div>
+                <label className="block font-medium mb-1">
+                  Area, Landmark (Optional)
+                </label>
+                <input
+                  placeholder="Colony, Sector, Landmark"
+                  value={newLine2}
+                  onChange={(e) => setNewLine2(e.target.value)}
+                  className="w-full min-w-0 px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
+                />
+              </div>
+
+              <div>
+                <label className="block font-medium mb-1">
+                  City / Town <span className="text-error">*</span>
+                </label>
+                <input
+                  required
+                  placeholder="City or Town"
+                  value={newCity}
+                  onChange={(e) => setNewCity(e.target.value)}
+                  className="w-full min-w-0 px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-outline-subtle">
+              <button
+                type="button"
+                onClick={() => setShowNewAddressForm(false)}
+                className="px-4 py-2 rounded border border-outline-strong text-charcoal-ink hover:bg-ivory-silk transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 bg-kanjeevaram-maroon text-ivory-silk rounded font-semibold hover:bg-deep-maroon transition"
+              >
+                Save Address
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

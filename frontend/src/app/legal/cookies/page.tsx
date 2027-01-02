@@ -11,7 +11,7 @@ export default function CookiePolicyPage() {
           1. How We Use Cookies
         </h2>
         <p>
-          Kalyani Heritage Handlooms uses a minimal set of cookies and local storage keys to keep
+          Sasilks uses a minimal set of cookies and local storage keys to keep
           the storefront secure and functional. Non-essential analytics and marketing trackers are{" "}
           <strong>blocked by default</strong> until you give explicit opt-in consent.
         </p>
@@ -34,9 +34,9 @@ export default function CookiePolicyPage() {
               <tr>
                 <td className="p-3 font-medium">Essential</td>
                 <td className="p-3">
-                  HTTP-only authentication cookie (<code>saree_access_token</code>), bag
-                  reservations, and storing your cookie consent choice (
-                  <code>kalyani_cookie_consent_v1</code>).
+                  HTTP-only authentication cookie (<code>saree_access_token</code>), your shopping
+                  bag, and storing your cookie consent choice (
+                  <code>sasilks_cookie_consent_v1</code>).
                 </td>
                 <td className="p-3">No (strictly necessary)</td>
               </tr>

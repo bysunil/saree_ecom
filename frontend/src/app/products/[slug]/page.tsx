@@ -91,7 +91,7 @@ interface ReviewsPayload {
 export default function ProductDetailPage() {
   const params = useParams<{ slug: string }>();
   const router = useRouter();
-  const { user, cart, setDrawerOpen, reserveAndAddToCart, wishlistIds, toggleWishlist } = useStore();
+  const { user, cart, setDrawerOpen, reserveAndAddToCart, wishlistIds, toggleWishlist, deliveryLocation } = useStore();
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [reserving, setReserving] = useState(false);
@@ -288,7 +288,7 @@ export default function ProductDetailPage() {
       if (typeof navigator !== "undefined" && navigator.share) {
         await navigator.share({
           title: product.title,
-          text: `${product.title} — Kalyani Heritage Handlooms`,
+          text: `${product.title} — Sasilks`,
           url: shareUrl,
         });
         return;
@@ -644,11 +644,12 @@ export default function ProductDetailPage() {
 
         {/* Pincode Serviceability Checker */}
         <PincodeChecker
-          initialPincode={defaultPincode}
-          autoCheck={Boolean(defaultPincode)}
+          allowAddressPicker
+          initialPincode={deliveryLocation?.pincode || defaultPincode}
+          autoCheck={Boolean(deliveryLocation?.pincode || defaultPincode)}
           label={
-            defaultPincode && defaultCity
-              ? `Delivery to ${defaultCity} (${defaultPincode})`
+            (deliveryLocation?.pincode || defaultPincode)
+              ? `Delivery to ${(deliveryLocation?.city || defaultCity) ? `${deliveryLocation?.city || defaultCity} ` : ""}(${deliveryLocation?.pincode || defaultPincode})`
               : "Check Delivery to Your Pincode"
           }
         />

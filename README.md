@@ -1,4 +1,4 @@
-# Kalyani Heritage Handlooms — Handcrafted Saree D2C Platform
+# Sasilks — Handcrafted Saree D2C Platform
 
 A single-brand Indian D2C e-commerce platform for unique, limited-edition (1-of-1) handwoven sarees, built according to [handcrafted_saree_d2c_platform.md](handcrafted_saree_d2c_platform.md).
 
@@ -93,7 +93,7 @@ npm run dev
 
 ### 3. Demo Accounts (Seeded)
 - **Customer:** `ananya@example.com` / `Saree@123`
-- **Super Admin (Ops Portal `/admin/orders`):** `admin@kalyaniheritage.in` / `Admin@123`
+- **Super Admin (Ops Portal `/admin/orders`):** `admin@sasilks.com` / `Admin@123`
 - **Threshold Coupon:** `FESTIVE2000` (₹2,000 off on orders ≥ ₹18,000)
 
 ---

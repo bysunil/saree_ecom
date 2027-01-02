@@ -183,10 +183,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             href="/admin/dashboard"
             className="flex items-center gap-2.5 hover:opacity-85 transition shrink-0"
             title="Go to Admin Dashboard"
+            aria-label="Sasilks Ops Portal"
           >
-            <span className="font-serif text-xl sm:text-2xl font-bold text-kanjeevaram-maroon leading-none">
-              Kalyani Heritage
-            </span>
+            <img
+              src="/brand/sasilks-horizontal.png"
+              alt="Sasilks"
+              className="h-6 sm:h-7 w-auto object-contain"
+            />
             <span className="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded bg-sandstone-card border border-outline-subtle text-muted-bronze font-semibold">
               Ops Portal
             </span>

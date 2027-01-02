@@ -21,7 +21,7 @@ export function LegalLayout({
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
       <div className="border-b border-outline-subtle pb-6">
         <p className="text-xs uppercase tracking-widest text-muted-bronze font-semibold">
-          Kalyani Heritage Handlooms Pvt. Ltd. • Legal &amp; Compliance
+          Sasilks Pvt. Ltd. • Legal &amp; Compliance
         </p>
         <h1 className="font-serif text-3xl sm:text-4xl font-bold text-kanjeevaram-maroon mt-2">
           {title}
@@ -53,16 +53,16 @@ export function LegalLayout({
         <p className="font-semibold text-kanjeevaram-maroon">
           Business Contact &amp; Grievance Officer (IT Act 2000 &amp; DPDP Act 2023)
         </p>
-        <p>Kalyani Heritage Handlooms Pvt. Ltd.</p>
+        <p>Sasilks Pvt. Ltd.</p>
         <p>14, Weaver&apos;s Guild Lane, Indiranagar, Bengaluru, Karnataka - 560038, India</p>
         <p>
           Grievance Officer: [Replace with Appointed Name] •{" "}
-          <a href="mailto:grievance@kalyaniheritage.in" className="text-kanjeevaram-maroon underline">
-            grievance@kalyaniheritage.in
+          <a href="mailto:grievance@sasilks.com" className="text-kanjeevaram-maroon underline">
+            grievance@sasilks.com
           </a>{" "}
           • Support:{" "}
-          <a href="mailto:concierge@kalyaniheritage.in" className="text-kanjeevaram-maroon underline">
-            concierge@kalyaniheritage.in
+          <a href="mailto:concierge@sasilks.com" className="text-kanjeevaram-maroon underline">
+            concierge@sasilks.com
           </a>{" "}
           • +91-80-4123-4567
         </p>

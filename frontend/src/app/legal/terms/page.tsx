@@ -3,7 +3,7 @@ import { LegalLayout } from "@/components/LegalLayout";
 export const revalidate = 3600;
 
 export const metadata = {
-  title: "Terms of Service | Kalyani Heritage Handlooms",
+  title: "Terms of Service | Sasilks",
 };
 
 export default function TermsPage() {
@@ -14,7 +14,7 @@ export default function TermsPage() {
           1. Overview &amp; Eligibility
         </h2>
         <p>
-          By creating an account or placing an order with Kalyani Heritage Handlooms Pvt. Ltd., you
+          By creating an account or placing an order with Sasilks Pvt. Ltd., you
           agree to these Terms of Service and confirm that you are at least 13 years of age (or have
           verifiable parental/guardian consent if required by local law).
         </p>
@@ -72,11 +72,11 @@ export default function TermsPage() {
           6. Intellectual Property &amp; Copyright Complaints
         </h2>
         <p>
-          All original photography, weaver stories, branding, and site content belong to Kalyani
-          Heritage Handlooms Pvt. Ltd. or their respective licensors. If you believe user-submitted
+          All original photography, weaver stories, branding, and site content belong to Sasilks
+          Pvt. Ltd. or their respective licensors. If you believe user-submitted
           content infringes your copyright, please send a written takedown notice to{" "}
-          <a href="mailto:concierge@kalyaniheritage.in" className="text-kanjeevaram-maroon underline">
-            concierge@kalyaniheritage.in
+          <a href="mailto:concierge@sasilks.com" className="text-kanjeevaram-maroon underline">
+            concierge@sasilks.com
           </a>{" "}
           at our Bengaluru postal address below.
         </p>

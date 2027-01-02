@@ -56,7 +56,7 @@ const FALLBACK_BANNER: HeroBanner = {
   headline: "Woven Once.",
   highlight_text: "Cherished Forever.",
   subheadline:
-    "Every Kalyani Heritage saree is a 1-of-1 creation crafted by our invite-only network of master weavers across Kanchipuram, Varanasi, and Patan—inspected at our Bengaluru atelier.",
+    "Every Sasilks saree is a 1-of-1 creation crafted by our invite-only network of master weavers across Kanchipuram, Varanasi, and Patan—inspected at our Bengaluru atelier.",
   cta_label: "Explore Limited Weaves",
   cta_href: "/collections",
   secondary_cta_label: "Commission a Custom Saree",
@@ -259,7 +259,7 @@ export default function HomePage() {
                   ) : (
                     <img
                       src={current.media_url}
-                      alt={current.headline || "Kalyani Heritage Banner"}
+                      alt={current.headline || "Sasilks Banner"}
                       className="w-full h-full object-cover object-top"
                     />
                   )}

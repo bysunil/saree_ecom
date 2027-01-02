@@ -237,12 +237,14 @@ export default function LoginPage() {
   return (
     <div className="max-w-md mx-auto px-4 py-16">
       <div className="t-card-in bg-sandstone-card rounded-xl p-8 shadow-sm">
+        <img
+          src="/brand/sasilks-primary.png"
+          alt="Sasilks"
+          className="h-20 w-auto mx-auto mb-3 object-contain"
+        />
         <h1 className="font-serif text-3xl font-bold text-kanjeevaram-maroon text-center">
           {mode === "login" ? "Customer Sign In" : "Create Customer Account"}
         </h1>
-        <p className="text-xs text-center text-muted-bronze mt-1">
-          Mandatory for 5-minute 1-of-1 bag reservations &amp; bespoke commissions
-        </p>
 
         {mode === "login" && (
           <div className="mt-5 grid grid-cols-2 rounded-lg bg-ivory-silk p-1 text-xs font-medium">
@@ -551,7 +553,7 @@ export default function LoginPage() {
               }}
               className="text-kanjeevaram-maroon underline"
             >
-              New to Kalyani Heritage? Create an account
+              New to Sasilks? Create an account
             </button>
           ) : (
             <button

@@ -7,7 +7,7 @@ import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { apiFetch, formatINR } from "@/lib/api";
 import { useStore } from "@/context/StoreContext";
 
-const THUMB_CACHE_KEY = "kalyani_order_thumbs";
+const THUMB_CACHE_KEY = "sasilks_order_thumbs";
 
 interface CancelOption {
   option_code: string;

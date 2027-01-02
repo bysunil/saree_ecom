@@ -292,7 +292,7 @@ export default function AdminWacrmPage() {
               required
               value={loginEmail}
               onChange={(e) => setLoginEmail(e.target.value)}
-              placeholder="atelier@kalyaniheritage.in"
+              placeholder="atelier@sasilks.com"
               className="w-full px-3 py-2 rounded border border-outline-strong bg-ivory-silk"
             />
           </div>

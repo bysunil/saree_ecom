@@ -3,7 +3,7 @@ import { LegalLayout } from "@/components/LegalLayout";
 export const revalidate = 3600;
 
 export const metadata = {
-  title: "Sub-Processor List | Kalyani Heritage Handlooms",
+  title: "Sub-Processor List | Sasilks",
 };
 
 const SUB_PROCESSORS = [
@@ -56,7 +56,7 @@ export default function SubProcessorsPage() {
     <LegalLayout title="Sub-Processor List">
       <p>
         The table below lists the third-party service providers (&ldquo;sub-processors&rdquo;) that
-        may process personal data on behalf of Kalyani Heritage Handlooms Pvt. Ltd. to operate our
+        may process personal data on behalf of Sasilks Pvt. Ltd. to operate our
         storefront, fulfill orders, and deliver customer support.
       </p>
 
@@ -86,8 +86,8 @@ export default function SubProcessorsPage() {
       <p className="text-xs text-muted-bronze">
         We update this list before onboarding any new sub-processor that processes customer personal
         data. For DPA inquiries, contact{" "}
-        <a href="mailto:concierge@kalyaniheritage.in" className="text-kanjeevaram-maroon underline">
-          concierge@kalyaniheritage.in
+        <a href="mailto:concierge@sasilks.com" className="text-kanjeevaram-maroon underline">
+          concierge@sasilks.com
         </a>
         .
       </p>

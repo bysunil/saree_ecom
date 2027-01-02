@@ -85,11 +85,11 @@ INVOICE_HTML_TEMPLATE = """<!DOCTYPE html>
         <th>Sub-Order</th>
         <th>Description</th>
         <th class="num">Qty</th>
-        <th class="num">Taxable (₹)</th>
-        <th class="num">CGST (₹)</th>
-        <th class="num">SGST (₹)</th>
-        <th class="num">IGST (₹)</th>
-        <th class="num">Total (₹)</th>
+        <th class="num">Taxable (INR)</th>
+        <th class="num">CGST (INR)</th>
+        <th class="num">SGST (INR)</th>
+        <th class="num">IGST (INR)</th>
+        <th class="num">Total (INR)</th>
       </tr>
     </thead>
     <tbody>
@@ -121,13 +121,13 @@ INVOICE_HTML_TEMPLATE = """<!DOCTYPE html>
   </table>
 
   <table class="totals">
-    <tr><td>Subtotal:</td><td class="num">₹{{ "%.2f"|format(active_subtotal) }}</td></tr>
-    <tr><td>Coupon Discount:</td><td class="num">-₹{{ "%.2f"|format(active_discount) }}</td></tr>
-    <tr><td>Total GST ({{ "%.2f"|format(overall_gst_pct) }}%):</td><td class="num">₹{{ "%.2f"|format(active_tax_total) }}</td></tr>
+    <tr><td>Subtotal:</td><td class="num">INR {{ "%.2f"|format(active_subtotal) }}</td></tr>
+    <tr><td>Coupon Discount:</td><td class="num">-INR {{ "%.2f"|format(active_discount) }}</td></tr>
+    <tr><td>Total GST ({{ "%.2f"|format(overall_gst_pct) }}%):</td><td class="num">INR {{ "%.2f"|format(active_tax_total) }}</td></tr>
     {% if any_cancelled %}
-    <tr><td>Cancelled / Refunded:</td><td class="num">-₹{{ "%.2f"|format(refunded_total) }}</td></tr>
+    <tr><td>Cancelled / Refunded:</td><td class="num">-INR {{ "%.2f"|format(refunded_total) }}</td></tr>
     {% endif %}
-    <tr class="grand"><td>{% if all_cancelled %}Net Payable (Void):{% else %}Grand Total:{% endif %}</td><td class="num">₹{{ "%.2f"|format(active_grand_total) }}</td></tr>
+    <tr class="grand"><td>{% if all_cancelled %}Net Payable (Void):{% else %}Grand Total:{% endif %}</td><td class="num">INR {{ "%.2f"|format(active_grand_total) }}</td></tr>
   </table>
 
   <div class="footer">

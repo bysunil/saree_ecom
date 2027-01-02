@@ -1,0 +1,28 @@
+{
+  "name": "Sasilks — Limited-Edition Handwoven Sarees",
+  "short_name": "Sasilks",
+  "description": "Direct-from-master-weaver Kanchipuram, Banarasi, and Patan heirloom sarees.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF6F0",
+  "theme_color": "#5B1422",
+  "icons": [
+    {
+      "src": "/brand/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

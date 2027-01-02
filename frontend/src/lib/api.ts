@@ -3,13 +3,13 @@ const API_BASE =
 
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
-  return localStorage.getItem("kalyani_token");
+  return localStorage.getItem("sasilks_token");
 }
 
 export function setToken(token: string | null) {
   if (typeof window === "undefined") return;
-  if (token) localStorage.setItem("kalyani_token", token);
-  else localStorage.removeItem("kalyani_token");
+  if (token) localStorage.setItem("sasilks_token", token);
+  else localStorage.removeItem("sasilks_token");
 }
 
 export async function apiFetch<T>(

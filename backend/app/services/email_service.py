@@ -90,12 +90,12 @@ async def send_order_confirmation_email(
 ) -> bool:
     html = (
         f"<h2>Namaste {customer_name},</h2>"
-        f"<p>Thank you for your order <strong>{order_number}</strong> with Kalyani Heritage Handlooms.</p>"
+        f"<p>Thank you for your order <strong>{order_number}</strong> with Sasilks.</p>"
         f"<p>Total Paid: <strong>₹{grand_total}</strong> (incl. 5% Handloom GST).</p>"
         "<p>Your GST Tax Invoice is available in your account under My Orders.</p>"
     )
     return await EmailService().send_email(
-        to_email, f"Order Confirmed: {order_number} | Kalyani Heritage", html
+        to_email, f"Order Confirmed: {order_number} | Sasilks", html
     )
 
 
@@ -123,7 +123,7 @@ async def send_order_cancellation_email(
         "<p>You can view the updated order status anytime under My Orders.</p>"
     )
     return await EmailService().send_email(
-        to_email, f"Order Cancelled: {order_number} | Kalyani Heritage", html
+        to_email, f"Order Cancelled: {order_number} | Sasilks", html
     )
 
 
@@ -142,7 +142,7 @@ async def send_bespoke_link_email(
         + (f'<p><a href="{payment_url}">Complete Payment via Razorpay</a></p>' if payment_url else "")
     )
     return await EmailService().send_email(
-        to_email, f"Bespoke {stage_label}: {request_number} | Kalyani Heritage", html
+        to_email, f"Bespoke {stage_label}: {request_number} | Sasilks", html
     )
 
 

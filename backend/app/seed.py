@@ -46,10 +46,28 @@ IMG_GOLD = "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=fo
 async def seed() -> None:
     async with AsyncSessionLocal() as db:
         existing_admin = (
-            await db.execute(select(User).where(User.email == "admin@kalyaniheritage.in"))
+            await db.execute(
+                select(User).where(
+                    (User.email == "admin@sasilks.com") | (User.phone == "+919845000001")
+                )
+            )
         ).scalar_one_or_none()
         if existing_admin:
-            print("Seed data already exists.")
+            updated = False
+            if existing_admin.email != "admin@sasilks.com":
+                existing_admin.email = "admin@sasilks.com"
+                updated = True
+            existing_designer = (
+                await db.execute(select(User).where(User.phone == "+919845000002"))
+            ).scalar_one_or_none()
+            if existing_designer and existing_designer.email != "designer@sasilks.com":
+                existing_designer.email = "designer@sasilks.com"
+                updated = True
+            if updated:
+                await db.commit()
+                print("Updated existing demo admin/designer emails to @sasilks.com.")
+            else:
+                print("Seed data already exists.")
             return
 
         now = datetime.now(timezone.utc)
@@ -58,14 +76,14 @@ async def seed() -> None:
         admin = User(
             full_name="Meera Krishnan (Ops Admin)",
             phone="+919845000001",
-            email="admin@kalyaniheritage.in",
+            email="admin@sasilks.com",
             password_hash=hash_password("Admin@123"),
             role=UserRole.SUPER_ADMIN,
         )
         designer = User(
             full_name="Arundhati Rao (Head Designer)",
             phone="+919845000002",
-            email="designer@kalyaniheritage.in",
+            email="designer@sasilks.com",
             password_hash=hash_password("Designer@123"),
             role=UserRole.DESIGNER,
         )
@@ -541,7 +559,7 @@ async def seed() -> None:
                 "pickup_id": "PKP-1001A1",
                 "pickup_date": (now - timedelta(days=13)).strftime("%Y-%m-%d"),
                 "pickup_time": "14:00:00",
-                "pickup_location": "Kalyani Heritage Hub",
+                "pickup_location": "Sasilks Hub",
                 "origin": "Bengaluru (560038)",
                 "destination": "Mumbai (400018)",
                 "expected_delivery_date": (now - timedelta(days=10)).strftime("%Y-%m-%d"),
@@ -550,8 +568,8 @@ async def seed() -> None:
                     {"status": "Delivered", "location": "Mumbai Worli Hub", "instructions": "Delivered to consignee", "timestamp": (now - timedelta(days=10)).isoformat()},
                     {"status": "Out for Delivery", "location": "Mumbai Worli Hub", "instructions": "Rider dispatched for delivery", "timestamp": (now - timedelta(days=10, hours=4)).isoformat()},
                     {"status": "In Transit", "location": "Bengaluru Hub (BLR)", "instructions": "Handed over to Delhivery linehaul", "timestamp": (now - timedelta(days=12)).isoformat()},
-                    {"status": "Ready for Pickup", "location": "Kalyani Heritage Hub", "instructions": "Pickup scheduled (PKP-1001A1)", "timestamp": (now - timedelta(days=13)).isoformat()},
-                    {"status": "Manifested", "location": "Kalyani Heritage Hub", "instructions": "Delhivery shipment created", "timestamp": (now - timedelta(days=14)).isoformat()},
+                    {"status": "Ready for Pickup", "location": "Sasilks Hub", "instructions": "Pickup scheduled (PKP-1001A1)", "timestamp": (now - timedelta(days=13)).isoformat()},
+                    {"status": "Manifested", "location": "Sasilks Hub", "instructions": "Delhivery shipment created", "timestamp": (now - timedelta(days=14)).isoformat()},
                 ],
             },
             applied_policy_snapshot={"courier_partner": "DELHIVERY"},
@@ -604,15 +622,15 @@ async def seed() -> None:
                 "pickup_id": "PKP-2002B2",
                 "pickup_date": (now - timedelta(days=3)).strftime("%Y-%m-%d"),
                 "pickup_time": "14:00:00",
-                "pickup_location": "Kalyani Heritage Hub",
+                "pickup_location": "Sasilks Hub",
                 "origin": "Bengaluru (560038)",
                 "destination": "Mumbai (400018)",
                 "expected_delivery_date": (now + timedelta(days=2)).strftime("%Y-%m-%d"),
                 "last_synced_at": (now - timedelta(hours=6)).isoformat(),
                 "scans": [
                     {"status": "In Transit", "location": "Pune Hub (PNQ)", "instructions": "Bag received at transit hub", "timestamp": (now - timedelta(hours=6)).isoformat()},
-                    {"status": "Ready for Pickup", "location": "Kalyani Heritage Hub", "instructions": "Pickup scheduled (PKP-2002B2)", "timestamp": (now - timedelta(days=3)).isoformat()},
-                    {"status": "Manifested", "location": "Kalyani Heritage Hub", "instructions": "Delhivery shipment created", "timestamp": (now - timedelta(days=5)).isoformat()},
+                    {"status": "Ready for Pickup", "location": "Sasilks Hub", "instructions": "Pickup scheduled (PKP-2002B2)", "timestamp": (now - timedelta(days=3)).isoformat()},
+                    {"status": "Manifested", "location": "Sasilks Hub", "instructions": "Delhivery shipment created", "timestamp": (now - timedelta(days=5)).isoformat()},
                 ],
             },
             applied_policy_snapshot={"courier_partner": "DELHIVERY"},
@@ -662,14 +680,14 @@ async def seed() -> None:
                 "pickup_id": "PKP-3003C3",
                 "pickup_date": (now + timedelta(days=1)).strftime("%Y-%m-%d"),
                 "pickup_time": "14:00:00",
-                "pickup_location": "Kalyani Heritage Hub",
+                "pickup_location": "Sasilks Hub",
                 "origin": "Bengaluru (560038)",
                 "destination": "Bengaluru (560001)",
                 "expected_delivery_date": (now + timedelta(days=3)).strftime("%Y-%m-%d"),
                 "last_synced_at": (now - timedelta(hours=12)).isoformat(),
                 "scans": [
-                    {"status": "Ready for Pickup", "location": "Kalyani Heritage Hub", "instructions": "Pickup scheduled (PKP-3003C3)", "timestamp": (now - timedelta(hours=12)).isoformat()},
-                    {"status": "Manifested", "location": "Kalyani Heritage Hub", "instructions": "Delhivery shipment created", "timestamp": (now - timedelta(days=2)).isoformat()},
+                    {"status": "Ready for Pickup", "location": "Sasilks Hub", "instructions": "Pickup scheduled (PKP-3003C3)", "timestamp": (now - timedelta(hours=12)).isoformat()},
+                    {"status": "Manifested", "location": "Sasilks Hub", "instructions": "Delhivery shipment created", "timestamp": (now - timedelta(days=2)).isoformat()},
                 ],
             },
             applied_policy_snapshot={"courier_partner": "DELHIVERY"},
@@ -718,7 +736,7 @@ async def seed() -> None:
                 "destination": "Chennai (600028)",
                 "scans": [
                     {"status": "Delivered", "location": "Chennai Adyar Hub", "instructions": "Delivered to consignee", "timestamp": (now - timedelta(days=4)).isoformat()},
-                    {"status": "Manifested", "location": "Kalyani Heritage Hub", "instructions": "Delhivery shipment created", "timestamp": (now - timedelta(days=8)).isoformat()},
+                    {"status": "Manifested", "location": "Sasilks Hub", "instructions": "Delhivery shipment created", "timestamp": (now - timedelta(days=8)).isoformat()},
                 ],
             },
             applied_policy_snapshot={"courier_partner": "DELHIVERY"},
@@ -741,7 +759,7 @@ async def seed() -> None:
                 "origin": "Bengaluru (560038)",
                 "destination": "Chennai (600028)",
                 "scans": [
-                    {"status": "Manifested", "location": "Kalyani Heritage Hub", "instructions": "Delhivery shipment created", "timestamp": (now - timedelta(days=8)).isoformat()},
+                    {"status": "Manifested", "location": "Sasilks Hub", "instructions": "Delhivery shipment created", "timestamp": (now - timedelta(days=8)).isoformat()},
                 ],
             },
             applied_policy_snapshot={"courier_partner": "DELHIVERY"},
@@ -792,7 +810,7 @@ async def seed() -> None:
                 "origin": "Bengaluru (560038)",
                 "destination": "Hyderabad (500033)",
                 "scans": [
-                    {"status": "Manifested", "location": "Kalyani Heritage Hub", "instructions": "Delhivery shipment created", "timestamp": (now - timedelta(hours=3)).isoformat()},
+                    {"status": "Manifested", "location": "Sasilks Hub", "instructions": "Delhivery shipment created", "timestamp": (now - timedelta(hours=3)).isoformat()},
                 ],
             },
             applied_policy_snapshot={"courier_partner": "DELHIVERY"},
@@ -938,7 +956,7 @@ async def seed() -> None:
                 headline="Woven Once.",
                 highlight_text="Cherished Forever.",
                 subheadline=(
-                    "Every Kalyani Heritage saree is a 1-of-1 creation crafted by our invite-only network "
+                    "Every Sasilks saree is a 1-of-1 creation crafted by our invite-only network "
                     "of master weavers across Kanchipuram, Varanasi, Chanderi, and Patan."
                 ),
                 cta_label="Explore Limited Weaves",
@@ -1002,7 +1020,7 @@ async def seed() -> None:
         )
 
         await db.commit()
-        print("Seeded rich Kalyani Heritage Handlooms test dataset successfully.")
+        print("Seeded rich Sasilks test dataset successfully.")
 
 
 if __name__ == "__main__":

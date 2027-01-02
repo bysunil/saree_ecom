@@ -3,16 +3,18 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ShoppingBag, Sparkles, User as UserIcon, ShieldCheck, Search, Menu, X, Store } from "lucide-react";
+import { ShoppingBag, Sparkles, User as UserIcon, ShieldCheck, Search, Menu, X, Store, MapPin, ChevronDown } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
+import { DeliveryLocationModal } from "@/components/DeliveryLocationModal";
 
 export function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, cart, drawerOpen, setDrawerOpen } = useStore();
+  const { user, cart, drawerOpen, setDrawerOpen, deliveryLocation } = useStore();
   const [searchText, setSearchText] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
   const isAdmin =
     user && ["DESIGNER", "OPS_ADMIN", "SUPER_ADMIN"].includes(user.role);
 
@@ -30,14 +32,46 @@ export function Navbar() {
   };
 
   return (
+    <>
     <div className="sticky top-2 z-50 px-3 sm:px-5 mt-2">
-    <header className="relative z-50 max-w-[1440px] mx-auto rounded border border-outline-subtle bg-ivory-silk/95 backdrop-blur shadow-sm">
-      <div className="px-4 sm:px-6 h-[52px] flex items-center justify-between">
-        <Link href="/" onClick={() => setDrawerOpen(false)} className="flex items-center gap-2">
-          <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-kanjeevaram-maroon leading-none">
-            Kalyani Heritage
-          </span>
-        </Link>
+    <header className="relative z-50 max-w-[1440px] mx-auto rounded border border-outline-subtle bg-ivory-silk/95 backdrop-blur shadow-sm overflow-hidden">
+      <div className="px-4 sm:px-6 h-[52px] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link href="/" onClick={() => setDrawerOpen(false)} className="flex items-center gap-2 shrink-0" aria-label="Sasilks Home">
+            <img
+              src="/brand/sasilks-horizontal.png"
+              alt="Sasilks"
+              className="h-7 sm:h-8 w-auto object-contain"
+            />
+          </Link>
+
+          {pathname === "/" && (
+            <button
+              type="button"
+              onClick={() => {
+                setDrawerOpen(false);
+                setMenuOpen(false);
+                setMobileSearchOpen(false);
+                setLocationOpen(true);
+              }}
+              className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded border border-outline-subtle/80 bg-sandstone-card/40 hover:bg-parchment-hover hover:border-kanjeevaram-maroon/40 transition text-left shrink-0"
+              title="Change delivery location"
+            >
+              <MapPin className="w-3.5 h-3.5 text-kanjeevaram-maroon shrink-0" />
+              <div className="leading-tight">
+                <span className="block text-[9px] text-muted-bronze">Delivering to</span>
+                <span className="flex items-center gap-0.5 text-[11px] font-semibold text-charcoal-ink">
+                  {deliveryLocation?.city
+                    ? `${deliveryLocation.city} ${deliveryLocation.pincode}`
+                    : deliveryLocation?.pincode
+                    ? deliveryLocation.pincode
+                    : "Select location"}
+                  <ChevronDown className="w-3 h-3 text-muted-bronze" />
+                </span>
+              </div>
+            </button>
+          )}
+        </div>
 
         <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-charcoal-ink">
           <Link
@@ -199,6 +233,33 @@ export function Navbar() {
           </button>
         </div>
       </div>
+
+      {/* Slim mobile "Delivering to" bar (home page only) */}
+      {pathname === "/" && (
+        <button
+          type="button"
+          onClick={() => {
+            setDrawerOpen(false);
+            setMenuOpen(false);
+            setMobileSearchOpen(false);
+            setLocationOpen(true);
+          }}
+          className="lg:hidden w-full px-4 py-1.5 border-t border-outline-subtle/70 bg-sandstone-card/40 rounded-b flex items-center justify-between gap-2 text-[11px] text-charcoal-ink hover:bg-parchment-hover transition"
+        >
+          <span className="flex items-center gap-1.5 min-w-0 truncate">
+            <MapPin className="w-3.5 h-3.5 text-kanjeevaram-maroon shrink-0" />
+            <span className="text-muted-bronze shrink-0">Delivering to</span>
+            <strong className="truncate tabular-nums">
+              {deliveryLocation?.city
+                ? `${deliveryLocation.city} ${deliveryLocation.pincode}`
+                : deliveryLocation?.pincode
+                ? deliveryLocation.pincode
+                : "Select location"}
+            </strong>
+          </span>
+          <ChevronDown className="w-3.5 h-3.5 text-muted-bronze shrink-0" />
+        </button>
+      )}
     </header>
 
     {/* Separate Mobile Search Bar (Floating Overlay matching Hamburger Menu) */}
@@ -327,5 +388,7 @@ export function Navbar() {
       </div>
     )}
     </div>
+    <DeliveryLocationModal open={locationOpen} onClose={() => setLocationOpen(false)} />
+    </>
   );
 }

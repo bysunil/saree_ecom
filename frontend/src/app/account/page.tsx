@@ -58,7 +58,7 @@ export default function AccountProfilePage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "kalyani-heritage-my-data.json";
+      a.download = "sasilks-my-data.json";
       document.body.appendChild(a);
       a.click();
       a.remove();

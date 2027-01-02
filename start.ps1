@@ -7,7 +7,7 @@ $ErrorActionPreference = "Stop"
 $RootDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $RootDir
 
-Write-Host "=== Kalyani Heritage Handlooms: Step-by-Step Startup ===" -ForegroundColor Cyan
+Write-Host "=== Sasilks: Step-by-Step Startup ===" -ForegroundColor Cyan
 
 # Step 1: Ensure .env exists
 Write-Host "`n[1/6] Checking .env configuration..." -ForegroundColor Yellow
@@ -88,7 +88,7 @@ Write-Host "Storefront:    http://localhost:3000"
 Write-Host "Ops Portal:    http://localhost:3000/admin/dashboard"
 Write-Host "Backend API:   http://localhost:8000/docs"
 Write-Host "Demo Customer: ananya@example.com / Saree@123"
-Write-Host "Demo Admin:    admin@kalyaniheritage.in / Admin@123"
+Write-Host "Demo Admin:    admin@sasilks.com / Admin@123"
 Write-Host "Coupon Code:   FESTIVE2000`n"
 
 if ($Clean -and (Test-Path (Join-Path $FrontendDir ".next"))) {

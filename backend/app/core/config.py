@@ -10,7 +10,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    PROJECT_NAME: str = "Kalyani Heritage Handlooms API"
+    PROJECT_NAME: str = "Sasilks API"
     API_V1_PREFIX: str = "/api/v1"
     ENVIRONMENT: str = "development"
 
@@ -33,11 +33,11 @@ class Settings(BaseSettings):
     CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
     # Seller / GST
-    SELLER_LEGAL_NAME: str = "Kalyani Heritage Handlooms Pvt. Ltd."
+    SELLER_LEGAL_NAME: str = "Sasilks Pvt. Ltd."
     SELLER_GSTIN: str = "29AABCK1234F1Z5"
     SELLER_STATE_CODE: str = "KA"
     SELLER_ADDRESS: str = "14, Weaver's Guild Lane, Indiranagar, Bengaluru, Karnataka - 560038"
-    SUPPORT_EMAIL: str = "concierge@kalyaniheritage.in"
+    SUPPORT_EMAIL: str = "concierge@sasilks.com"
     SUPPORT_PHONE: str = "+91-80-4123-4567"
     POLICY_VERSION: str = "2026-12-20"
     APP_PUBLIC_URL: str = "http://localhost:3000"
@@ -83,12 +83,12 @@ class Settings(BaseSettings):
     # Email
     EMAIL_PROVIDER: str = "resend"
     RESEND_API_KEY: str = ""
-    EMAIL_FROM: str = "concierge@kalyaniheritage.in"
+    EMAIL_FROM: str = "concierge@sasilks.com"
 
     # Delhivery Logistics
     DELHIVERY_API_TOKEN: str = ""
     DELHIVERY_BASE_URL: str = "https://track.delhivery.com"
-    DELHIVERY_PICKUP_LOCATION: str = "Kalyani Heritage Hub"
+    DELHIVERY_PICKUP_LOCATION: str = "Sasilks Hub"
     DELHIVERY_SELLER_PINCODE: str = "560038"
     DELHIVERY_WEBHOOK_SECRET: str = ""
 

@@ -431,7 +431,7 @@ async def ensure_delhivery_shipment_mapped(
     _append_scan(
         details,
         status_label="Manifested",
-        location=details.get("pickup_location") or "Kalyani Heritage Hub",
+        location=details.get("pickup_location") or "Sasilks Hub",
         instructions="Delhivery shipment created and AWB assigned",
     )
     sub_order.tracking_details = details
@@ -465,7 +465,7 @@ async def schedule_delhivery_pickup_for_sub_order(
     _append_scan(
         details,
         status_label="Ready for Pickup",
-        location=details.get("pickup_location") or "Kalyani Heritage Hub",
+        location=details.get("pickup_location") or "Sasilks Hub",
         instructions=f"Pickup scheduled ({pickup_id}) for {pickup_res.get('pickup_date')} {pickup_res.get('pickup_time')}",
     )
     sub_order.tracking_details = details

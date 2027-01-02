@@ -7,7 +7,7 @@ import { apiFetch, formatINR } from "@/lib/api";
 import { OrderDetailView, ParentOrderDetail } from "@/components/OrderDetailView";
 
 const ORDERS_BATCH_SIZE = 5;
-const THUMB_CACHE_KEY = "kalyani_order_thumbs";
+const THUMB_CACHE_KEY = "sasilks_order_thumbs";
 
 function getOrderSummaryStatus(order: ParentOrderDetail): string {
   const statuses = order.sub_orders.map((s) => s.status);
